@@ -1,0 +1,97 @@
+{
+  "name": "stack",
+  "title": "Stack",
+  "description": "Arranges children in a vertical flex layout.",
+  "exportName": "Stack",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Stack"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "box"
+  ],
+  "tags": [
+    "primitives",
+    "stack"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "as",
+      "type": "T | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    },
+    {
+      "name": "gap",
+      "type": "Space | undefined",
+      "description": "Sets spacing between children.",
+      "default": "'sm'",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs",
+        "none",
+        "xl"
+      ],
+      "required": false
+    },
+    {
+      "name": "align",
+      "type": "\"center\" | \"start\" | \"end\" | \"stretch\" | undefined",
+      "description": "Aligns children across the vertical stack.",
+      "default": "'stretch'",
+      "options": [
+        "center",
+        "start",
+        "end",
+        "stretch"
+      ],
+      "required": false
+    },
+    {
+      "name": "justify",
+      "type": "\"center\" | \"start\" | \"end\" | \"between\" | undefined",
+      "description": "Distributes children along the stack.",
+      "default": "'start'",
+      "options": [
+        "center",
+        "start",
+        "end",
+        "between"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/stack.md",
+  "source": "import type { ElementType } from 'react'\nimport type { BoxProps, Space } from './box.js'\n\nexport type StackProps<T extends ElementType = 'div'> = BoxProps<T> & {\n  /** Sets spacing between children. */\n  gap?: Space\n  /** Aligns children across the vertical stack. */\n  align?: 'start' | 'center' | 'end' | 'stretch'\n  /** Distributes children along the stack. */\n  justify?: 'start' | 'center' | 'end' | 'between'\n}\n\n/** Arranges children in a vertical flex layout. */\nexport function Stack<T extends ElementType = 'div'>({\n  as,\n  gap = 'sm',\n  align = 'stretch',\n  justify = 'start',\n  className,\n  ...props\n}: StackProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return (\n    <Element\n      {...props}\n      className={['col', 'wx-stack', className].filter(Boolean).join(' ')}\n      data-gap={gap}\n      data-align={align}\n      data-justify={justify}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "stack.tsx",
+      "type": "registry:file",
+      "content": "import type { ElementType } from 'react'\nimport type { BoxProps, Space } from './box.js'\n\nexport type StackProps<T extends ElementType = 'div'> = BoxProps<T> & {\n  /** Sets spacing between children. */\n  gap?: Space\n  /** Aligns children across the vertical stack. */\n  align?: 'start' | 'center' | 'end' | 'stretch'\n  /** Distributes children along the stack. */\n  justify?: 'start' | 'center' | 'end' | 'between'\n}\n\n/** Arranges children in a vertical flex layout. */\nexport function Stack<T extends ElementType = 'div'>({\n  as,\n  gap = 'sm',\n  align = 'stretch',\n  justify = 'start',\n  className,\n  ...props\n}: StackProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return (\n    <Element\n      {...props}\n      className={['col', 'wx-stack', className].filter(Boolean).join(' ')}\n      data-gap={gap}\n      data-align={align}\n      data-justify={justify}\n    />\n  )\n}\n",
+      "integrity": "e3861a1227381f22965c882969747c6f1b01cbea91598502cae7177fd5a8d735"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Stack } from 'webxui/stack'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Stack>Stack content</Stack>\n  )\n}",
+      "source": "import { Stack } from '@/components/ui/stack'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Stack>Stack content</Stack>\n  )\n}"
+    }
+  ]
+}

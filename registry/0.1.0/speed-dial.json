@@ -1,0 +1,118 @@
+{
+  "name": "speed-dial",
+  "title": "Floating Speed Dial",
+  "description": "Reveals a vertical group of shortcuts from a floating action button.",
+  "exportName": "SpeedDial",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "4"
+  ],
+  "exports": [
+    "SpeedDial"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "icon-button"
+  ],
+  "tags": [
+    "actions",
+    "speed",
+    "dial"
+  ],
+  "utilities": [
+    "core-state.ts",
+    "dial-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ease-spring"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "actions",
+      "type": "readonly DialAction[]",
+      "description": "Supplies the actions revealed by the trigger.",
+      "required": true
+    },
+    {
+      "name": "onSelect",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the action selected by the user.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets controlled visibility for the action options.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Opens the actions initially when uncontrolled.",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives open or close requests.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "description": "Names the trigger and the revealed group of actions.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "description": "Supplies a class for a composition to position the dial.",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Stacked FAB"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/speed-dial.md",
+  "source": "import { Button } from './button.js'\nimport { useDial, type DialProps } from './dial-state.js'\nimport { IconButton } from './icon-button.js'\n\n/** Reveals a vertical group of shortcuts from a floating action button. */\nexport function SpeedDial(props: DialProps) {\n  const { actions, label = 'Quick actions', className } = props\n  const { id, trigger, visible, setVisible, handleKey, select } = useDial(props)\n\n  return (\n    <div\n      className={['dial-stage', 'wx-speed-dial', className].filter(Boolean).join(' ')}\n      onKeyDown={handleKey}\n    >\n      <div className={`dial-wrap${visible ? ' open' : ''}`}>\n        <IconButton\n          ref={trigger}\n          aria-label={label}\n          aria-expanded={visible}\n          aria-controls={id}\n          variant=\"primary\"\n          pill\n          className=\"dial-fab\"\n          onClick={() => setVisible(!visible)}\n        >\n          <span className=\"ic\" aria-hidden=\"true\">\n            +\n          </span>\n        </IconButton>\n        <div\n          id={id}\n          className=\"dial-items\"\n          role=\"group\"\n          aria-label={label}\n          aria-hidden={!visible || undefined}\n        >\n          {actions.map((action) => (\n            <Button\n              key={action.value}\n              size=\"sm\"\n              variant=\"secondary\"\n              className=\"dial-item\"\n              disabled={action.disabled}\n              tabIndex={visible ? undefined : -1}\n              onClick={() => select(action.value)}\n            >\n              {action.icon != null && <span aria-hidden=\"true\">{action.icon}</span>}\n              {action.label}\n            </Button>\n          ))}\n        </div>\n      </div>\n    </div>\n  )\n}\n\nexport type { DialAction, DialProps } from './dial-state.js'\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "dial-state.ts",
+      "type": "registry:file",
+      "content": "import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface DialAction {\n  value: string\n  label: string\n  icon?: ReactNode\n  disabled?: boolean\n}\n\nexport interface DialProps {\n  /** Supplies the actions revealed by the trigger. */\n  actions: readonly DialAction[]\n  /** Receives the action selected by the user. */\n  onSelect?: (value: string) => void\n  /** Sets controlled visibility for the action options. */\n  open?: boolean\n  /** Opens the actions initially when uncontrolled. */\n  defaultOpen?: boolean\n  /** Receives open or close requests. */\n  onOpenChange?: (open: boolean) => void\n  /** Names the trigger and the revealed group of actions. */\n  label?: string\n  /** Supplies a class for a composition to position the dial. */\n  className?: string\n}\n\n/** Shares keyboard dismissal and focus return between action dial presentations. */\nexport function useDial({ open, defaultOpen = false, onOpenChange, onSelect }: DialProps) {\n  const id = useId()\n  const trigger = useRef<HTMLButtonElement>(null)\n  const [visible, setVisible] = useControllable(open, defaultOpen, onOpenChange)\n\n  function close() {\n    setVisible(false)\n    trigger.current?.focus()\n  }\n\n  function handleKey(event: KeyboardEvent<HTMLElement>) {\n    if (!visible || event.key !== 'Escape') return\n    event.preventDefault()\n    event.stopPropagation()\n    close()\n  }\n\n  function select(value: string) {\n    close()\n    onSelect?.(value)\n  }\n\n  return { id, trigger, visible, setVisible, handleKey, select }\n}\n",
+      "integrity": "f2bac01a38978f97d3749d897e4f82cdacad6a95e57f9741a2ac217f4463df3e"
+    },
+    {
+      "path": "speed-dial.tsx",
+      "type": "registry:file",
+      "content": "import { Button } from './button.js'\nimport { useDial, type DialProps } from './dial-state.js'\nimport { IconButton } from './icon-button.js'\n\n/** Reveals a vertical group of shortcuts from a floating action button. */\nexport function SpeedDial(props: DialProps) {\n  const { actions, label = 'Quick actions', className } = props\n  const { id, trigger, visible, setVisible, handleKey, select } = useDial(props)\n\n  return (\n    <div\n      className={['dial-stage', 'wx-speed-dial', className].filter(Boolean).join(' ')}\n      onKeyDown={handleKey}\n    >\n      <div className={`dial-wrap${visible ? ' open' : ''}`}>\n        <IconButton\n          ref={trigger}\n          aria-label={label}\n          aria-expanded={visible}\n          aria-controls={id}\n          variant=\"primary\"\n          pill\n          className=\"dial-fab\"\n          onClick={() => setVisible(!visible)}\n        >\n          <span className=\"ic\" aria-hidden=\"true\">\n            +\n          </span>\n        </IconButton>\n        <div\n          id={id}\n          className=\"dial-items\"\n          role=\"group\"\n          aria-label={label}\n          aria-hidden={!visible || undefined}\n        >\n          {actions.map((action) => (\n            <Button\n              key={action.value}\n              size=\"sm\"\n              variant=\"secondary\"\n              className=\"dial-item\"\n              disabled={action.disabled}\n              tabIndex={visible ? undefined : -1}\n              onClick={() => select(action.value)}\n            >\n              {action.icon != null && <span aria-hidden=\"true\">{action.icon}</span>}\n              {action.label}\n            </Button>\n          ))}\n        </div>\n      </div>\n    </div>\n  )\n}\n\nexport type { DialAction, DialProps } from './dial-state.js'\n",
+      "integrity": "f34de0907fa077a68cebeb03b5bf0b090a8a825a18f8bbde66182241c69908df"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { SpeedDial } from 'webxui/speed-dial'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <SpeedDial actions={[{\"value\":\"document\",\"label\":\"New document\",\"icon\":\"✎\"},{\"value\":\"link\",\"label\":\"Add link\",\"icon\":\"↗\"},{\"value\":\"upload\",\"label\":\"Upload file\",\"icon\":\"↑\"}]} defaultOpen={false} />\n  )\n}",
+      "source": "import { SpeedDial } from '@/components/ui/speed-dial'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <SpeedDial actions={[{\"value\":\"document\",\"label\":\"New document\",\"icon\":\"✎\"},{\"value\":\"link\",\"label\":\"Add link\",\"icon\":\"↗\"},{\"value\":\"upload\",\"label\":\"Upload file\",\"icon\":\"↑\"}]} defaultOpen={false} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "name": "empty",
+  "title": "Empty",
+  "description": "Helps users understand an empty region and provides an optional way forward.",
+  "exportName": "Empty",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Empty",
+    "EmptyState"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "empty"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-outer",
+    "--s2",
+    "--ui-shadow-card"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Names the missing content.",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Explains why the content is missing or how to proceed.",
+      "required": false
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "description": "Supplies a leading visual identifier.",
+      "required": false
+    },
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "description": "Supplies an action for resolving the empty state.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Empty Folder",
+    "No Search Results"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/empty.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\n\nexport interface EmptyProps extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {\n  /** Names the missing content. */\n  title: ReactNode\n  /** Explains why the content is missing or how to proceed. */\n  description?: ReactNode\n  /** Supplies a leading visual identifier. */\n  icon?: ReactNode\n  /** Supplies an action for resolving the empty state. */\n  action?: ReactNode\n}\n\n/** Helps users understand an empty region and provides an optional way forward. */\nexport function Empty({\n  title,\n  description,\n  icon,\n  action,\n  children,\n  className,\n  ...props\n}: EmptyProps) {\n  return (\n    <section {...props} className={['wx-empty', className].filter(Boolean).join(' ')}>\n      {icon != null && <span aria-hidden=\"true\">{icon}</span>}\n      <h3>{title}</h3>\n      {description != null && <p>{description}</p>}\n      {children}\n      {action}\n    </section>\n  )\n}\n\nexport { Empty as EmptyState }\n",
+  "files": [
+    {
+      "path": "empty.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\n\nexport interface EmptyProps extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {\n  /** Names the missing content. */\n  title: ReactNode\n  /** Explains why the content is missing or how to proceed. */\n  description?: ReactNode\n  /** Supplies a leading visual identifier. */\n  icon?: ReactNode\n  /** Supplies an action for resolving the empty state. */\n  action?: ReactNode\n}\n\n/** Helps users understand an empty region and provides an optional way forward. */\nexport function Empty({\n  title,\n  description,\n  icon,\n  action,\n  children,\n  className,\n  ...props\n}: EmptyProps) {\n  return (\n    <section {...props} className={['wx-empty', className].filter(Boolean).join(' ')}>\n      {icon != null && <span aria-hidden=\"true\">{icon}</span>}\n      <h3>{title}</h3>\n      {description != null && <p>{description}</p>}\n      {children}\n      {action}\n    </section>\n  )\n}\n\nexport { Empty as EmptyState }\n",
+      "integrity": "f19f82d5163d25942059c8127c670b2e853b5fa172972e9d162036a08f004e17"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Empty } from 'webxui/empty'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Empty title={\"No matching projects\"} description={\"Change the filters to see more results.\"} />\n  )\n}",
+      "source": "import { Empty } from '@/components/ui/empty'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Empty title={\"No matching projects\"} description={\"Change the filters to see more results.\"} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "name": "swipe-row",
+  "title": "Swipe Action Row",
+  "description": "Reveal action buttons with a horizontal gesture or the accessible Actions control.",
+  "exportName": "SwipeRow",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "SwipeRow"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "swipe",
+    "row"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--s2",
+    "--s3",
+    "--xui-swipe-offset"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "'Inbox item'",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "readonly SwipeAction[] | undefined",
+      "default": "[]",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Row actions'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Touch Swipe Reveal"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/swipe-row.md",
+  "source": "import { useRef, useState, type CSSProperties, type ReactNode } from 'react'\n\nexport interface SwipeAction {\n  label: string\n  onActivate: () => void\n  tone?: 'neutral' | 'danger'\n}\n\nexport interface SwipeRowProps {\n  children?: ReactNode\n  actions?: readonly SwipeAction[]\n  label?: string\n}\n\n/** Reveal action buttons with a horizontal gesture or the accessible Actions control. */\nexport function SwipeRow({\n  children = 'Inbox item',\n  actions = [],\n  label = 'Row actions',\n}: SwipeRowProps) {\n  const [open, setOpen] = useState(false)\n  const [motion, setMotion] = useState(0)\n  const gesture = useRef<{ start: number; sign: number } | undefined>(undefined)\n  return (\n    <article\n      className=\"xui-swipe-row\"\n      data-open={open}\n      style={{ '--xui-swipe-offset': `${motion}px` } as CSSProperties}\n    >\n      <div\n        className=\"xui-swipe-content\"\n        onPointerDown={(event) => {\n          if (\n            !actions.length ||\n            event.button !== 0 ||\n            (event.target as HTMLElement).closest('button, a, input')\n          )\n            return\n          const sign = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1\n          gesture.current = { start: event.clientX, sign }\n          event.currentTarget.setPointerCapture?.(event.pointerId)\n        }}\n        onPointerMove={(event) => {\n          const current = gesture.current\n          if (current)\n            setMotion(\n              Math.min(36, Math.max(-72, (event.clientX - current.start) * current.sign)) *\n                current.sign,\n            )\n        }}\n        onPointerUp={(event) => {\n          const current = gesture.current\n          if (current) {\n            const distance = (event.clientX - current.start) * current.sign\n            if (Math.abs(distance) > 32) setOpen(distance < 0)\n            gesture.current = undefined\n          }\n          setMotion(0)\n        }}\n        onPointerCancel={() => {\n          gesture.current = undefined\n          setMotion(0)\n        }}\n      >\n        {children}\n        {actions.length > 0 && (\n          <button\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-expanded={open}\n            onClick={() => setOpen(!open)}\n          >\n            Actions\n          </button>\n        )}\n      </div>\n      {open && (\n        <div className=\"xui-swipe-actions\" role=\"group\" aria-label={label}>\n          {actions.map((action) => (\n            <button\n              key={action.label}\n              className={`btn btn-sm${action.tone === 'danger' ? ' btn-danger' : ''}`}\n              type=\"button\"\n              onClick={() => {\n                action.onActivate()\n                setOpen(false)\n              }}\n            >\n              {action.label}\n            </button>\n          ))}\n        </div>\n      )}\n    </article>\n  )\n}\n",
+  "files": [
+    {
+      "path": "swipe-row.tsx",
+      "type": "registry:file",
+      "content": "import { useRef, useState, type CSSProperties, type ReactNode } from 'react'\n\nexport interface SwipeAction {\n  label: string\n  onActivate: () => void\n  tone?: 'neutral' | 'danger'\n}\n\nexport interface SwipeRowProps {\n  children?: ReactNode\n  actions?: readonly SwipeAction[]\n  label?: string\n}\n\n/** Reveal action buttons with a horizontal gesture or the accessible Actions control. */\nexport function SwipeRow({\n  children = 'Inbox item',\n  actions = [],\n  label = 'Row actions',\n}: SwipeRowProps) {\n  const [open, setOpen] = useState(false)\n  const [motion, setMotion] = useState(0)\n  const gesture = useRef<{ start: number; sign: number } | undefined>(undefined)\n  return (\n    <article\n      className=\"xui-swipe-row\"\n      data-open={open}\n      style={{ '--xui-swipe-offset': `${motion}px` } as CSSProperties}\n    >\n      <div\n        className=\"xui-swipe-content\"\n        onPointerDown={(event) => {\n          if (\n            !actions.length ||\n            event.button !== 0 ||\n            (event.target as HTMLElement).closest('button, a, input')\n          )\n            return\n          const sign = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1\n          gesture.current = { start: event.clientX, sign }\n          event.currentTarget.setPointerCapture?.(event.pointerId)\n        }}\n        onPointerMove={(event) => {\n          const current = gesture.current\n          if (current)\n            setMotion(\n              Math.min(36, Math.max(-72, (event.clientX - current.start) * current.sign)) *\n                current.sign,\n            )\n        }}\n        onPointerUp={(event) => {\n          const current = gesture.current\n          if (current) {\n            const distance = (event.clientX - current.start) * current.sign\n            if (Math.abs(distance) > 32) setOpen(distance < 0)\n            gesture.current = undefined\n          }\n          setMotion(0)\n        }}\n        onPointerCancel={() => {\n          gesture.current = undefined\n          setMotion(0)\n        }}\n      >\n        {children}\n        {actions.length > 0 && (\n          <button\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-expanded={open}\n            onClick={() => setOpen(!open)}\n          >\n            Actions\n          </button>\n        )}\n      </div>\n      {open && (\n        <div className=\"xui-swipe-actions\" role=\"group\" aria-label={label}>\n          {actions.map((action) => (\n            <button\n              key={action.label}\n              className={`btn btn-sm${action.tone === 'danger' ? ' btn-danger' : ''}`}\n              type=\"button\"\n              onClick={() => {\n                action.onActivate()\n                setOpen(false)\n              }}\n            >\n              {action.label}\n            </button>\n          ))}\n        </div>\n      )}\n    </article>\n  )\n}\n",
+      "integrity": "a455c07e0ede8d3c83dfd59334a888a21e6d0ec14864c6ece635e4e36ea6319b"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { SwipeRow } from 'webxui/swipe-row'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <SwipeRow label={\"Row actions\"}>Swipe Action Row</SwipeRow>\n  )\n}",
+      "source": "import { SwipeRow } from '@/components/ui/swipe-row'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <SwipeRow label={\"Row actions\"}>Swipe Action Row</SwipeRow>\n  )\n}"
+    }
+  ]
+}

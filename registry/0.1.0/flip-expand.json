@@ -1,0 +1,86 @@
+{
+  "name": "flip-expand",
+  "title": "Expand Same Element (FLIP)",
+  "description": "Expand tonal content with a FLIP layout transition and semantic disclosure.",
+  "exportName": "FlipExpand",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "FlipExpand"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "flip",
+    "expand"
+  ],
+  "utilities": [
+    "utilities/use-reduced-motion.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--s2",
+    "--space-card"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "'Project details'",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "'See scope, dates, and next steps.'",
+      "required": false
+    },
+    {
+      "name": "defaultExpanded",
+      "type": "boolean | undefined",
+      "default": "false",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "In-Place Expand"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/flip-expand.md",
+  "source": "import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'\nimport { useReducedMotion } from '../utilities/use-reduced-motion.js'\n\nexport interface FlipExpandProps {\n  title?: ReactNode\n  children?: ReactNode\n  defaultExpanded?: boolean\n}\n\n/** Expand tonal content with a FLIP layout transition and semantic disclosure. */\nexport function FlipExpand({\n  title = 'Project details',\n  children = 'See scope, dates, and next steps.',\n  defaultExpanded = false,\n}: FlipExpandProps) {\n  const [open, setOpen] = useState(defaultExpanded)\n  const card = useRef<HTMLElement>(null)\n  const previous = useRef<DOMRect | undefined>(undefined)\n  const id = useId()\n  const reduced = useReducedMotion()\n  useLayoutEffect(() => {\n    const before = previous.current\n    const after = card.current?.getBoundingClientRect()\n    if (!before || !after || reduced || !after.height) return\n    card.current?.animate?.(\n      [\n        { transformOrigin: 'top', transform: `scaleY(${before.height / after.height})` },\n        { transform: 'scaleY(1)' },\n      ],\n      { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' },\n    )\n    previous.current = undefined\n  }, [open, reduced])\n  return (\n    <article className=\"xui-flip-expand\" ref={card}>\n      <button\n        className=\"btn\"\n        type=\"button\"\n        aria-expanded={open}\n        aria-controls={id}\n        onClick={() => {\n          previous.current = card.current?.getBoundingClientRect()\n          setOpen(!open)\n        }}\n      >\n        {title}\n      </button>\n      <div hidden={!open} id={id}>\n        {children}\n      </div>\n    </article>\n  )\n}\n",
+  "files": [
+    {
+      "path": "utilities/use-reduced-motion.ts",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\n\n/** Follow the operating-system and document-level motion settings. */\nexport function useReducedMotion() {\n  const [reduced, setReduced] = useState(false)\n  useEffect(() => {\n    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')\n    const html = document.documentElement\n    function update() {\n      setReduced(\n        Boolean(\n          query?.matches ||\n          html.classList.contains('reduce-motion') ||\n          html.dataset.motion === 'none',\n        ),\n      )\n    }\n    update()\n    const observer =\n      typeof MutationObserver === 'function' ? new MutationObserver(update) : undefined\n    observer?.observe(html, { attributeFilter: ['class', 'data-motion'] })\n    query?.addEventListener('change', update)\n    return () => {\n      observer?.disconnect()\n      query?.removeEventListener('change', update)\n    }\n  }, [])\n  return reduced\n}\n",
+      "integrity": "1d7bafa18a3a72435762db2a9be1ca912e875edb3460f78dbcd250b196e60284"
+    },
+    {
+      "path": "flip-expand.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'\nimport { useReducedMotion } from './utilities/use-reduced-motion.js'\n\nexport interface FlipExpandProps {\n  title?: ReactNode\n  children?: ReactNode\n  defaultExpanded?: boolean\n}\n\n/** Expand tonal content with a FLIP layout transition and semantic disclosure. */\nexport function FlipExpand({\n  title = 'Project details',\n  children = 'See scope, dates, and next steps.',\n  defaultExpanded = false,\n}: FlipExpandProps) {\n  const [open, setOpen] = useState(defaultExpanded)\n  const card = useRef<HTMLElement>(null)\n  const previous = useRef<DOMRect | undefined>(undefined)\n  const id = useId()\n  const reduced = useReducedMotion()\n  useLayoutEffect(() => {\n    const before = previous.current\n    const after = card.current?.getBoundingClientRect()\n    if (!before || !after || reduced || !after.height) return\n    card.current?.animate?.(\n      [\n        { transformOrigin: 'top', transform: `scaleY(${before.height / after.height})` },\n        { transform: 'scaleY(1)' },\n      ],\n      { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' },\n    )\n    previous.current = undefined\n  }, [open, reduced])\n  return (\n    <article className=\"xui-flip-expand\" ref={card}>\n      <button\n        className=\"btn\"\n        type=\"button\"\n        aria-expanded={open}\n        aria-controls={id}\n        onClick={() => {\n          previous.current = card.current?.getBoundingClientRect()\n          setOpen(!open)\n        }}\n      >\n        {title}\n      </button>\n      <div hidden={!open} id={id}>\n        {children}\n      </div>\n    </article>\n  )\n}\n",
+      "integrity": "713005cc9b07c8b7ab8ef2e42a4118c1f83dae6fb4f015b5df1e1dff1b7d61dc"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { FlipExpand } from 'webxui/flip-expand'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <FlipExpand>Expand Same Element (FLIP)</FlipExpand>\n  )\n}",
+      "source": "import { FlipExpand } from '@/components/ui/flip-expand'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <FlipExpand>Expand Same Element (FLIP)</FlipExpand>\n  )\n}"
+    }
+  ]
+}

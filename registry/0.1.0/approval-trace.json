@@ -1,0 +1,77 @@
+{
+  "name": "approval-trace",
+  "title": "Agentic AI approval trace",
+  "description": "Pair an execution trace with a human approval step and update the trace on review.",
+  "exportName": "ApprovalTrace",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "ApprovalTrace"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "agent-approval-card",
+    "card",
+    "stack",
+    "trace"
+  ],
+  "tags": [
+    "blocks",
+    "approval",
+    "trace"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Agentic AI approval trace'",
+      "required": false
+    },
+    {
+      "name": "operation",
+      "type": "string | undefined",
+      "default": "'Generate a workspace preview'",
+      "required": false
+    },
+    {
+      "name": "steps",
+      "type": "readonly TraceStep[] | undefined",
+      "default": "preparation",
+      "required": false
+    },
+    {
+      "name": "onDecision",
+      "type": "((decision: ApprovalDecision) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/approval-trace.md",
+  "source": "import { useState } from 'react'\nimport { AgentApprovalCard, type ApprovalDecision } from './agent-approval-card.js'\nimport { Card } from './card.js'\nimport { Stack } from './stack.js'\nimport { Trace, type TraceStep } from './trace.js'\n\nconst preparation: TraceStep[] = [\n  { id: 'validate', label: 'Validate parameters', status: 'ok' },\n  { id: 'preview', label: 'Prepare operation', status: 'ok' },\n]\n\n/** Pair an execution trace with a human approval step and update the trace on review. */\nexport function ApprovalTrace({\n  title = 'Agentic AI approval trace',\n  operation = 'Generate a workspace preview',\n  steps = preparation,\n  onDecision,\n}: {\n  title?: string\n  operation?: string\n  steps?: readonly TraceStep[]\n  onDecision?: (decision: ApprovalDecision) => void\n}) {\n  const [decision, setDecision] = useState<ApprovalDecision | null>(null)\n  return (\n    <Card title={title}>\n      <Stack gap=\"sm\">\n        <Trace\n          steps={[\n            ...steps,\n            {\n              id: 'approval',\n              label: 'Request approval',\n              status: decision === 'approve' ? 'ok' : 'blocked',\n              detail:\n                decision === 'approve'\n                  ? 'Approved'\n                  : decision === 'reject'\n                    ? 'Rejected'\n                    : 'Waiting for review',\n            },\n          ]}\n        />\n        <AgentApprovalCard\n          title={operation}\n          call={operation}\n          decision={decision}\n          onDecision={(value) => {\n            setDecision(value)\n            onDecision?.(value)\n          }}\n        />\n      </Stack>\n    </Card>\n  )\n}\n",
+  "files": [
+    {
+      "path": "approval-trace.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\nimport { AgentApprovalCard, type ApprovalDecision } from './agent-approval-card.js'\nimport { Card } from './card.js'\nimport { Stack } from './stack.js'\nimport { Trace, type TraceStep } from './trace.js'\n\nconst preparation: TraceStep[] = [\n  { id: 'validate', label: 'Validate parameters', status: 'ok' },\n  { id: 'preview', label: 'Prepare operation', status: 'ok' },\n]\n\n/** Pair an execution trace with a human approval step and update the trace on review. */\nexport function ApprovalTrace({\n  title = 'Agentic AI approval trace',\n  operation = 'Generate a workspace preview',\n  steps = preparation,\n  onDecision,\n}: {\n  title?: string\n  operation?: string\n  steps?: readonly TraceStep[]\n  onDecision?: (decision: ApprovalDecision) => void\n}) {\n  const [decision, setDecision] = useState<ApprovalDecision | null>(null)\n  return (\n    <Card title={title}>\n      <Stack gap=\"sm\">\n        <Trace\n          steps={[\n            ...steps,\n            {\n              id: 'approval',\n              label: 'Request approval',\n              status: decision === 'approve' ? 'ok' : 'blocked',\n              detail:\n                decision === 'approve'\n                  ? 'Approved'\n                  : decision === 'reject'\n                    ? 'Rejected'\n                    : 'Waiting for review',\n            },\n          ]}\n        />\n        <AgentApprovalCard\n          title={operation}\n          call={operation}\n          decision={decision}\n          onDecision={(value) => {\n            setDecision(value)\n            onDecision?.(value)\n          }}\n        />\n      </Stack>\n    </Card>\n  )\n}\n",
+      "integrity": "9954c5012bab6a52a2d8073e2061cf349c9c580952d132d3b04b73476adaa705"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ApprovalTrace } from 'webxui/approval-trace'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ApprovalTrace />\n  )\n}",
+      "source": "import { ApprovalTrace } from '@/components/ui/approval-trace'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ApprovalTrace />\n  )\n}"
+    }
+  ]
+}

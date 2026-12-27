@@ -1,0 +1,60 @@
+{
+  "name": "avatar-presence",
+  "title": "Avatar presence states",
+  "description": "Present profile avatars and readable availability states.",
+  "exportName": "AvatarPresence",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "AvatarPresence"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "avatar",
+    "badge",
+    "card",
+    "inline",
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "blocks",
+    "avatar",
+    "presence"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "members",
+      "type": "readonly PresenceMember[] | undefined",
+      "default": "examples",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/avatar-presence.md",
+  "source": "import { Avatar } from './avatar.js'\nimport { Badge } from './badge.js'\nimport { Card } from './card.js'\nimport { Inline } from './inline.js'\nimport { Stack } from './stack.js'\nimport { Text } from './typography.js'\n\nexport interface PresenceMember {\n  id: string\n  name: string\n  status: 'Available' | 'Away' | 'Offline'\n  src?: string\n}\n\nconst examples: PresenceMember[] = [\n  { id: 'sofia', name: 'Sofia Park', status: 'Available' },\n  { id: 'amara', name: 'Amara Reed', status: 'Away' },\n  { id: 'jules', name: 'Jules Silva', status: 'Offline' },\n]\n\n/** Present profile avatars and readable availability states. */\nexport function AvatarPresence({ members = examples }: { members?: readonly PresenceMember[] }) {\n  return (\n    <Card title=\"Avatar presence states\">\n      <Stack as=\"ul\" gap=\"sm\" className=\"list-reset\">\n        {members.map((member) => (\n          <Inline key={member.id} as=\"li\" wrap>\n            <Avatar src={member.src} alt={member.name} />\n            <Text>{member.name}</Text>\n            <Badge\n              variant={\n                member.status === 'Available'\n                  ? 'good'\n                  : member.status === 'Away'\n                    ? 'warn'\n                    : 'default'\n              }\n            >\n              {member.status}\n            </Badge>\n          </Inline>\n        ))}\n      </Stack>\n    </Card>\n  )\n}\n",
+  "files": [
+    {
+      "path": "avatar-presence.tsx",
+      "type": "registry:file",
+      "content": "import { Avatar } from './avatar.js'\nimport { Badge } from './badge.js'\nimport { Card } from './card.js'\nimport { Inline } from './inline.js'\nimport { Stack } from './stack.js'\nimport { Text } from './typography.js'\n\nexport interface PresenceMember {\n  id: string\n  name: string\n  status: 'Available' | 'Away' | 'Offline'\n  src?: string\n}\n\nconst examples: PresenceMember[] = [\n  { id: 'sofia', name: 'Sofia Park', status: 'Available' },\n  { id: 'amara', name: 'Amara Reed', status: 'Away' },\n  { id: 'jules', name: 'Jules Silva', status: 'Offline' },\n]\n\n/** Present profile avatars and readable availability states. */\nexport function AvatarPresence({ members = examples }: { members?: readonly PresenceMember[] }) {\n  return (\n    <Card title=\"Avatar presence states\">\n      <Stack as=\"ul\" gap=\"sm\" className=\"list-reset\">\n        {members.map((member) => (\n          <Inline key={member.id} as=\"li\" wrap>\n            <Avatar src={member.src} alt={member.name} />\n            <Text>{member.name}</Text>\n            <Badge\n              variant={\n                member.status === 'Available'\n                  ? 'good'\n                  : member.status === 'Away'\n                    ? 'warn'\n                    : 'default'\n              }\n            >\n              {member.status}\n            </Badge>\n          </Inline>\n        ))}\n      </Stack>\n    </Card>\n  )\n}\n",
+      "integrity": "28afc96e612ce8324181a141a10366f13944ee3ddc267e6bca007f36ad8cff11"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { AvatarPresence } from 'webxui/avatar-presence'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <AvatarPresence />\n  )\n}",
+      "source": "import { AvatarPresence } from '@/components/ui/avatar-presence'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <AvatarPresence />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "name": "flip-grid",
+  "title": "FLIP Layout Morph Grid",
+  "description": "Reorder, filter, or resize a responsive grid with position-preserving FLIP animation.",
+  "exportName": "FlipGrid",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "FlipGrid"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "flip",
+    "grid"
+  ],
+  "utilities": [
+    "utilities/use-reduced-motion.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--s2",
+    "--xui-flip-columns"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly FlipGridItem[] | undefined",
+      "default": "specimens",
+      "required": false
+    },
+    {
+      "name": "defaultColumns",
+      "type": "2 | 3 | 4 | undefined",
+      "default": "3",
+      "options": [
+        2,
+        3,
+        4
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Shuffle & Columns"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/flip-grid.md",
+  "source": "import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'\nimport { useReducedMotion } from '../utilities/use-reduced-motion.js'\n\nexport interface FlipGridItem {\n  id: string\n  content: ReactNode\n  group?: string\n}\n\nexport interface FlipGridProps {\n  items?: readonly FlipGridItem[]\n  defaultColumns?: 2 | 3 | 4\n}\n\nconst specimens = ['Surface', 'Accent', 'Primary', 'Secondary', 'Outline', 'Shadow'].map(\n  (content, index) => ({ id: content, content, group: index % 2 ? 'Detail' : 'Structure' }),\n)\n\n/** Reorder, filter, or resize a responsive grid with position-preserving FLIP animation. */\nexport function FlipGrid({ items = specimens, defaultColumns = 3 }: FlipGridProps) {\n  const [order, setOrder] = useState<readonly string[]>([])\n  const [group, setGroup] = useState('')\n  const [columns, setColumns] = useState(defaultColumns)\n  const grid = useRef<HTMLUListElement>(null)\n  const previous = useRef<Map<string, DOMRect>>(new Map())\n  const reduced = useReducedMotion()\n  const groups = [...new Set(items.flatMap((item) => item.group ?? []))]\n  const byId = new Map(items.map((item) => [item.id, item]))\n  const ordered = [...new Set([...order, ...items.map((item) => item.id)])].flatMap(\n    (id) => byId.get(id) ?? [],\n  )\n  const visible = ordered.filter((item) => !group || item.group === group)\n  function capture() {\n    previous.current = new Map(\n      [...(grid.current?.querySelectorAll<HTMLLIElement>('[data-item-id]') ?? [])].map(\n        (element) => [element.dataset.itemId ?? '', element.getBoundingClientRect()],\n      ),\n    )\n  }\n  useLayoutEffect(() => {\n    if (!reduced)\n      grid.current?.querySelectorAll<HTMLLIElement>('[data-item-id]').forEach((element) => {\n        const from = previous.current.get(element.dataset.itemId ?? '')\n        if (!from) return\n        const to = element.getBoundingClientRect()\n        const x = from.left - to.left\n        const y = from.top - to.top\n        if (x || y)\n          element.animate?.(\n            [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0, 0)' }],\n            { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' },\n          )\n      })\n    previous.current.clear()\n  }, [order, columns, group, reduced])\n  return (\n    <section className=\"xui-flip-grid\" aria-label=\"Animated grid\">\n      <div className=\"xui-flip-toolbar\">\n        <button\n          type=\"button\"\n          className=\"btn btn-sm\"\n          onClick={() => {\n            capture()\n            const next = ordered.map((item) => item.id)\n            for (let index = next.length - 1; index > 0; index--) {\n              const target = Math.floor(Math.random() * (index + 1))\n              const previous = next[index]\n              next[index] = next[target]\n              next[target] = previous\n            }\n            setOrder(next)\n          }}\n        >\n          Shuffle\n        </button>\n        <label>\n          Filter{' '}\n          <select\n            value={group}\n            onChange={(event) => {\n              capture()\n              setGroup(event.target.value)\n            }}\n          >\n            <option value=\"\">All</option>\n            {groups.map((group) => (\n              <option key={group}>{group}</option>\n            ))}\n          </select>\n        </label>\n        {([2, 3, 4] as const).map((count) => (\n          <button\n            key={count}\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={count === columns}\n            onClick={() => {\n              capture()\n              setColumns(count)\n            }}\n          >\n            {count} columns\n          </button>\n        ))}\n      </div>\n      <ul ref={grid} style={{ '--xui-flip-columns': columns } as CSSProperties}>\n        {visible.map((item) => (\n          <li data-item-id={item.id} key={item.id}>\n            {item.content}\n          </li>\n        ))}\n      </ul>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "utilities/use-reduced-motion.ts",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\n\n/** Follow the operating-system and document-level motion settings. */\nexport function useReducedMotion() {\n  const [reduced, setReduced] = useState(false)\n  useEffect(() => {\n    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')\n    const html = document.documentElement\n    function update() {\n      setReduced(\n        Boolean(\n          query?.matches ||\n          html.classList.contains('reduce-motion') ||\n          html.dataset.motion === 'none',\n        ),\n      )\n    }\n    update()\n    const observer =\n      typeof MutationObserver === 'function' ? new MutationObserver(update) : undefined\n    observer?.observe(html, { attributeFilter: ['class', 'data-motion'] })\n    query?.addEventListener('change', update)\n    return () => {\n      observer?.disconnect()\n      query?.removeEventListener('change', update)\n    }\n  }, [])\n  return reduced\n}\n",
+      "integrity": "1d7bafa18a3a72435762db2a9be1ca912e875edb3460f78dbcd250b196e60284"
+    },
+    {
+      "path": "flip-grid.tsx",
+      "type": "registry:file",
+      "content": "import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'\nimport { useReducedMotion } from './utilities/use-reduced-motion.js'\n\nexport interface FlipGridItem {\n  id: string\n  content: ReactNode\n  group?: string\n}\n\nexport interface FlipGridProps {\n  items?: readonly FlipGridItem[]\n  defaultColumns?: 2 | 3 | 4\n}\n\nconst specimens = ['Surface', 'Accent', 'Primary', 'Secondary', 'Outline', 'Shadow'].map(\n  (content, index) => ({ id: content, content, group: index % 2 ? 'Detail' : 'Structure' }),\n)\n\n/** Reorder, filter, or resize a responsive grid with position-preserving FLIP animation. */\nexport function FlipGrid({ items = specimens, defaultColumns = 3 }: FlipGridProps) {\n  const [order, setOrder] = useState<readonly string[]>([])\n  const [group, setGroup] = useState('')\n  const [columns, setColumns] = useState(defaultColumns)\n  const grid = useRef<HTMLUListElement>(null)\n  const previous = useRef<Map<string, DOMRect>>(new Map())\n  const reduced = useReducedMotion()\n  const groups = [...new Set(items.flatMap((item) => item.group ?? []))]\n  const byId = new Map(items.map((item) => [item.id, item]))\n  const ordered = [...new Set([...order, ...items.map((item) => item.id)])].flatMap(\n    (id) => byId.get(id) ?? [],\n  )\n  const visible = ordered.filter((item) => !group || item.group === group)\n  function capture() {\n    previous.current = new Map(\n      [...(grid.current?.querySelectorAll<HTMLLIElement>('[data-item-id]') ?? [])].map(\n        (element) => [element.dataset.itemId ?? '', element.getBoundingClientRect()],\n      ),\n    )\n  }\n  useLayoutEffect(() => {\n    if (!reduced)\n      grid.current?.querySelectorAll<HTMLLIElement>('[data-item-id]').forEach((element) => {\n        const from = previous.current.get(element.dataset.itemId ?? '')\n        if (!from) return\n        const to = element.getBoundingClientRect()\n        const x = from.left - to.left\n        const y = from.top - to.top\n        if (x || y)\n          element.animate?.(\n            [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0, 0)' }],\n            { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' },\n          )\n      })\n    previous.current.clear()\n  }, [order, columns, group, reduced])\n  return (\n    <section className=\"xui-flip-grid\" aria-label=\"Animated grid\">\n      <div className=\"xui-flip-toolbar\">\n        <button\n          type=\"button\"\n          className=\"btn btn-sm\"\n          onClick={() => {\n            capture()\n            const next = ordered.map((item) => item.id)\n            for (let index = next.length - 1; index > 0; index--) {\n              const target = Math.floor(Math.random() * (index + 1))\n              const previous = next[index]\n              next[index] = next[target]\n              next[target] = previous\n            }\n            setOrder(next)\n          }}\n        >\n          Shuffle\n        </button>\n        <label>\n          Filter{' '}\n          <select\n            value={group}\n            onChange={(event) => {\n              capture()\n              setGroup(event.target.value)\n            }}\n          >\n            <option value=\"\">All</option>\n            {groups.map((group) => (\n              <option key={group}>{group}</option>\n            ))}\n          </select>\n        </label>\n        {([2, 3, 4] as const).map((count) => (\n          <button\n            key={count}\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={count === columns}\n            onClick={() => {\n              capture()\n              setColumns(count)\n            }}\n          >\n            {count} columns\n          </button>\n        ))}\n      </div>\n      <ul ref={grid} style={{ '--xui-flip-columns': columns } as CSSProperties}>\n        {visible.map((item) => (\n          <li data-item-id={item.id} key={item.id}>\n            {item.content}\n          </li>\n        ))}\n      </ul>\n    </section>\n  )\n}\n",
+      "integrity": "bca599c2800357dd0338d9274097dcfde57e482a07452cac54c0b76ce63748db"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { FlipGrid } from 'webxui/flip-grid'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <FlipGrid />\n  )\n}",
+      "source": "import { FlipGrid } from '@/components/ui/flip-grid'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <FlipGrid />\n  )\n}"
+    }
+  ]
+}

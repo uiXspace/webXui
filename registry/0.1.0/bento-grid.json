@@ -1,0 +1,72 @@
+{
+  "name": "bento-grid",
+  "title": "Bento Grid",
+  "description": "Displays an asymmetric grid of related content that adapts at narrow widths.",
+  "exportName": "BentoGrid",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "BentoGrid"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "grid",
+    "surface"
+  ],
+  "tags": [
+    "navigation",
+    "bento",
+    "grid"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "tiles",
+      "type": "readonly { value: string; content: ReactNode; span?: \"normal\" | \"wide\" | \"tall\" | \"large\"; }[]",
+      "description": "Supplies content tiles with optional larger horizontal or vertical spans.",
+      "required": true
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Adaptive Bento"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/bento-grid.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Grid } from './grid.js'\nimport { Surface } from './surface.js'\n\nexport interface BentoGridProps extends Omit<ComponentPropsWithoutRef<'section'>, 'children'> {\n  /** Supplies content tiles with optional larger horizontal or vertical spans. */\n  tiles: readonly {\n    value: string\n    content: ReactNode\n    span?: 'normal' | 'wide' | 'tall' | 'large'\n  }[]\n}\n\n/** Displays an asymmetric grid of related content that adapts at narrow widths. */\nexport function BentoGrid({ tiles, className, ...props }: BentoGridProps) {\n  return (\n    <Grid {...props} as=\"section\" className={['bento-grid', className].filter(Boolean).join(' ')}>\n      {tiles.map((tile) => (\n        <Surface\n          key={tile.value}\n          as=\"article\"\n          className={[\n            'bento-tile',\n            (tile.span === 'wide' || tile.span === 'large') && 'bento-wide',\n            (tile.span === 'tall' || tile.span === 'large') && 'bento-tall',\n          ]\n            .filter(Boolean)\n            .join(' ')}\n        >\n          {tile.content}\n        </Surface>\n      ))}\n    </Grid>\n  )\n}\n",
+  "files": [
+    {
+      "path": "bento-grid.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Grid } from './grid.js'\nimport { Surface } from './surface.js'\n\nexport interface BentoGridProps extends Omit<ComponentPropsWithoutRef<'section'>, 'children'> {\n  /** Supplies content tiles with optional larger horizontal or vertical spans. */\n  tiles: readonly {\n    value: string\n    content: ReactNode\n    span?: 'normal' | 'wide' | 'tall' | 'large'\n  }[]\n}\n\n/** Displays an asymmetric grid of related content that adapts at narrow widths. */\nexport function BentoGrid({ tiles, className, ...props }: BentoGridProps) {\n  return (\n    <Grid {...props} as=\"section\" className={['bento-grid', className].filter(Boolean).join(' ')}>\n      {tiles.map((tile) => (\n        <Surface\n          key={tile.value}\n          as=\"article\"\n          className={[\n            'bento-tile',\n            (tile.span === 'wide' || tile.span === 'large') && 'bento-wide',\n            (tile.span === 'tall' || tile.span === 'large') && 'bento-tall',\n          ]\n            .filter(Boolean)\n            .join(' ')}\n        >\n          {tile.content}\n        </Surface>\n      ))}\n    </Grid>\n  )\n}\n",
+      "integrity": "93459f85dbddb4ba6abe818224e878416afb974d74f7a070c6f62955a72941be"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { BentoGrid } from 'webxui/bento-grid'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <BentoGrid tiles={[{\"value\":\"lead\",\"content\":\"Activity overview\",\"span\":\"large\"},{\"value\":\"quick\",\"content\":\"Quick links\"},{\"value\":\"tasks\",\"content\":\"Tasks\"}]} />\n  )\n}",
+      "source": "import { BentoGrid } from '@/components/ui/bento-grid'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <BentoGrid tiles={[{\"value\":\"lead\",\"content\":\"Activity overview\",\"span\":\"large\"},{\"value\":\"quick\",\"content\":\"Quick links\"},{\"value\":\"tasks\",\"content\":\"Tasks\"}]} />\n  )\n}"
+    }
+  ]
+}

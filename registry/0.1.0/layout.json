@@ -1,0 +1,77 @@
+{
+  "name": "layout",
+  "title": "Layout",
+  "description": "Applies layout composition to a semantic HTML element or a compatible component.",
+  "exportName": "Box",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Box",
+    "Stack",
+    "Inline",
+    "Grid",
+    "Container",
+    "Page",
+    "Surface",
+    "Spacer"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "box",
+    "container",
+    "grid",
+    "inline",
+    "page",
+    "spacer",
+    "stack",
+    "surface"
+  ],
+  "tags": [
+    "primitives",
+    "layout"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--s2",
+    "--s3",
+    "--s5",
+    "--ui-shadow-card",
+    "--wx-columns",
+    "--wx-container-width",
+    "--wx-space"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "as",
+      "type": "T | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/layout.md",
+  "source": "export { Box, type BoxProps, type Space } from './box.js'\nexport { Stack, type StackProps } from './stack.js'\nexport { Inline, type InlineProps } from './inline.js'\nexport { Grid, type GridProps } from './grid.js'\nexport { Container, type ContainerProps } from './container.js'\nexport { Page } from './page.js'\nexport { Surface, type SurfaceProps } from './surface.js'\nexport { Spacer } from './spacer.js'\n",
+  "files": [
+    {
+      "path": "layout.ts",
+      "type": "registry:file",
+      "content": "export { Box, type BoxProps, type Space } from './box.js'\nexport { Stack, type StackProps } from './stack.js'\nexport { Inline, type InlineProps } from './inline.js'\nexport { Grid, type GridProps } from './grid.js'\nexport { Container, type ContainerProps } from './container.js'\nexport { Page } from './page.js'\nexport { Surface, type SurfaceProps } from './surface.js'\nexport { Spacer } from './spacer.js'\n",
+      "integrity": "aeb9c0a440138c5b1cc764c02a540b8e344ef527d34a4613562078d65946f146"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Box } from 'webxui/layout'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Box />\n  )\n}",
+      "source": "import { Box } from '@/components/ui/layout'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Box />\n  )\n}"
+    }
+  ]
+}

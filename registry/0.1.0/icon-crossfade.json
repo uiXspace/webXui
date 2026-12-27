@@ -1,0 +1,127 @@
+{
+  "name": "icon-crossfade",
+  "title": "Icon Blur Crossfade",
+  "description": "Switches between two icons with scale and blur transitions.",
+  "exportName": "IconCrossfade",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "3",
+    "4"
+  ],
+  "exports": [
+    "IconCrossfade"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "actions",
+    "icon",
+    "crossfade"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "description": "Supplies the icon for the unpressed state.",
+      "default": "'○'",
+      "required": false
+    },
+    {
+      "name": "activeIcon",
+      "type": "ReactNode",
+      "description": "Supplies the icon for the pressed state.",
+      "default": "'✓'",
+      "required": false
+    },
+    {
+      "name": "active",
+      "type": "boolean | undefined",
+      "description": "Sets the active display when controlled.",
+      "required": false
+    },
+    {
+      "name": "defaultActive",
+      "type": "boolean | undefined",
+      "description": "Sets the initial display when uncontrolled.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "onActiveChange",
+      "type": "((active: boolean) => void) | undefined",
+      "description": "Receives the new pressed state.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"button\" | \"submit\" | \"reset\" | undefined",
+      "options": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Scale + Blur"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/icon-crossfade.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface IconCrossfadeProps extends ComponentPropsWithoutRef<'button'> {\n  /** Supplies the icon for the unpressed state. */\n  icon?: ReactNode\n  /** Supplies the icon for the pressed state. */\n  activeIcon?: ReactNode\n  /** Sets the active display when controlled. */\n  active?: boolean\n  /** Sets the initial display when uncontrolled. */\n  defaultActive?: boolean\n  /** Receives the new pressed state. */\n  onActiveChange?: (active: boolean) => void\n}\n\n/** Switches between two icons with scale and blur transitions. */\nexport function IconCrossfade({\n  icon = '○',\n  activeIcon = '✓',\n  active,\n  defaultActive = false,\n  onActiveChange,\n  className,\n  children,\n  onClick,\n  ...props\n}: IconCrossfadeProps) {\n  const [pressed, setPressed] = useControllable(active, defaultActive, onActiveChange)\n  return (\n    <button\n      {...props}\n      type={props.type ?? 'button'}\n      aria-pressed={pressed}\n      className={['xfade-btn', className].filter(Boolean).join(' ')}\n      onClick={(event) => {\n        onClick?.(event)\n        if (!event.defaultPrevented) setPressed(!pressed)\n      }}\n    >\n      <span className=\"xfade-slot\" aria-hidden=\"true\">\n        <span className={`xfade-ico ${pressed ? 'is-out' : 'is-in'}`}>{icon}</span>\n        <span className={`xfade-ico ${pressed ? 'is-in' : 'is-out'}`}>{activeIcon}</span>\n      </span>\n      {children ?? 'Toggle'}\n    </button>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "icon-crossfade.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface IconCrossfadeProps extends ComponentPropsWithoutRef<'button'> {\n  /** Supplies the icon for the unpressed state. */\n  icon?: ReactNode\n  /** Supplies the icon for the pressed state. */\n  activeIcon?: ReactNode\n  /** Sets the active display when controlled. */\n  active?: boolean\n  /** Sets the initial display when uncontrolled. */\n  defaultActive?: boolean\n  /** Receives the new pressed state. */\n  onActiveChange?: (active: boolean) => void\n}\n\n/** Switches between two icons with scale and blur transitions. */\nexport function IconCrossfade({\n  icon = '○',\n  activeIcon = '✓',\n  active,\n  defaultActive = false,\n  onActiveChange,\n  className,\n  children,\n  onClick,\n  ...props\n}: IconCrossfadeProps) {\n  const [pressed, setPressed] = useControllable(active, defaultActive, onActiveChange)\n  return (\n    <button\n      {...props}\n      type={props.type ?? 'button'}\n      aria-pressed={pressed}\n      className={['xfade-btn', className].filter(Boolean).join(' ')}\n      onClick={(event) => {\n        onClick?.(event)\n        if (!event.defaultPrevented) setPressed(!pressed)\n      }}\n    >\n      <span className=\"xfade-slot\" aria-hidden=\"true\">\n        <span className={`xfade-ico ${pressed ? 'is-out' : 'is-in'}`}>{icon}</span>\n        <span className={`xfade-ico ${pressed ? 'is-in' : 'is-out'}`}>{activeIcon}</span>\n      </span>\n      {children ?? 'Toggle'}\n    </button>\n  )\n}\n",
+      "integrity": "e5c2b0e6ae2e7401e2d44bfd7aed0275e27739618a7959610fd15bd1d1929a20"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { IconCrossfade } from 'webxui/icon-crossfade'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <IconCrossfade disabled={false}>Icon Blur Crossfade</IconCrossfade>\n  )\n}",
+      "source": "import { IconCrossfade } from '@/components/ui/icon-crossfade'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <IconCrossfade disabled={false}>Icon Blur Crossfade</IconCrossfade>\n  )\n}"
+    }
+  ]
+}

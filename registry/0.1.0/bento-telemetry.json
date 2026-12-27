@@ -1,0 +1,70 @@
+{
+  "name": "bento-telemetry",
+  "title": "Asymmetric bento telemetry",
+  "description": "Pair an interactive telemetry view with two supporting metrics.",
+  "exportName": "BentoTelemetry",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "BentoTelemetry"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "asymmetric-bento",
+    "card",
+    "chart",
+    "dot-telemetry",
+    "metric-card"
+  ],
+  "tags": [
+    "blocks",
+    "bento",
+    "telemetry"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "data",
+      "type": "readonly ChartPoint[] | undefined",
+      "required": false
+    },
+    {
+      "name": "workflows",
+      "type": "number | undefined",
+      "default": "16",
+      "required": false
+    },
+    {
+      "name": "passRate",
+      "type": "number | undefined",
+      "default": "98.4",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/bento-telemetry.md",
+  "source": "import { AsymmetricBento } from './asymmetric-bento.js'\nimport { Card } from './card.js'\nimport type { ChartPoint } from './chart.js'\nimport { DotTelemetry } from './dot-telemetry.js'\nimport { MetricCard } from './metric-card.js'\n\n/** Pair an interactive telemetry view with two supporting metrics. */\nexport function BentoTelemetry({\n  data,\n  workflows = 16,\n  passRate = 98.4,\n}: {\n  data?: readonly ChartPoint[]\n  workflows?: number\n  passRate?: number\n}) {\n  return (\n    <Card title=\"Asymmetric bento telemetry\">\n      <AsymmetricBento\n        hero={<DotTelemetry data={data} />}\n        upper={<MetricCard label=\"Workflows\" value={workflows} />}\n        lower={<MetricCard label=\"Pass rate\" value={`${passRate}%`} />}\n      />\n    </Card>\n  )\n}\n",
+  "files": [
+    {
+      "path": "bento-telemetry.tsx",
+      "type": "registry:file",
+      "content": "import { AsymmetricBento } from './asymmetric-bento.js'\nimport { Card } from './card.js'\nimport type { ChartPoint } from './chart.js'\nimport { DotTelemetry } from './dot-telemetry.js'\nimport { MetricCard } from './metric-card.js'\n\n/** Pair an interactive telemetry view with two supporting metrics. */\nexport function BentoTelemetry({\n  data,\n  workflows = 16,\n  passRate = 98.4,\n}: {\n  data?: readonly ChartPoint[]\n  workflows?: number\n  passRate?: number\n}) {\n  return (\n    <Card title=\"Asymmetric bento telemetry\">\n      <AsymmetricBento\n        hero={<DotTelemetry data={data} />}\n        upper={<MetricCard label=\"Workflows\" value={workflows} />}\n        lower={<MetricCard label=\"Pass rate\" value={`${passRate}%`} />}\n      />\n    </Card>\n  )\n}\n",
+      "integrity": "2338bcb62ff6855136fb9c24e50f521a64fa493a7789079ac2ec7506fe2c4438"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { BentoTelemetry } from 'webxui/bento-telemetry'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <BentoTelemetry />\n  )\n}",
+      "source": "import { BentoTelemetry } from '@/components/ui/bento-telemetry'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <BentoTelemetry />\n  )\n}"
+    }
+  ]
+}

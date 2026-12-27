@@ -1,0 +1,82 @@
+{
+  "name": "tooltip",
+  "title": "Tooltip",
+  "description": "Shows a description on pointer hover or keyboard focus and dismisses it on Escape.",
+  "exportName": "Tooltip",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Tooltip"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "overlays",
+    "tooltip"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--fs-caption",
+    "--s0",
+    "--s2",
+    "--ui-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "children",
+      "type": "ReactElement<{ 'aria-describedby'?: string; }, string | import(\"/workspace/ui/node_modules/.pnpm/@types+react@19.3.4/node_modules/@types/react/index\").JSXElementConstructor<any>>",
+      "description": "A focusable trigger receives the tooltip's accessible description.",
+      "required": true
+    },
+    {
+      "name": "content",
+      "type": "ReactNode",
+      "description": "Supplies a short, non-interactive description.",
+      "required": true
+    },
+    {
+      "name": "side",
+      "type": "\"top\" | \"bottom\" | undefined",
+      "description": "Selects the tooltip position.",
+      "default": "'top'",
+      "options": [
+        "top",
+        "bottom"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Edge-Clamped"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/tooltip.md",
+  "source": "import { cloneElement, useId, useState, type ReactElement, type ReactNode } from 'react'\n\nexport interface TooltipProps {\n  /** A focusable trigger receives the tooltip's accessible description. */\n  children: ReactElement<{ 'aria-describedby'?: string }>\n  /** Supplies a short, non-interactive description. */\n  content: ReactNode\n  /** Selects the tooltip position. */\n  side?: 'top' | 'bottom'\n}\n\n/** Shows a description on pointer hover or keyboard focus and dismisses it on Escape. */\nexport function Tooltip({ children, content, side = 'top' }: TooltipProps) {\n  const id = useId()\n  const [hover, setHover] = useState(false)\n  const [focus, setFocus] = useState(false)\n  const [dismissed, setDismissed] = useState(false)\n  const open = !dismissed && (hover || focus)\n  const description = [children.props['aria-describedby'], id].filter(Boolean).join(' ')\n\n  return (\n    <span\n      className=\"wx-tooltip-wrap\"\n      onPointerEnter={() => {\n        setHover(true)\n        setDismissed(false)\n      }}\n      onPointerLeave={() => setHover(false)}\n      onFocus={() => {\n        setFocus(true)\n        setDismissed(false)\n      }}\n      onBlur={(event) => {\n        if (!event.currentTarget.contains(event.relatedTarget)) setFocus(false)\n      }}\n      onKeyDown={(event) => {\n        if (event.key === 'Escape' && open) {\n          event.stopPropagation()\n          setDismissed(true)\n        }\n      }}\n    >\n      {cloneElement(children, { 'aria-describedby': description })}\n      <span\n        id={id}\n        role=\"tooltip\"\n        className={`tt-pop wx-tooltip${open ? ' show' : ''}`}\n        data-side={side}\n      >\n        {content}\n      </span>\n    </span>\n  )\n}\n",
+  "files": [
+    {
+      "path": "tooltip.tsx",
+      "type": "registry:file",
+      "content": "import { cloneElement, useId, useState, type ReactElement, type ReactNode } from 'react'\n\nexport interface TooltipProps {\n  /** A focusable trigger receives the tooltip's accessible description. */\n  children: ReactElement<{ 'aria-describedby'?: string }>\n  /** Supplies a short, non-interactive description. */\n  content: ReactNode\n  /** Selects the tooltip position. */\n  side?: 'top' | 'bottom'\n}\n\n/** Shows a description on pointer hover or keyboard focus and dismisses it on Escape. */\nexport function Tooltip({ children, content, side = 'top' }: TooltipProps) {\n  const id = useId()\n  const [hover, setHover] = useState(false)\n  const [focus, setFocus] = useState(false)\n  const [dismissed, setDismissed] = useState(false)\n  const open = !dismissed && (hover || focus)\n  const description = [children.props['aria-describedby'], id].filter(Boolean).join(' ')\n\n  return (\n    <span\n      className=\"wx-tooltip-wrap\"\n      onPointerEnter={() => {\n        setHover(true)\n        setDismissed(false)\n      }}\n      onPointerLeave={() => setHover(false)}\n      onFocus={() => {\n        setFocus(true)\n        setDismissed(false)\n      }}\n      onBlur={(event) => {\n        if (!event.currentTarget.contains(event.relatedTarget)) setFocus(false)\n      }}\n      onKeyDown={(event) => {\n        if (event.key === 'Escape' && open) {\n          event.stopPropagation()\n          setDismissed(true)\n        }\n      }}\n    >\n      {cloneElement(children, { 'aria-describedby': description })}\n      <span\n        id={id}\n        role=\"tooltip\"\n        className={`tt-pop wx-tooltip${open ? ' show' : ''}`}\n        data-side={side}\n      >\n        {content}\n      </span>\n    </span>\n  )\n}\n",
+      "integrity": "f3e7e7f3356479d308e343f9a6116356ca9497249e06460edb71c3818d315f7e"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Tooltip } from 'webxui/tooltip'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Tooltip\n      children={<button type=\"button\">Focus or hover</button>}\n      content={\"More information about this action.\"}\n      side={\"top\"}\n    />\n  )\n}",
+      "source": "import { Tooltip } from '@/components/ui/tooltip'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Tooltip\n      children={<button type=\"button\">Focus or hover</button>}\n      content={\"More information about this action.\"}\n      side={\"top\"}\n    />\n  )\n}"
+    }
+  ]
+}

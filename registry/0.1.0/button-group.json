@@ -1,0 +1,107 @@
+{
+  "name": "button-group",
+  "title": "Button Group",
+  "description": "Groups related actions while preserving each button's native behavior.",
+  "exportName": "ButtonGroup",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "ButtonGroup"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "actions",
+    "button",
+    "group"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--dur-snap",
+    "--ease-snap",
+    "--fs-label",
+    "--s2",
+    "--s4",
+    "--s5",
+    "--s6",
+    "--ui-dis-bg",
+    "--ui-dis-ink",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-hover",
+    "--ui-pri-ink",
+    "--ui-shadow-btn"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\" | undefined",
+      "description": "Arranges the buttons in a row or column.",
+      "default": "'horizontal'",
+      "options": [
+        "horizontal",
+        "vertical"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "orientation",
+      "options": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Horizontal & Split",
+    "Vertical Stack"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/button-group.md",
+  "source": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface ButtonGroupProps extends ComponentPropsWithoutRef<'div'> {\n  /** Arranges the buttons in a row or column. */\n  orientation?: 'horizontal' | 'vertical'\n}\n\n/** Groups related actions while preserving each button's native behavior. */\nexport function ButtonGroup({ orientation = 'horizontal', className, ...props }: ButtonGroupProps) {\n  return (\n    <div\n      role=\"group\"\n      {...props}\n      className={['btn-group', orientation === 'vertical' && 'vertical', className]\n        .filter(Boolean)\n        .join(' ')}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "button-group.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface ButtonGroupProps extends ComponentPropsWithoutRef<'div'> {\n  /** Arranges the buttons in a row or column. */\n  orientation?: 'horizontal' | 'vertical'\n}\n\n/** Groups related actions while preserving each button's native behavior. */\nexport function ButtonGroup({ orientation = 'horizontal', className, ...props }: ButtonGroupProps) {\n  return (\n    <div\n      role=\"group\"\n      {...props}\n      className={['btn-group', orientation === 'vertical' && 'vertical', className]\n        .filter(Boolean)\n        .join(' ')}\n    />\n  )\n}\n",
+      "integrity": "ab65dc42bab6f458fcd3b4f71a23b36b034716d26dba8a34fb245ba89add522f"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ButtonGroup } from 'webxui/button-group'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ButtonGroup orientation={\"horizontal\"}>Button Group</ButtonGroup>\n  )\n}",
+      "source": "import { ButtonGroup } from '@/components/ui/button-group'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ButtonGroup orientation={\"horizontal\"}>Button Group</ButtonGroup>\n  )\n}"
+    }
+  ]
+}

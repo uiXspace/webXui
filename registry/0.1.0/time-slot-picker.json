@@ -1,0 +1,101 @@
+{
+  "name": "time-slot-picker",
+  "title": "Time Slot Picker",
+  "description": "Select one available appointment from a grid of grouped time slots.",
+  "exportName": "TimeSlotPicker",
+  "category": "dates",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "TimeSlotPicker"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "dates",
+    "time",
+    "slot",
+    "picker"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--s2",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "slots",
+      "type": "readonly TimeSlot[] | undefined",
+      "default": "sample",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "default": "''",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Available times'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Slot Grid"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/time-slot-picker.md",
+  "source": "import { useControllable } from './core-state.js'\nimport { Stack } from './stack.js'\nimport { Text } from './typography.js'\n\nexport interface TimeSlot {\n  /** Stable identifier, such as an ISO time. */\n  value: string\n  label: string\n  group: string\n  disabled?: boolean\n}\nconst sample: TimeSlot[] = [\n  { value: '09:00', label: '9:00 am', group: 'Morning' },\n  { value: '09:30', label: '9:30 am', group: 'Morning', disabled: true },\n  { value: '10:00', label: '10:00 am', group: 'Morning' },\n  { value: '11:30', label: '11:30 am', group: 'Morning' },\n  { value: '13:00', label: '1:00 pm', group: 'Afternoon' },\n  { value: '14:30', label: '2:30 pm', group: 'Afternoon' },\n  { value: '15:00', label: '3:00 pm', group: 'Afternoon', disabled: true },\n  { value: '17:00', label: '5:00 pm', group: 'Evening' },\n  { value: '18:00', label: '6:00 pm', group: 'Evening' },\n]\n\n/** Select one available appointment from a grid of grouped time slots. */\nexport function TimeSlotPicker({\n  slots = sample,\n  value,\n  defaultValue = '',\n  onValueChange,\n  label = 'Available times',\n}: {\n  slots?: readonly TimeSlot[]\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  label?: string\n}) {\n  const [active, choose] = useControllable(value, defaultValue, onValueChange)\n  const groups = [...new Set(slots.map((slot) => slot.group))]\n  return (\n    <Stack role=\"group\" aria-label={label} gap=\"md\">\n      {groups.map((group) => (\n        <Stack role=\"group\" aria-label={group} key={group} gap=\"xs\">\n          <Text variant=\"label\" tone=\"muted\">\n            {group}\n          </Text>\n          <div className=\"slot-grid\">\n            {slots\n              .filter((slot) => slot.group === group)\n              .map((slot) => (\n                <button\n                  type=\"button\"\n                  key={slot.value}\n                  className={`slot-btn${active === slot.value ? ' active' : ''}`}\n                  disabled={slot.disabled}\n                  aria-label={slot.disabled ? slot.label + ' booked' : slot.label}\n                  aria-pressed={active === slot.value}\n                  onClick={() => choose(slot.value)}\n                >\n                  {slot.label}\n                </button>\n              ))}\n          </div>\n        </Stack>\n      ))}\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "time-slot-picker.tsx",
+      "type": "registry:file",
+      "content": "import { useControllable } from './core-state.js'\nimport { Stack } from './stack.js'\nimport { Text } from './typography.js'\n\nexport interface TimeSlot {\n  /** Stable identifier, such as an ISO time. */\n  value: string\n  label: string\n  group: string\n  disabled?: boolean\n}\nconst sample: TimeSlot[] = [\n  { value: '09:00', label: '9:00 am', group: 'Morning' },\n  { value: '09:30', label: '9:30 am', group: 'Morning', disabled: true },\n  { value: '10:00', label: '10:00 am', group: 'Morning' },\n  { value: '11:30', label: '11:30 am', group: 'Morning' },\n  { value: '13:00', label: '1:00 pm', group: 'Afternoon' },\n  { value: '14:30', label: '2:30 pm', group: 'Afternoon' },\n  { value: '15:00', label: '3:00 pm', group: 'Afternoon', disabled: true },\n  { value: '17:00', label: '5:00 pm', group: 'Evening' },\n  { value: '18:00', label: '6:00 pm', group: 'Evening' },\n]\n\n/** Select one available appointment from a grid of grouped time slots. */\nexport function TimeSlotPicker({\n  slots = sample,\n  value,\n  defaultValue = '',\n  onValueChange,\n  label = 'Available times',\n}: {\n  slots?: readonly TimeSlot[]\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  label?: string\n}) {\n  const [active, choose] = useControllable(value, defaultValue, onValueChange)\n  const groups = [...new Set(slots.map((slot) => slot.group))]\n  return (\n    <Stack role=\"group\" aria-label={label} gap=\"md\">\n      {groups.map((group) => (\n        <Stack role=\"group\" aria-label={group} key={group} gap=\"xs\">\n          <Text variant=\"label\" tone=\"muted\">\n            {group}\n          </Text>\n          <div className=\"slot-grid\">\n            {slots\n              .filter((slot) => slot.group === group)\n              .map((slot) => (\n                <button\n                  type=\"button\"\n                  key={slot.value}\n                  className={`slot-btn${active === slot.value ? ' active' : ''}`}\n                  disabled={slot.disabled}\n                  aria-label={slot.disabled ? slot.label + ' booked' : slot.label}\n                  aria-pressed={active === slot.value}\n                  onClick={() => choose(slot.value)}\n                >\n                  {slot.label}\n                </button>\n              ))}\n          </div>\n        </Stack>\n      ))}\n    </Stack>\n  )\n}\n",
+      "integrity": "898b1d5d6244e6cac44f18e65ff78a58648b9c19235018be45b2dc8a181c2196"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { TimeSlotPicker } from 'webxui/time-slot-picker'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <TimeSlotPicker label={\"Available times\"} />\n  )\n}",
+      "source": "import { TimeSlotPicker } from '@/components/ui/time-slot-picker'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <TimeSlotPicker label={\"Available times\"} />\n  )\n}"
+    }
+  ]
+}

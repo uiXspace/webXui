@@ -1,0 +1,157 @@
+{
+  "name": "dialog",
+  "title": "Dialog",
+  "description": "Opens a modal dialog with native focus containment, Escape, and focus return.",
+  "exportName": "Dialog",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Dialog"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "icon-button"
+  ],
+  "tags": [
+    "overlays",
+    "dialog"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-outer",
+    "--ease-glide",
+    "--s0",
+    "--s2",
+    "--s3",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-shadow-modal"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Supplies the accessible dialog title.",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Supplies optional instructions or context.",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "description": "Supplies the button that opens the dialog.",
+      "required": false
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "description": "Adds a footer of dialog actions.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets visibility in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Sets initial visibility in uncontrolled mode.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives requests to open or close the dialog.",
+      "required": false
+    },
+    {
+      "name": "dismissOutside",
+      "type": "boolean | undefined",
+      "description": "Closes the dialog when a pointer clicks the backdrop.",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "showClose",
+      "type": "boolean | undefined",
+      "description": "Shows the standard close button in the header.",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "initialFocusRef",
+      "type": "RefObject<HTMLElement | null> | undefined",
+      "description": "Focuses a specific element inside the dialog after opening.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "The platform dialog contains focus while modal.",
+    "Escape dismisses the modal. Focus returns to the opener when the dialog closes.",
+    "Always provide a visible title."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Standard Dialog"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/dialog.md",
+  "source": "import {\n  cloneElement,\n  isValidElement,\n  useEffect,\n  useId,\n  useRef,\n  type ComponentPropsWithoutRef,\n  type MouseEvent,\n  type ReactNode,\n  type RefObject,\n} from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\nimport { IconButton } from './icon-button.js'\n\ninterface TriggerProps {\n  onClick?: (event: MouseEvent<HTMLElement>) => void\n  'aria-haspopup'?: 'dialog'\n  'aria-expanded'?: boolean\n}\n\nexport interface DialogProps extends Omit<ComponentPropsWithoutRef<'dialog'>, 'title' | 'open'> {\n  /** Supplies the accessible dialog title. */\n  title: ReactNode\n  /** Supplies optional instructions or context. */\n  description?: ReactNode\n  /** Supplies the button that opens the dialog. */\n  trigger?: ReactNode\n  /** Adds a footer of dialog actions. */\n  footer?: ReactNode\n  /** Sets visibility in controlled mode. */\n  open?: boolean\n  /** Sets initial visibility in uncontrolled mode. */\n  defaultOpen?: boolean\n  /** Receives requests to open or close the dialog. */\n  onOpenChange?: (open: boolean) => void\n  /** Closes the dialog when a pointer clicks the backdrop. */\n  dismissOutside?: boolean\n  /** Shows the standard close button in the header. */\n  showClose?: boolean\n  /** Focuses a specific element inside the dialog after opening. */\n  initialFocusRef?: RefObject<HTMLElement | null>\n}\n\n/** Opens a modal dialog with native focus containment, Escape, and focus return. */\nexport function Dialog({\n  title,\n  description,\n  trigger,\n  footer,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  dismissOutside = true,\n  showClose = true,\n  initialFocusRef,\n  children,\n  className,\n  onClose,\n  onCancel,\n  onClick,\n  onPointerDown,\n  ...props\n}: DialogProps) {\n  const dialog = useRef<HTMLDialogElement>(null)\n  const titleId = useId()\n  const descriptionId = useId()\n  const pressedBackdrop = useRef(false)\n  const closingFromState = useRef(false)\n  const [visible, setVisible] = useControllable(open, defaultOpen, onOpenChange)\n\n  useEffect(() => {\n    const current = dialog.current\n    if (!current) return\n    if (visible && !current.open) {\n      current.showModal()\n      const preferred = initialFocusRef?.current\n      if (preferred && current.contains(preferred)) preferred.focus({ preventScroll: true })\n    } else if (!visible && current.open) {\n      closingFromState.current = true\n      current.close()\n    }\n  }, [visible, initialFocusRef])\n\n  const triggerElement = isValidElement<TriggerProps>(trigger)\n    ? cloneElement(trigger, {\n        'aria-haspopup': 'dialog',\n        'aria-expanded': visible,\n        onClick: (event) => {\n          trigger.props.onClick?.(event)\n          if (!event.defaultPrevented) setVisible(true)\n        },\n      })\n    : trigger && (\n        <Button aria-haspopup=\"dialog\" aria-expanded={visible} onClick={() => setVisible(true)}>\n          {trigger}\n        </Button>\n      )\n\n  return (\n    <>\n      {triggerElement}\n      <dialog\n        {...props}\n        ref={dialog}\n        className={['wx-dialog', 'modal-box', className].filter(Boolean).join(' ')}\n        aria-labelledby={props['aria-labelledby'] ?? titleId}\n        aria-describedby={\n          props['aria-describedby'] ?? (description != null ? descriptionId : undefined)\n        }\n        onCancel={(event) => {\n          onCancel?.(event)\n          if (event.defaultPrevented) return\n          event.preventDefault()\n          setVisible(false)\n        }}\n        onClose={(event) => {\n          onClose?.(event)\n          if (closingFromState.current) {\n            closingFromState.current = false\n            return\n          }\n          setVisible(false)\n          if (open) event.currentTarget.showModal()\n        }}\n        onPointerDown={(event) => {\n          onPointerDown?.(event)\n          pressedBackdrop.current = event.target === event.currentTarget\n        }}\n        onClick={(event) => {\n          onClick?.(event)\n          if (\n            !event.defaultPrevented &&\n            dismissOutside &&\n            pressedBackdrop.current &&\n            event.target === event.currentTarget\n          )\n            setVisible(false)\n          pressedBackdrop.current = false\n        }}\n      >\n        <header className=\"modal-head\">\n          <strong id={titleId}>{title}</strong>\n          {showClose && (\n            <IconButton size=\"xs\" aria-label=\"Close\" onClick={() => setVisible(false)}>\n              ×\n            </IconButton>\n          )}\n        </header>\n        <div className=\"modal-body\">\n          {description != null && (\n            <p id={descriptionId} className=\"wx-dialog-description\">\n              {description}\n            </p>\n          )}\n          {children}\n        </div>\n        {footer != null && <footer className=\"modal-foot\">{footer}</footer>}\n      </dialog>\n    </>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "dialog.tsx",
+      "type": "registry:file",
+      "content": "import {\n  cloneElement,\n  isValidElement,\n  useEffect,\n  useId,\n  useRef,\n  type ComponentPropsWithoutRef,\n  type MouseEvent,\n  type ReactNode,\n  type RefObject,\n} from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\nimport { IconButton } from './icon-button.js'\n\ninterface TriggerProps {\n  onClick?: (event: MouseEvent<HTMLElement>) => void\n  'aria-haspopup'?: 'dialog'\n  'aria-expanded'?: boolean\n}\n\nexport interface DialogProps extends Omit<ComponentPropsWithoutRef<'dialog'>, 'title' | 'open'> {\n  /** Supplies the accessible dialog title. */\n  title: ReactNode\n  /** Supplies optional instructions or context. */\n  description?: ReactNode\n  /** Supplies the button that opens the dialog. */\n  trigger?: ReactNode\n  /** Adds a footer of dialog actions. */\n  footer?: ReactNode\n  /** Sets visibility in controlled mode. */\n  open?: boolean\n  /** Sets initial visibility in uncontrolled mode. */\n  defaultOpen?: boolean\n  /** Receives requests to open or close the dialog. */\n  onOpenChange?: (open: boolean) => void\n  /** Closes the dialog when a pointer clicks the backdrop. */\n  dismissOutside?: boolean\n  /** Shows the standard close button in the header. */\n  showClose?: boolean\n  /** Focuses a specific element inside the dialog after opening. */\n  initialFocusRef?: RefObject<HTMLElement | null>\n}\n\n/** Opens a modal dialog with native focus containment, Escape, and focus return. */\nexport function Dialog({\n  title,\n  description,\n  trigger,\n  footer,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  dismissOutside = true,\n  showClose = true,\n  initialFocusRef,\n  children,\n  className,\n  onClose,\n  onCancel,\n  onClick,\n  onPointerDown,\n  ...props\n}: DialogProps) {\n  const dialog = useRef<HTMLDialogElement>(null)\n  const titleId = useId()\n  const descriptionId = useId()\n  const pressedBackdrop = useRef(false)\n  const closingFromState = useRef(false)\n  const [visible, setVisible] = useControllable(open, defaultOpen, onOpenChange)\n\n  useEffect(() => {\n    const current = dialog.current\n    if (!current) return\n    if (visible && !current.open) {\n      current.showModal()\n      const preferred = initialFocusRef?.current\n      if (preferred && current.contains(preferred)) preferred.focus({ preventScroll: true })\n    } else if (!visible && current.open) {\n      closingFromState.current = true\n      current.close()\n    }\n  }, [visible, initialFocusRef])\n\n  const triggerElement = isValidElement<TriggerProps>(trigger)\n    ? cloneElement(trigger, {\n        'aria-haspopup': 'dialog',\n        'aria-expanded': visible,\n        onClick: (event) => {\n          trigger.props.onClick?.(event)\n          if (!event.defaultPrevented) setVisible(true)\n        },\n      })\n    : trigger && (\n        <Button aria-haspopup=\"dialog\" aria-expanded={visible} onClick={() => setVisible(true)}>\n          {trigger}\n        </Button>\n      )\n\n  return (\n    <>\n      {triggerElement}\n      <dialog\n        {...props}\n        ref={dialog}\n        className={['wx-dialog', 'modal-box', className].filter(Boolean).join(' ')}\n        aria-labelledby={props['aria-labelledby'] ?? titleId}\n        aria-describedby={\n          props['aria-describedby'] ?? (description != null ? descriptionId : undefined)\n        }\n        onCancel={(event) => {\n          onCancel?.(event)\n          if (event.defaultPrevented) return\n          event.preventDefault()\n          setVisible(false)\n        }}\n        onClose={(event) => {\n          onClose?.(event)\n          if (closingFromState.current) {\n            closingFromState.current = false\n            return\n          }\n          setVisible(false)\n          if (open) event.currentTarget.showModal()\n        }}\n        onPointerDown={(event) => {\n          onPointerDown?.(event)\n          pressedBackdrop.current = event.target === event.currentTarget\n        }}\n        onClick={(event) => {\n          onClick?.(event)\n          if (\n            !event.defaultPrevented &&\n            dismissOutside &&\n            pressedBackdrop.current &&\n            event.target === event.currentTarget\n          )\n            setVisible(false)\n          pressedBackdrop.current = false\n        }}\n      >\n        <header className=\"modal-head\">\n          <strong id={titleId}>{title}</strong>\n          {showClose && (\n            <IconButton size=\"xs\" aria-label=\"Close\" onClick={() => setVisible(false)}>\n              ×\n            </IconButton>\n          )}\n        </header>\n        <div className=\"modal-body\">\n          {description != null && (\n            <p id={descriptionId} className=\"wx-dialog-description\">\n              {description}\n            </p>\n          )}\n          {children}\n        </div>\n        {footer != null && <footer className=\"modal-foot\">{footer}</footer>}\n      </dialog>\n    </>\n  )\n}\n",
+      "integrity": "0e52834f7be75dd6e2ae54969d8b2f8d2e3f0f68ae8dfc9f388bd8a378981d26"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Dialog } from 'webxui/dialog'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Dialog\n      title={\"Confirm changes\"}\n      description={\"Review the changes before continuing.\"}\n      trigger={\"Open dialog\"}\n      dismissOutside\n      showClose\n    >The document has been updated.</Dialog>\n  )\n}",
+      "source": "import { Dialog } from '@/components/ui/dialog'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Dialog\n      title={\"Confirm changes\"}\n      description={\"Review the changes before continuing.\"}\n      trigger={\"Open dialog\"}\n      dismissOutside\n      showClose\n    >The document has been updated.</Dialog>\n  )\n}"
+    }
+  ]
+}

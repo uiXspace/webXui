@@ -1,0 +1,164 @@
+{
+  "name": "pulse-confirm",
+  "title": "Pulse to Confirm",
+  "description": "Plays a tonal ring pulse after an action successfully completes.",
+  "exportName": "PulseConfirm",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "PulseConfirm"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button"
+  ],
+  "tags": [
+    "actions",
+    "pulse",
+    "confirm"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ease-glide"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "onConfirm",
+      "type": "(() => void | Promise<void>) | undefined",
+      "description": "Performs the action before the confirmation animation plays.",
+      "required": false
+    },
+    {
+      "name": "onError",
+      "type": "((error: unknown) => void) | undefined",
+      "description": "Reports a rejected confirmation action.",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "ButtonVariant | undefined",
+      "description": "Uses a semantic tone from the active theme.",
+      "options": [
+        "link",
+        "good",
+        "primary",
+        "accent",
+        "tertiary",
+        "quaternary",
+        "outline",
+        "secondary",
+        "soft",
+        "ghost",
+        "danger"
+      ],
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "ButtonSize | undefined",
+      "description": "Selects the button dimensions.",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs"
+      ],
+      "required": false
+    },
+    {
+      "name": "pill",
+      "type": "boolean | undefined",
+      "description": "Uses the pill radius regardless of the default shape.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"button\" | \"submit\" | \"reset\" | undefined",
+      "options": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "link",
+        "good",
+        "primary",
+        "accent",
+        "tertiary",
+        "quaternary",
+        "outline",
+        "secondary",
+        "soft",
+        "ghost",
+        "danger"
+      ]
+    },
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Solid Pulse"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/pulse-confirm.md",
+  "source": "import { useRef, useState } from 'react'\nimport { Button, type ButtonProps } from './button.js'\n\nexport interface PulseConfirmProps extends ButtonProps {\n  /** Performs the action before the confirmation animation plays. */\n  onConfirm?: () => void | Promise<void>\n  /** Reports a rejected confirmation action. */\n  onError?: (error: unknown) => void\n}\n\n/** Plays a tonal ring pulse after an action successfully completes. */\nexport function PulseConfirm({\n  onConfirm,\n  onError,\n  onClick,\n  disabled,\n  children,\n  ...props\n}: PulseConfirmProps) {\n  const active = useRef(false)\n  const [pulse, setPulse] = useState(0)\n  const [busy, setBusy] = useState(false)\n  const [failed, setFailed] = useState(false)\n\n  return (\n    <span className=\"pulse-confirm-wrap\">\n      <span className=\"pulse-btn-anchor\">\n        {pulse > 0 && <span key={pulse} aria-hidden=\"true\" className=\"pulse-ring go\" />}\n        <Button\n          {...props}\n          disabled={disabled}\n          aria-busy={busy || undefined}\n          aria-disabled={busy || undefined}\n          onClick={async (event) => {\n            if (active.current) return\n            onClick?.(event)\n            if (event.defaultPrevented) return\n            active.current = true\n            setFailed(false)\n            setBusy(true)\n            try {\n              await onConfirm?.()\n              setPulse((current) => current + 1)\n            } catch (error) {\n              setFailed(true)\n              onError?.(error)\n            } finally {\n              active.current = false\n              setBusy(false)\n            }\n          }}\n        >\n          {children ?? 'Confirm'}\n        </Button>\n      </span>\n      {failed && <span role=\"alert\">Action failed</span>}\n    </span>\n  )\n}\n",
+  "files": [
+    {
+      "path": "pulse-confirm.tsx",
+      "type": "registry:file",
+      "content": "import { useRef, useState } from 'react'\nimport { Button, type ButtonProps } from './button.js'\n\nexport interface PulseConfirmProps extends ButtonProps {\n  /** Performs the action before the confirmation animation plays. */\n  onConfirm?: () => void | Promise<void>\n  /** Reports a rejected confirmation action. */\n  onError?: (error: unknown) => void\n}\n\n/** Plays a tonal ring pulse after an action successfully completes. */\nexport function PulseConfirm({\n  onConfirm,\n  onError,\n  onClick,\n  disabled,\n  children,\n  ...props\n}: PulseConfirmProps) {\n  const active = useRef(false)\n  const [pulse, setPulse] = useState(0)\n  const [busy, setBusy] = useState(false)\n  const [failed, setFailed] = useState(false)\n\n  return (\n    <span className=\"pulse-confirm-wrap\">\n      <span className=\"pulse-btn-anchor\">\n        {pulse > 0 && <span key={pulse} aria-hidden=\"true\" className=\"pulse-ring go\" />}\n        <Button\n          {...props}\n          disabled={disabled}\n          aria-busy={busy || undefined}\n          aria-disabled={busy || undefined}\n          onClick={async (event) => {\n            if (active.current) return\n            onClick?.(event)\n            if (event.defaultPrevented) return\n            active.current = true\n            setFailed(false)\n            setBusy(true)\n            try {\n              await onConfirm?.()\n              setPulse((current) => current + 1)\n            } catch (error) {\n              setFailed(true)\n              onError?.(error)\n            } finally {\n              active.current = false\n              setBusy(false)\n            }\n          }}\n        >\n          {children ?? 'Confirm'}\n        </Button>\n      </span>\n      {failed && <span role=\"alert\">Action failed</span>}\n    </span>\n  )\n}\n",
+      "integrity": "723fd3cd9516f3e9c710d6a9a89194f258ebb1a06d12e1ce832369c155b03fa1"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { PulseConfirm } from 'webxui/pulse-confirm'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <PulseConfirm\n      variant={\"link\"}\n      size={\"sm\"}\n      disabled={false}\n    >Pulse to Confirm</PulseConfirm>\n  )\n}",
+      "source": "import { PulseConfirm } from '@/components/ui/pulse-confirm'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <PulseConfirm\n      variant={\"link\"}\n      size={\"sm\"}\n      disabled={false}\n    >Pulse to Confirm</PulseConfirm>\n  )\n}"
+    }
+  ]
+}

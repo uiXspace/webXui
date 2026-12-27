@@ -1,0 +1,86 @@
+{
+  "name": "label",
+  "title": "Label",
+  "description": "Associates a visible label with its form control.",
+  "exportName": "Label",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3"
+  ],
+  "exports": [
+    "Label"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "typography"
+  ],
+  "tags": [
+    "forms",
+    "label"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--fs-label",
+    "--s6",
+    "--sw-dur",
+    "--sw-knob",
+    "--sw-pad",
+    "--sw-w",
+    "--ui-bad",
+    "--ui-good",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-subtle"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Required Field",
+    "Optional Hint"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/label.md",
+  "source": "export { Label } from './typography.js'\n",
+  "files": [
+    {
+      "path": "label.ts",
+      "type": "registry:file",
+      "content": "export { Label } from './typography.js'\n",
+      "integrity": "8bc4ec1ca698a0a0cae45f01253be95bd6b8492ee39d601c2c9805c1ba8b1b36"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Label } from 'webxui/label'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Label>Project title</Label>\n  )\n}",
+      "source": "import { Label } from '@/components/ui/label'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Label>Project title</Label>\n  )\n}"
+    }
+  ]
+}

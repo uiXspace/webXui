@@ -1,0 +1,146 @@
+{
+  "name": "toggle-group",
+  "title": "Toggle Group",
+  "description": "Provides a labeled group of related pressed buttons.",
+  "exportName": "ToggleGroup",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "ToggleGroup"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button-group",
+    "toggle"
+  ],
+  "tags": [
+    "actions",
+    "toggle",
+    "group"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--ease-snap",
+    "--fs-label",
+    "--s2",
+    "--s5",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri",
+    "--ui-pri-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly { value: string; label: ReactNode; disabled?: boolean; }[]",
+      "description": "Supplies the toggle choices.",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "readonly string[] | undefined",
+      "description": "Sets the active choice keys in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "readonly string[] | undefined",
+      "description": "Supplies initial choice keys in uncontrolled mode.",
+      "default": "[]",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((values: readonly string[]) => void) | undefined",
+      "description": "Receives the updated set of selected choice keys.",
+      "required": false
+    },
+    {
+      "name": "multiple",
+      "type": "boolean | undefined",
+      "description": "Allows multiple simultaneous choices.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\" | undefined",
+      "description": "Arranges the toggles vertically or horizontally.",
+      "options": [
+        "horizontal",
+        "vertical"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "orientation",
+      "options": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Timeframe",
+    "Alignment"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/toggle-group.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { ButtonGroup } from './button-group.js'\nimport { useControllable } from './core-state.js'\nimport { Toggle } from './toggle.js'\n\nexport interface ToggleGroupProps extends ComponentPropsWithoutRef<'div'> {\n  /** Supplies the toggle choices. */\n  items: readonly { value: string; label: ReactNode; disabled?: boolean }[]\n  /** Sets the active choice keys in controlled mode. */\n  value?: readonly string[]\n  /** Supplies initial choice keys in uncontrolled mode. */\n  defaultValue?: readonly string[]\n  /** Receives the updated set of selected choice keys. */\n  onValueChange?: (values: readonly string[]) => void\n  /** Allows multiple simultaneous choices. */\n  multiple?: boolean\n  /** Arranges the toggles vertically or horizontally. */\n  orientation?: 'horizontal' | 'vertical'\n}\n\n/** Provides a labeled group of related pressed buttons. */\nexport function ToggleGroup({\n  items,\n  value,\n  defaultValue = [],\n  onValueChange,\n  multiple = false,\n  orientation,\n  ...props\n}: ToggleGroupProps) {\n  const [selected, setSelected] = useControllable(value, defaultValue, onValueChange)\n  return (\n    <ButtonGroup {...props} orientation={orientation}>\n      {items.map((item) => (\n        <Toggle\n          key={item.value}\n          disabled={item.disabled}\n          pressed={selected.includes(item.value)}\n          onPressedChange={(next) => {\n            if (next) setSelected(multiple ? [...selected, item.value] : [item.value])\n            else setSelected(selected.filter((value) => value !== item.value))\n          }}\n        >\n          {item.label}\n        </Toggle>\n      ))}\n    </ButtonGroup>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "toggle-group.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { ButtonGroup } from './button-group.js'\nimport { useControllable } from './core-state.js'\nimport { Toggle } from './toggle.js'\n\nexport interface ToggleGroupProps extends ComponentPropsWithoutRef<'div'> {\n  /** Supplies the toggle choices. */\n  items: readonly { value: string; label: ReactNode; disabled?: boolean }[]\n  /** Sets the active choice keys in controlled mode. */\n  value?: readonly string[]\n  /** Supplies initial choice keys in uncontrolled mode. */\n  defaultValue?: readonly string[]\n  /** Receives the updated set of selected choice keys. */\n  onValueChange?: (values: readonly string[]) => void\n  /** Allows multiple simultaneous choices. */\n  multiple?: boolean\n  /** Arranges the toggles vertically or horizontally. */\n  orientation?: 'horizontal' | 'vertical'\n}\n\n/** Provides a labeled group of related pressed buttons. */\nexport function ToggleGroup({\n  items,\n  value,\n  defaultValue = [],\n  onValueChange,\n  multiple = false,\n  orientation,\n  ...props\n}: ToggleGroupProps) {\n  const [selected, setSelected] = useControllable(value, defaultValue, onValueChange)\n  return (\n    <ButtonGroup {...props} orientation={orientation}>\n      {items.map((item) => (\n        <Toggle\n          key={item.value}\n          disabled={item.disabled}\n          pressed={selected.includes(item.value)}\n          onPressedChange={(next) => {\n            if (next) setSelected(multiple ? [...selected, item.value] : [item.value])\n            else setSelected(selected.filter((value) => value !== item.value))\n          }}\n        >\n          {item.label}\n        </Toggle>\n      ))}\n    </ButtonGroup>\n  )\n}\n",
+      "integrity": "ae549e920dcf2411e7ba4daf53bfd645ec0baa78be26920a21179416585ac4b8"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ToggleGroup } from 'webxui/toggle-group'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ToggleGroup\n      items={[{\"value\":\"list\",\"label\":\"List\"},{\"value\":\"grid\",\"label\":\"Grid\"}]}\n      defaultValue={[\"list\"]}\n      orientation={\"horizontal\"}\n    />\n  )\n}",
+      "source": "import { ToggleGroup } from '@/components/ui/toggle-group'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ToggleGroup\n      items={[{\"value\":\"list\",\"label\":\"List\"},{\"value\":\"grid\",\"label\":\"Grid\"}]}\n      defaultValue={[\"list\"]}\n      orientation={\"horizontal\"}\n    />\n  )\n}"
+    }
+  ]
+}

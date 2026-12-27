@@ -1,0 +1,96 @@
+{
+  "name": "spinner",
+  "title": "Spinner",
+  "description": "Shows an activity indicator with an optional accessible label.",
+  "exportName": "Spinner",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Spinner"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "overlays",
+    "spinner"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "description": "Names an independently accessible loading indicator.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+      "description": "Chooses the indicator dimensions.",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "string | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "For graphics that communicate data, include a readable label or text summary."
+  ],
+  "variants": [
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "SM / MD / LG / Pill"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/spinner.md",
+  "source": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface SpinnerProps extends Omit<ComponentPropsWithoutRef<'svg'>, 'children'> {\n  /** Names an independently accessible loading indicator. */\n  label?: string\n  /** Chooses the indicator dimensions. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\n/** Shows an activity indicator with an optional accessible label. */\nexport function Spinner({ size = 'md', label, className, ...props }: SpinnerProps) {\n  return (\n    <svg\n      {...props}\n      viewBox=\"0 0 24 24\"\n      aria-hidden={label ? undefined : true}\n      aria-label={label}\n      role={label ? 'status' : undefined}\n      className={['spin-ic', size, className].filter(Boolean).join(' ')}\n    >\n      <circle\n        cx=\"12\"\n        cy=\"12\"\n        r=\"8.5\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2.5\"\n        fill=\"none\"\n        opacity=\".22\"\n      />\n      <path\n        d=\"M12 3.5a8.5 8.5 0 0 1 8.5 8.5\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2.5\"\n        strokeLinecap=\"round\"\n      />\n    </svg>\n  )\n}\n",
+  "files": [
+    {
+      "path": "spinner.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface SpinnerProps extends Omit<ComponentPropsWithoutRef<'svg'>, 'children'> {\n  /** Names an independently accessible loading indicator. */\n  label?: string\n  /** Chooses the indicator dimensions. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\n/** Shows an activity indicator with an optional accessible label. */\nexport function Spinner({ size = 'md', label, className, ...props }: SpinnerProps) {\n  return (\n    <svg\n      {...props}\n      viewBox=\"0 0 24 24\"\n      aria-hidden={label ? undefined : true}\n      aria-label={label}\n      role={label ? 'status' : undefined}\n      className={['spin-ic', size, className].filter(Boolean).join(' ')}\n    >\n      <circle\n        cx=\"12\"\n        cy=\"12\"\n        r=\"8.5\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2.5\"\n        fill=\"none\"\n        opacity=\".22\"\n      />\n      <path\n        d=\"M12 3.5a8.5 8.5 0 0 1 8.5 8.5\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"2.5\"\n        strokeLinecap=\"round\"\n      />\n    </svg>\n  )\n}\n",
+      "integrity": "b330645847321c0f9e71aac705d8b9705187a07e35d76082e22cb234816e6513"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Spinner } from 'webxui/spinner'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Spinner size={\"md\"} />\n  )\n}",
+      "source": "import { Spinner } from '@/components/ui/spinner'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Spinner size={\"md\"} />\n  )\n}"
+    }
+  ]
+}

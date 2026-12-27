@@ -1,0 +1,88 @@
+{
+  "name": "revenue-analytics",
+  "title": "Revenue & Bar Analytics",
+  "description": "Explore revenue by period and download the underlying data.",
+  "exportName": "RevenueAnalytics",
+  "category": "templates",
+  "type": "registry:page",
+  "tiers": [],
+  "exports": [
+    "RevenueAnalytics"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "chart",
+    "cumulative-chart",
+    "inline",
+    "metric-card",
+    "stack",
+    "stacked-bar-chart",
+    "tabs",
+    "typography"
+  ],
+  "tags": [
+    "templates",
+    "revenue",
+    "analytics"
+  ],
+  "utilities": [
+    "utilities/csv.ts"
+  ],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Revenue & Bar Analytics'",
+      "required": false
+    },
+    {
+      "name": "values",
+      "type": "readonly number[] | undefined",
+      "default": "fallback",
+      "required": false
+    },
+    {
+      "name": "currency",
+      "type": "string | undefined",
+      "default": "'USD'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "For graphics that communicate data, include a readable label or text summary."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/revenue-analytics.md",
+  "source": "import { useState } from 'react'\nimport { Button } from './button.js'\nimport { Chart } from './chart.js'\nimport { CumulativeChart } from './cumulative-chart.js'\nimport { Inline } from './inline.js'\nimport { MetricCard } from './metric-card.js'\nimport { Stack } from './stack.js'\nimport { StackedBarChart } from './stacked-bar-chart.js'\nimport { Tabs } from './tabs.js'\nimport { Heading } from './typography.js'\nimport { downloadCsv } from '../utilities/csv.js'\n\nconst periods = [\n  { value: '7d', label: '7D' },\n  { value: '30d', label: '30D' },\n  { value: '90d', label: '90D' },\n  { value: '1y', label: '1Y' },\n] as const\nconst fallback = [480, 640, 580, 730, 760, 960, 820, 890, 960, 1020, 1160, 1280]\nexport type RevenuePeriod = (typeof periods)[number]['value']\n\n/** Explore a cashflow series across periods and export the displayed values as CSV. */\nexport function RevenueAnalytics({\n  title = 'Revenue & Bar Analytics',\n  values = fallback,\n  currency = 'USD',\n}: {\n  title?: string\n  values?: readonly number[]\n  currency?: string\n}) {\n  const [period, setPeriod] = useState<RevenuePeriod>('30d')\n  const shown = values.slice(-{ '7d': 3, '30d': 6, '90d': 9, '1y': 12 }[period])\n  const total = shown.reduce((sum, amount) => sum + amount, 0)\n  const labels = shown.map((_, index) => `Period ${index + 1}`)\n  const format = new Intl.NumberFormat(undefined, {\n    style: 'currency',\n    currency,\n    maximumFractionDigits: 0,\n  })\n\n  function exportCsv() {\n    downloadCsv('revenue.csv', [\n      ['Period', 'Revenue'],\n      ...shown.map((amount, index) => [index + 1, amount]),\n    ])\n  }\n\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Inline justify=\"between\">\n        <Heading level={2}>{title}</Heading>\n        <Button variant=\"outline\" onClick={exportCsv}>\n          Export CSV\n        </Button>\n      </Inline>\n      <Tabs\n        variant=\"pill\"\n        items={periods}\n        label=\"Revenue period\"\n        value={period}\n        onValueChange={(value) => setPeriod(value as RevenuePeriod)}\n      />\n      <MetricCard label=\"Revenue\" value={format.format(total)} />\n      <Tabs\n        label=\"Revenue visualization\"\n        items={[\n          {\n            value: 'bars',\n            label: 'Bars',\n            content: (\n              <Chart\n                interactive={false}\n                mode=\"bar\"\n                data={shown.map((value, index) => ({ value, label: labels[index] }))}\n              />\n            ),\n          },\n          {\n            value: 'stacked',\n            label: 'Stacked',\n            content: (\n              <StackedBarChart\n                labels={labels}\n                series={[\n                  { name: 'Recurring', values: shown.map((amount) => amount * 0.7) },\n                  { name: 'One-time', values: shown.map((amount) => amount * 0.3) },\n                ]}\n              />\n            ),\n          },\n          {\n            value: 'trend',\n            label: 'Trend',\n            content: <CumulativeChart values={shown} labels={labels} />,\n          },\n        ]}\n      />\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "utilities/csv.ts",
+      "type": "registry:file",
+      "content": "type CsvValue = string | number | null | undefined\n\n/** Encode variable text, commas and line breaks in spreadsheet-friendly CSV. */\nexport function serializeCsv(rows: readonly (readonly CsvValue[])[]): string {\n  return rows\n    .map((row) =>\n      row\n        .map((value) => {\n          let cell = value == null ? '' : String(value)\n          if (typeof value === 'string' && /^[\\s]*[=+@-]/.test(cell)) cell = \"'\" + cell\n          return /[\",\\r\\n]/.test(cell) ? `\"${cell.replaceAll('\"', '\"\"')}\"` : cell\n        })\n        .join(','),\n    )\n    .join('\\r\\n')\n}\n\n/** Download an encoded CSV without sending the displayed data to a server. */\nexport function downloadCsv(filename: string, rows: readonly (readonly CsvValue[])[]) {\n  const url = URL.createObjectURL(\n    new Blob([serializeCsv(rows)], { type: 'text/csv;charset=utf-8' }),\n  )\n  const link = document.createElement('a')\n  link.href = url\n  link.download = filename\n  link.click()\n  window.setTimeout(() => URL.revokeObjectURL(url), 1000)\n}\n",
+      "integrity": "0a65e56d006d490505206172c20e293c582c4dffbd09d77dac3f27cdf2a5e053"
+    },
+    {
+      "path": "revenue-analytics.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\nimport { Button } from './button.js'\nimport { Chart } from './chart.js'\nimport { CumulativeChart } from './cumulative-chart.js'\nimport { Inline } from './inline.js'\nimport { MetricCard } from './metric-card.js'\nimport { Stack } from './stack.js'\nimport { StackedBarChart } from './stacked-bar-chart.js'\nimport { Tabs } from './tabs.js'\nimport { Heading } from './typography.js'\nimport { downloadCsv } from './utilities/csv.js'\n\nconst periods = [\n  { value: '7d', label: '7D' },\n  { value: '30d', label: '30D' },\n  { value: '90d', label: '90D' },\n  { value: '1y', label: '1Y' },\n] as const\nconst fallback = [480, 640, 580, 730, 760, 960, 820, 890, 960, 1020, 1160, 1280]\nexport type RevenuePeriod = (typeof periods)[number]['value']\n\n/** Explore a cashflow series across periods and export the displayed values as CSV. */\nexport function RevenueAnalytics({\n  title = 'Revenue & Bar Analytics',\n  values = fallback,\n  currency = 'USD',\n}: {\n  title?: string\n  values?: readonly number[]\n  currency?: string\n}) {\n  const [period, setPeriod] = useState<RevenuePeriod>('30d')\n  const shown = values.slice(-{ '7d': 3, '30d': 6, '90d': 9, '1y': 12 }[period])\n  const total = shown.reduce((sum, amount) => sum + amount, 0)\n  const labels = shown.map((_, index) => `Period ${index + 1}`)\n  const format = new Intl.NumberFormat(undefined, {\n    style: 'currency',\n    currency,\n    maximumFractionDigits: 0,\n  })\n\n  function exportCsv() {\n    downloadCsv('revenue.csv', [\n      ['Period', 'Revenue'],\n      ...shown.map((amount, index) => [index + 1, amount]),\n    ])\n  }\n\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Inline justify=\"between\">\n        <Heading level={2}>{title}</Heading>\n        <Button variant=\"outline\" onClick={exportCsv}>\n          Export CSV\n        </Button>\n      </Inline>\n      <Tabs\n        variant=\"pill\"\n        items={periods}\n        label=\"Revenue period\"\n        value={period}\n        onValueChange={(value) => setPeriod(value as RevenuePeriod)}\n      />\n      <MetricCard label=\"Revenue\" value={format.format(total)} />\n      <Tabs\n        label=\"Revenue visualization\"\n        items={[\n          {\n            value: 'bars',\n            label: 'Bars',\n            content: (\n              <Chart\n                interactive={false}\n                mode=\"bar\"\n                data={shown.map((value, index) => ({ value, label: labels[index] }))}\n              />\n            ),\n          },\n          {\n            value: 'stacked',\n            label: 'Stacked',\n            content: (\n              <StackedBarChart\n                labels={labels}\n                series={[\n                  { name: 'Recurring', values: shown.map((amount) => amount * 0.7) },\n                  { name: 'One-time', values: shown.map((amount) => amount * 0.3) },\n                ]}\n              />\n            ),\n          },\n          {\n            value: 'trend',\n            label: 'Trend',\n            content: <CumulativeChart values={shown} labels={labels} />,\n          },\n        ]}\n      />\n    </Stack>\n  )\n}\n",
+      "integrity": "ebfaaa7c114c14f22f20c62297405bf50d2b412c74e114204e2b4f0b81f5dc22"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { RevenueAnalytics } from 'webxui/revenue-analytics'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <RevenueAnalytics />\n  )\n}",
+      "source": "import { RevenueAnalytics } from '@/components/ui/revenue-analytics'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <RevenueAnalytics />\n  )\n}"
+    }
+  ]
+}

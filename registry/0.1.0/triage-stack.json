@@ -1,0 +1,88 @@
+{
+  "name": "triage-stack",
+  "title": "Approval Triage Queue",
+  "description": "Review pending approvals and undo the latest decision during its grace period.",
+  "exportName": "TriageStack",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "TriageStack"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "undo-toast-bar"
+  ],
+  "tags": [
+    "overlays",
+    "triage",
+    "stack"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ease-glide",
+    "--m-card-bg",
+    "--m-shadow-card",
+    "--r-gap",
+    "--r-outer"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly TriageItem[] | undefined",
+      "default": "sample",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Approval triage'",
+      "required": false
+    },
+    {
+      "name": "onDecision",
+      "type": "((id: string, decision: TriageDecision) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "onUndo",
+      "type": "((id: string, decision: TriageDecision) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "3-Item Queue + Undo"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/triage-stack.md",
+  "source": "import { useState, type ReactNode } from 'react'\nimport { UndoToastBar } from './undo-toast-bar.js'\n\nexport type TriageDecision = 'approve' | 'reject'\n\nexport interface TriageItem {\n  id: string\n  title: string\n  detail?: ReactNode\n}\n\nexport interface TriageStackProps {\n  items?: readonly TriageItem[]\n  label?: string\n  onDecision?: (id: string, decision: TriageDecision) => void\n  onUndo?: (id: string, decision: TriageDecision) => void\n}\n\nconst sample = [\n  { id: 'A-137', title: 'Review library additions', detail: 'Two new reusable components.' },\n  {\n    id: 'A-142',\n    title: 'Approve documentation copy',\n    detail: 'Release notes and upgrade instructions.',\n  },\n  {\n    id: 'A-146',\n    title: 'Approve accessibility report',\n    detail: 'Scope: browser, keyboard and contrast checks.',\n  },\n]\n\n/** Review pending approvals and undo the latest decision during its grace period. */\nexport function TriageStack({\n  items = sample,\n  label = 'Approval triage',\n  onDecision,\n  onUndo,\n}: TriageStackProps) {\n  const [resolved, setResolved] = useState<ReadonlySet<string>>(new Set())\n  const [last, setLast] = useState<{ id: string; title: string; decision: TriageDecision }>()\n  const pending = items.filter((item) => !resolved.has(item.id)).length\n  function resolve(item: TriageItem, decision: TriageDecision) {\n    setResolved((current) => new Set([...current, item.id]))\n    setLast({ id: item.id, title: item.title, decision })\n    onDecision?.(item.id, decision)\n  }\n  return (\n    <section className=\"xui-triage-stack\" aria-label={label}>\n      <header className=\"xui-triage-head\">\n        <h3>{label}</h3>\n        <output className=\"badge\">{pending} pending</output>\n      </header>\n      <ul className=\"xui-triage-list xui-triage-list-reset\">\n        {items.map((item) => {\n          const finished = resolved.has(item.id)\n          return (\n            <li className={`xui-triage-slot${finished ? ' is-resolved' : ''}`} key={item.id}>\n              <div\n                ref={(element) => {\n                  element?.toggleAttribute('inert', finished)\n                }}\n                aria-hidden={finished || undefined}\n              >\n                <article className=\"xui-triage-item\">\n                  <div className=\"xui-triage-item-body\">\n                    <small className=\"xui-triage-id\">{item.id}</small>\n                    <strong className=\"xui-triage-title\">{item.title}</strong>\n                    {item.detail && <div className=\"xui-triage-sub\">{item.detail}</div>}\n                  </div>\n                  <div className=\"xui-triage-actions\">\n                    <button\n                      type=\"button\"\n                      className=\"btn btn-sm\"\n                      disabled={finished}\n                      onClick={() => resolve(item, 'reject')}\n                    >\n                      Reject\n                    </button>\n                    <button\n                      type=\"button\"\n                      className=\"btn btn-sm btn-primary\"\n                      disabled={finished}\n                      onClick={() => resolve(item, 'approve')}\n                    >\n                      Approve\n                    </button>\n                  </div>\n                </article>\n              </div>\n            </li>\n          )\n        })}\n      </ul>\n      {last && (\n        <UndoToastBar\n          key={last.id}\n          message={`${last.decision === 'approve' ? 'Approved' : 'Rejected'} ${last.title}`}\n          onDismiss={() => setLast(undefined)}\n          onUndo={() => {\n            setResolved((current) => new Set([...current].filter((id) => id !== last.id)))\n            onUndo?.(last.id, last.decision)\n          }}\n        />\n      )}\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "triage-stack.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ReactNode } from 'react'\nimport { UndoToastBar } from './undo-toast-bar.js'\n\nexport type TriageDecision = 'approve' | 'reject'\n\nexport interface TriageItem {\n  id: string\n  title: string\n  detail?: ReactNode\n}\n\nexport interface TriageStackProps {\n  items?: readonly TriageItem[]\n  label?: string\n  onDecision?: (id: string, decision: TriageDecision) => void\n  onUndo?: (id: string, decision: TriageDecision) => void\n}\n\nconst sample = [\n  { id: 'A-137', title: 'Review library additions', detail: 'Two new reusable components.' },\n  {\n    id: 'A-142',\n    title: 'Approve documentation copy',\n    detail: 'Release notes and upgrade instructions.',\n  },\n  {\n    id: 'A-146',\n    title: 'Approve accessibility report',\n    detail: 'Scope: browser, keyboard and contrast checks.',\n  },\n]\n\n/** Review pending approvals and undo the latest decision during its grace period. */\nexport function TriageStack({\n  items = sample,\n  label = 'Approval triage',\n  onDecision,\n  onUndo,\n}: TriageStackProps) {\n  const [resolved, setResolved] = useState<ReadonlySet<string>>(new Set())\n  const [last, setLast] = useState<{ id: string; title: string; decision: TriageDecision }>()\n  const pending = items.filter((item) => !resolved.has(item.id)).length\n  function resolve(item: TriageItem, decision: TriageDecision) {\n    setResolved((current) => new Set([...current, item.id]))\n    setLast({ id: item.id, title: item.title, decision })\n    onDecision?.(item.id, decision)\n  }\n  return (\n    <section className=\"xui-triage-stack\" aria-label={label}>\n      <header className=\"xui-triage-head\">\n        <h3>{label}</h3>\n        <output className=\"badge\">{pending} pending</output>\n      </header>\n      <ul className=\"xui-triage-list xui-triage-list-reset\">\n        {items.map((item) => {\n          const finished = resolved.has(item.id)\n          return (\n            <li className={`xui-triage-slot${finished ? ' is-resolved' : ''}`} key={item.id}>\n              <div\n                ref={(element) => {\n                  element?.toggleAttribute('inert', finished)\n                }}\n                aria-hidden={finished || undefined}\n              >\n                <article className=\"xui-triage-item\">\n                  <div className=\"xui-triage-item-body\">\n                    <small className=\"xui-triage-id\">{item.id}</small>\n                    <strong className=\"xui-triage-title\">{item.title}</strong>\n                    {item.detail && <div className=\"xui-triage-sub\">{item.detail}</div>}\n                  </div>\n                  <div className=\"xui-triage-actions\">\n                    <button\n                      type=\"button\"\n                      className=\"btn btn-sm\"\n                      disabled={finished}\n                      onClick={() => resolve(item, 'reject')}\n                    >\n                      Reject\n                    </button>\n                    <button\n                      type=\"button\"\n                      className=\"btn btn-sm btn-primary\"\n                      disabled={finished}\n                      onClick={() => resolve(item, 'approve')}\n                    >\n                      Approve\n                    </button>\n                  </div>\n                </article>\n              </div>\n            </li>\n          )\n        })}\n      </ul>\n      {last && (\n        <UndoToastBar\n          key={last.id}\n          message={`${last.decision === 'approve' ? 'Approved' : 'Rejected'} ${last.title}`}\n          onDismiss={() => setLast(undefined)}\n          onUndo={() => {\n            setResolved((current) => new Set([...current].filter((id) => id !== last.id)))\n            onUndo?.(last.id, last.decision)\n          }}\n        />\n      )}\n    </section>\n  )\n}\n",
+      "integrity": "a0344b0397f48e964649bfc19b9677d55d9cf87622c2f52a28ebbff999a2d224"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { TriageStack } from 'webxui/triage-stack'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <TriageStack label={\"Approval triage\"} />\n  )\n}",
+      "source": "import { TriageStack } from '@/components/ui/triage-stack'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <TriageStack label={\"Approval triage\"} />\n  )\n}"
+    }
+  ]
+}

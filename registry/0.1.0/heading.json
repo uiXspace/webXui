@@ -1,0 +1,100 @@
+{
+  "name": "heading",
+  "title": "Heading",
+  "description": "Renders a document heading with configurable visual hierarchy.",
+  "exportName": "Heading",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Heading"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "typography"
+  ],
+  "tags": [
+    "primitives",
+    "heading"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "level",
+      "type": "1 | 6 | 2 | 3 | 4 | 5 | undefined",
+      "description": "Sets the semantic heading level.",
+      "default": "2",
+      "options": [
+        1,
+        6,
+        2,
+        3,
+        4,
+        5
+      ],
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"small\" | \"large\" | \"hero\" | \"medium\" | undefined",
+      "description": "Overrides the visual size while preserving the heading level.",
+      "options": [
+        "small",
+        "large",
+        "hero",
+        "medium"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "size",
+      "options": [
+        "small",
+        "large",
+        "hero",
+        "medium"
+      ]
+    }
+  ],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/heading.md",
+  "source": "export { Heading, type HeadingProps } from './typography.js'\n",
+  "files": [
+    {
+      "path": "heading.ts",
+      "type": "registry:file",
+      "content": "export { Heading, type HeadingProps } from './typography.js'\n",
+      "integrity": "a104f6a8f1e6060138e233473c5bdf688a82bd029ab4f18526692f24c4da2699"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Heading } from 'webxui/heading'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Heading size={\"small\"}>Workspace summary</Heading>\n  )\n}",
+      "source": "import { Heading } from '@/components/ui/heading'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Heading size={\"small\"}>Workspace summary</Heading>\n  )\n}"
+    }
+  ]
+}

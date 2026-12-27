@@ -1,0 +1,119 @@
+{
+  "name": "typography",
+  "title": "Typography",
+  "description": "Styles inline or block text using the shared typography scale.",
+  "exportName": "Text",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Text",
+    "Heading",
+    "Label",
+    "Caption",
+    "Link",
+    "Code"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "box"
+  ],
+  "tags": [
+    "data",
+    "typography"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--font-display",
+    "--font-mono",
+    "--fs-body",
+    "--fs-caption",
+    "--fs-label",
+    "--fs-title",
+    "--s3",
+    "--ui-bad-ink",
+    "--ui-good-ink",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri-text",
+    "--ui-subtle"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "as",
+      "type": "T | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"body\" | \"caption\" | \"label\" | \"lead\" | \"mono\" | undefined",
+      "description": "Chooses the text hierarchy independently of the semantic element.",
+      "default": "'body'",
+      "options": [
+        "body",
+        "caption",
+        "label",
+        "lead",
+        "mono"
+      ],
+      "required": false
+    },
+    {
+      "name": "tone",
+      "type": "\"default\" | \"danger\" | \"muted\" | \"subtle\" | \"success\" | undefined",
+      "description": "Chooses the semantic foreground color.",
+      "default": "'default'",
+      "options": [
+        "default",
+        "danger",
+        "muted",
+        "subtle",
+        "success"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "body",
+        "caption",
+        "label",
+        "lead",
+        "mono"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "6-Size Type Scale"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/typography.md",
+  "source": "import type { ComponentPropsWithoutRef, ElementType } from 'react'\nimport type { BoxProps } from './box.js'\n\nexport type TextProps<T extends ElementType = 'span'> = BoxProps<T> & {\n  /** Chooses the text hierarchy independently of the semantic element. */\n  variant?: 'body' | 'lead' | 'caption' | 'label' | 'mono'\n  /** Chooses the semantic foreground color. */\n  tone?: 'default' | 'muted' | 'subtle' | 'danger' | 'success'\n}\n\n/** Styles inline or block text using the shared typography scale. */\nexport function Text<T extends ElementType = 'span'>({\n  as,\n  variant = 'body',\n  tone = 'default',\n  className,\n  ...props\n}: TextProps<T>) {\n  const Element: ElementType = as ?? 'span'\n  return (\n    <Element\n      {...props}\n      className={['wx-text', className].filter(Boolean).join(' ')}\n      data-variant={variant}\n      data-tone={tone}\n    />\n  )\n}\n\nexport type HeadingProps = ComponentPropsWithoutRef<'h1'> & {\n  /** Sets the semantic heading level. */\n  level?: 1 | 2 | 3 | 4 | 5 | 6\n  /** Overrides the visual size while preserving the heading level. */\n  size?: 'hero' | 'large' | 'medium' | 'small'\n}\n\n/** Renders a document heading with configurable visual hierarchy. */\nexport function Heading({ level = 2, size, className, ...props }: HeadingProps) {\n  const Tag = `h${level}` as const\n  return (\n    <Tag\n      {...props}\n      className={['wx-heading', className].filter(Boolean).join(' ')}\n      data-size={size}\n    />\n  )\n}\n\n/** Associates a visible label with its form control. */\nexport function Label({ className, ...props }: ComponentPropsWithoutRef<'label'>) {\n  return <label {...props} className={['f-lbl', className].filter(Boolean).join(' ')} />\n}\n\n/** Styles secondary annotation text. */\nexport function Caption({ tone = 'muted', ...props }: Omit<TextProps, 'variant'>) {\n  return <Text {...props} variant=\"caption\" tone={tone} />\n}\n\n/** Provides themed styling for a semantic hyperlink. */\nexport function Link({ className, ...props }: ComponentPropsWithoutRef<'a'>) {\n  return <a {...props} className={['wx-link', className].filter(Boolean).join(' ')} />\n}\n\n/** Typesets an inline programming term or value. */\nexport function Code({ className, ...props }: ComponentPropsWithoutRef<'code'>) {\n  return <code {...props} className={['wx-code', className].filter(Boolean).join(' ')} />\n}\n",
+  "files": [
+    {
+      "path": "typography.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ElementType } from 'react'\nimport type { BoxProps } from './box.js'\n\nexport type TextProps<T extends ElementType = 'span'> = BoxProps<T> & {\n  /** Chooses the text hierarchy independently of the semantic element. */\n  variant?: 'body' | 'lead' | 'caption' | 'label' | 'mono'\n  /** Chooses the semantic foreground color. */\n  tone?: 'default' | 'muted' | 'subtle' | 'danger' | 'success'\n}\n\n/** Styles inline or block text using the shared typography scale. */\nexport function Text<T extends ElementType = 'span'>({\n  as,\n  variant = 'body',\n  tone = 'default',\n  className,\n  ...props\n}: TextProps<T>) {\n  const Element: ElementType = as ?? 'span'\n  return (\n    <Element\n      {...props}\n      className={['wx-text', className].filter(Boolean).join(' ')}\n      data-variant={variant}\n      data-tone={tone}\n    />\n  )\n}\n\nexport type HeadingProps = ComponentPropsWithoutRef<'h1'> & {\n  /** Sets the semantic heading level. */\n  level?: 1 | 2 | 3 | 4 | 5 | 6\n  /** Overrides the visual size while preserving the heading level. */\n  size?: 'hero' | 'large' | 'medium' | 'small'\n}\n\n/** Renders a document heading with configurable visual hierarchy. */\nexport function Heading({ level = 2, size, className, ...props }: HeadingProps) {\n  const Tag = `h${level}` as const\n  return (\n    <Tag\n      {...props}\n      className={['wx-heading', className].filter(Boolean).join(' ')}\n      data-size={size}\n    />\n  )\n}\n\n/** Associates a visible label with its form control. */\nexport function Label({ className, ...props }: ComponentPropsWithoutRef<'label'>) {\n  return <label {...props} className={['f-lbl', className].filter(Boolean).join(' ')} />\n}\n\n/** Styles secondary annotation text. */\nexport function Caption({ tone = 'muted', ...props }: Omit<TextProps, 'variant'>) {\n  return <Text {...props} variant=\"caption\" tone={tone} />\n}\n\n/** Provides themed styling for a semantic hyperlink. */\nexport function Link({ className, ...props }: ComponentPropsWithoutRef<'a'>) {\n  return <a {...props} className={['wx-link', className].filter(Boolean).join(' ')} />\n}\n\n/** Typesets an inline programming term or value. */\nexport function Code({ className, ...props }: ComponentPropsWithoutRef<'code'>) {\n  return <code {...props} className={['wx-code', className].filter(Boolean).join(' ')} />\n}\n",
+      "integrity": "8bbe5d3e01d7d2ba102710559bc47789b03c35ef54706a2382c89220fd954ddd"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Text } from 'webxui/typography'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Text variant={\"body\"} tone={\"default\"}>Use type to establish a clear hierarchy.</Text>\n  )\n}",
+      "source": "import { Text } from '@/components/ui/typography'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Text variant={\"body\"} tone={\"default\"}>Use type to establish a clear hierarchy.</Text>\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "name": "mask-reveal",
+  "title": "Mask Reveal Headline",
+  "description": "Replay a directional headline wipe without changing its layout.",
+  "exportName": "MaskReveal",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "MaskReveal"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "mask",
+    "reveal"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ease-glide",
+    "--fs-title",
+    "--xui-mask-from",
+    "--xui-mask-to"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "'Masked headline reveal'",
+      "required": false
+    },
+    {
+      "name": "direction",
+      "type": "\"left\" | \"up\" | \"iris\" | undefined",
+      "options": [
+        "left",
+        "up",
+        "iris"
+      ],
+      "required": false
+    },
+    {
+      "name": "controls",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Directional Wipe"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/mask-reveal.md",
+  "source": "import { useState, type ReactNode } from 'react'\n\nexport interface MaskRevealProps {\n  children?: ReactNode\n  direction?: 'up' | 'left' | 'iris'\n  controls?: boolean\n}\n\n/** Replay a directional headline wipe without changing its layout. */\nexport function MaskReveal({\n  children = 'Masked headline reveal',\n  direction,\n  controls = true,\n}: MaskRevealProps) {\n  const [mode, setMode] = useState<NonNullable<MaskRevealProps['direction']>>(direction ?? 'up')\n  const [replay, restart] = useState(0)\n  return (\n    <div className=\"mask-stage xui-mask-stage\">\n      <div key={replay} className=\"xui-mask-text\" data-direction={direction ?? mode}>\n        {children}\n      </div>\n      {controls && (\n        <div className=\"xui-mask-controls\" role=\"group\" aria-label=\"Reveal animation\">\n          {!direction &&\n            (['up', 'left', 'iris'] as const).map((option) => (\n              <button\n                key={option}\n                type=\"button\"\n                className=\"btn btn-sm\"\n                aria-pressed={mode === option}\n                onClick={() => {\n                  setMode(option)\n                  restart((value) => value + 1)\n                }}\n              >\n                {option}\n              </button>\n            ))}\n          <button\n            type=\"button\"\n            className=\"btn btn-sm\"\n            onClick={() => restart((value) => value + 1)}\n          >\n            Replay\n          </button>\n        </div>\n      )}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "mask-reveal.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ReactNode } from 'react'\n\nexport interface MaskRevealProps {\n  children?: ReactNode\n  direction?: 'up' | 'left' | 'iris'\n  controls?: boolean\n}\n\n/** Replay a directional headline wipe without changing its layout. */\nexport function MaskReveal({\n  children = 'Masked headline reveal',\n  direction,\n  controls = true,\n}: MaskRevealProps) {\n  const [mode, setMode] = useState<NonNullable<MaskRevealProps['direction']>>(direction ?? 'up')\n  const [replay, restart] = useState(0)\n  return (\n    <div className=\"mask-stage xui-mask-stage\">\n      <div key={replay} className=\"xui-mask-text\" data-direction={direction ?? mode}>\n        {children}\n      </div>\n      {controls && (\n        <div className=\"xui-mask-controls\" role=\"group\" aria-label=\"Reveal animation\">\n          {!direction &&\n            (['up', 'left', 'iris'] as const).map((option) => (\n              <button\n                key={option}\n                type=\"button\"\n                className=\"btn btn-sm\"\n                aria-pressed={mode === option}\n                onClick={() => {\n                  setMode(option)\n                  restart((value) => value + 1)\n                }}\n              >\n                {option}\n              </button>\n            ))}\n          <button\n            type=\"button\"\n            className=\"btn btn-sm\"\n            onClick={() => restart((value) => value + 1)}\n          >\n            Replay\n          </button>\n        </div>\n      )}\n    </div>\n  )\n}\n",
+      "integrity": "71d7d829cd3f58aa15038953c6d45b29bcbc5324ef2ef3fda1b5758c5009a6c6"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { MaskReveal } from 'webxui/mask-reveal'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <MaskReveal>Mask Reveal Headline</MaskReveal>\n  )\n}",
+      "source": "import { MaskReveal } from '@/components/ui/mask-reveal'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <MaskReveal>Mask Reveal Headline</MaskReveal>\n  )\n}"
+    }
+  ]
+}

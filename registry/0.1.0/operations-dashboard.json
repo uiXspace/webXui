@@ -1,0 +1,69 @@
+{
+  "name": "operations-dashboard",
+  "title": "Operations Dashboard",
+  "description": "Operations overview with selectable monitoring periods and an activity summary.",
+  "exportName": "OperationsDashboard",
+  "category": "templates",
+  "type": "registry:page",
+  "tiers": [],
+  "exports": [
+    "OperationsDashboard"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "activity-summary",
+    "cumulative-chart",
+    "grid",
+    "metric-card",
+    "stack",
+    "tabs",
+    "typography"
+  ],
+  "tags": [
+    "templates",
+    "operations",
+    "dashboard"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Workspace overview'",
+      "required": false
+    },
+    {
+      "name": "periods",
+      "type": "readonly OperationsPeriod[] | undefined",
+      "default": "sample",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/operations-dashboard.md",
+  "source": "import { useState } from 'react'\nimport { ActivitySummary } from './activity-summary.js'\nimport { CumulativeChart } from './cumulative-chart.js'\nimport { Grid } from './grid.js'\nimport { MetricCard } from './metric-card.js'\nimport { Stack } from './stack.js'\nimport { Tabs } from './tabs.js'\nimport { Heading, Text } from './typography.js'\n\nexport interface OperationsPeriod {\n  id: string\n  label: string\n  workflows: number\n  approvals: number\n  successRate: number\n  history: readonly number[]\n}\nconst sample: OperationsPeriod[] = [\n  {\n    id: 'week',\n    label: '7 days',\n    workflows: 142,\n    approvals: 8,\n    successRate: 0.982,\n    history: [69, 80, 75, 97, 132, 121, 142],\n  },\n  {\n    id: 'month',\n    label: '30 days',\n    workflows: 593,\n    approvals: 24,\n    successRate: 0.971,\n    history: [224, 272, 311, 300, 401, 510, 593],\n  },\n]\n\n/** Preview operational metrics, activity, and trends for a selectable period. */\nexport function OperationsDashboard({\n  title = 'Workspace overview',\n  periods = sample,\n}: {\n  title?: string\n  periods?: readonly OperationsPeriod[]\n}) {\n  const [selected, setSelected] = useState(periods[0]?.id)\n  const period = periods.find((item) => item.id === selected) ?? periods[0]\n  const rate = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 })\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Heading level={2}>{title}</Heading>\n      {period ? (\n        <>\n          <Tabs\n            label=\"Monitoring period\"\n            variant=\"pill\"\n            value={period.id}\n            onValueChange={setSelected}\n            items={periods.map(({ id: value, label }) => ({ value, label }))}\n          />\n          <Grid columns={3}>\n            <MetricCard label=\"Workflows\" value={period.workflows} />\n            <MetricCard label=\"Pending approvals\" value={period.approvals} />\n            <MetricCard label=\"Successful runs\" value={rate.format(period.successRate)} />\n          </Grid>\n          <Grid columns={2}>\n            <Stack as=\"section\" className=\"card-box\" gap=\"md\">\n              <Heading level={3}>Workflow trend</Heading>\n              <CumulativeChart\n                values={period.history}\n                labels={period.history.map((_, index) => String(index + 1))}\n              />\n            </Stack>\n            <ActivitySummary />\n          </Grid>\n        </>\n      ) : (\n        <Text>No activity in this workspace.</Text>\n      )}\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "operations-dashboard.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\nimport { ActivitySummary } from './activity-summary.js'\nimport { CumulativeChart } from './cumulative-chart.js'\nimport { Grid } from './grid.js'\nimport { MetricCard } from './metric-card.js'\nimport { Stack } from './stack.js'\nimport { Tabs } from './tabs.js'\nimport { Heading, Text } from './typography.js'\n\nexport interface OperationsPeriod {\n  id: string\n  label: string\n  workflows: number\n  approvals: number\n  successRate: number\n  history: readonly number[]\n}\nconst sample: OperationsPeriod[] = [\n  {\n    id: 'week',\n    label: '7 days',\n    workflows: 142,\n    approvals: 8,\n    successRate: 0.982,\n    history: [69, 80, 75, 97, 132, 121, 142],\n  },\n  {\n    id: 'month',\n    label: '30 days',\n    workflows: 593,\n    approvals: 24,\n    successRate: 0.971,\n    history: [224, 272, 311, 300, 401, 510, 593],\n  },\n]\n\n/** Preview operational metrics, activity, and trends for a selectable period. */\nexport function OperationsDashboard({\n  title = 'Workspace overview',\n  periods = sample,\n}: {\n  title?: string\n  periods?: readonly OperationsPeriod[]\n}) {\n  const [selected, setSelected] = useState(periods[0]?.id)\n  const period = periods.find((item) => item.id === selected) ?? periods[0]\n  const rate = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 })\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Heading level={2}>{title}</Heading>\n      {period ? (\n        <>\n          <Tabs\n            label=\"Monitoring period\"\n            variant=\"pill\"\n            value={period.id}\n            onValueChange={setSelected}\n            items={periods.map(({ id: value, label }) => ({ value, label }))}\n          />\n          <Grid columns={3}>\n            <MetricCard label=\"Workflows\" value={period.workflows} />\n            <MetricCard label=\"Pending approvals\" value={period.approvals} />\n            <MetricCard label=\"Successful runs\" value={rate.format(period.successRate)} />\n          </Grid>\n          <Grid columns={2}>\n            <Stack as=\"section\" className=\"card-box\" gap=\"md\">\n              <Heading level={3}>Workflow trend</Heading>\n              <CumulativeChart\n                values={period.history}\n                labels={period.history.map((_, index) => String(index + 1))}\n              />\n            </Stack>\n            <ActivitySummary />\n          </Grid>\n        </>\n      ) : (\n        <Text>No activity in this workspace.</Text>\n      )}\n    </Stack>\n  )\n}\n",
+      "integrity": "093c690914a6516e53264bcfe7cb4ce902d0ffda75214a698648607ff2dd65f3"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { OperationsDashboard } from 'webxui/operations-dashboard'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <OperationsDashboard />\n  )\n}",
+      "source": "import { OperationsDashboard } from '@/components/ui/operations-dashboard'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <OperationsDashboard />\n  )\n}"
+    }
+  ]
+}

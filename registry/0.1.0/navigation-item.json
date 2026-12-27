@@ -1,0 +1,88 @@
+{
+  "name": "navigation-item",
+  "title": "Navigation Item",
+  "description": "Renders a navigation link when it has a destination or a pressed button when it changes local state.",
+  "exportName": "NavigationItem",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "NavigationItem"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "primitives",
+    "navigation",
+    "item"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "item",
+      "type": "NavigationChoice",
+      "description": "Supplies a destination or selectable navigation choice.",
+      "required": true
+    },
+    {
+      "name": "active",
+      "type": "boolean | undefined",
+      "description": "Marks the current navigation item.",
+      "required": false
+    },
+    {
+      "name": "onSelect",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the activated choice.",
+      "required": false
+    },
+    {
+      "name": "showLabel",
+      "type": "boolean | undefined",
+      "description": "Allows icon-only display while keeping a name for assistive technologies.",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "description": "Supplies the containing component's item variant.",
+      "required": false
+    },
+    {
+      "name": "aria-describedby",
+      "type": "string | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Give links a descriptive destination name and retain visible keyboard focus."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/navigation-item.md",
+  "source": "import type { ReactNode } from 'react'\n\nexport interface NavigationChoice {\n  value: string\n  label: string\n  icon?: ReactNode\n  badge?: ReactNode\n  href?: string\n}\n\nexport interface NavigationItemProps {\n  /** Supplies a destination or selectable navigation choice. */\n  item: NavigationChoice\n  /** Marks the current navigation item. */\n  active?: boolean\n  /** Receives the activated choice. */\n  onSelect?: (value: string) => void\n  /** Allows icon-only display while keeping a name for assistive technologies. */\n  showLabel?: boolean\n  /** Supplies the containing component's item variant. */\n  className?: string\n  'aria-describedby'?: string\n}\n\n/** Renders a navigation link when it has a destination or a pressed button when it changes local state. */\nexport function NavigationItem({\n  item,\n  active,\n  onSelect,\n  showLabel = true,\n  className,\n  'aria-describedby': description,\n}: NavigationItemProps) {\n  const content = (\n    <>\n      {item.icon != null && <span aria-hidden=\"true\">{item.icon}</span>}\n      {showLabel && <span>{item.label}</span>}\n      {item.badge != null && <span>{item.badge}</span>}\n    </>\n  )\n  const props = {\n    className,\n    'aria-label': !showLabel ? item.label : undefined,\n    'aria-describedby': description,\n    'data-active': active ? 'true' : undefined,\n    onClick: () => onSelect?.(item.value),\n  }\n\n  return item.href ? (\n    <a {...props} href={item.href} aria-current={active ? 'page' : undefined}>\n      {content}\n    </a>\n  ) : (\n    <button {...props} type=\"button\" aria-pressed={active ?? false}>\n      {content}\n    </button>\n  )\n}\n",
+  "files": [
+    {
+      "path": "navigation-item.tsx",
+      "type": "registry:file",
+      "content": "import type { ReactNode } from 'react'\n\nexport interface NavigationChoice {\n  value: string\n  label: string\n  icon?: ReactNode\n  badge?: ReactNode\n  href?: string\n}\n\nexport interface NavigationItemProps {\n  /** Supplies a destination or selectable navigation choice. */\n  item: NavigationChoice\n  /** Marks the current navigation item. */\n  active?: boolean\n  /** Receives the activated choice. */\n  onSelect?: (value: string) => void\n  /** Allows icon-only display while keeping a name for assistive technologies. */\n  showLabel?: boolean\n  /** Supplies the containing component's item variant. */\n  className?: string\n  'aria-describedby'?: string\n}\n\n/** Renders a navigation link when it has a destination or a pressed button when it changes local state. */\nexport function NavigationItem({\n  item,\n  active,\n  onSelect,\n  showLabel = true,\n  className,\n  'aria-describedby': description,\n}: NavigationItemProps) {\n  const content = (\n    <>\n      {item.icon != null && <span aria-hidden=\"true\">{item.icon}</span>}\n      {showLabel && <span>{item.label}</span>}\n      {item.badge != null && <span>{item.badge}</span>}\n    </>\n  )\n  const props = {\n    className,\n    'aria-label': !showLabel ? item.label : undefined,\n    'aria-describedby': description,\n    'data-active': active ? 'true' : undefined,\n    onClick: () => onSelect?.(item.value),\n  }\n\n  return item.href ? (\n    <a {...props} href={item.href} aria-current={active ? 'page' : undefined}>\n      {content}\n    </a>\n  ) : (\n    <button {...props} type=\"button\" aria-pressed={active ?? false}>\n      {content}\n    </button>\n  )\n}\n",
+      "integrity": "f6ff9c648136eb0776e8caf3f5cdceacc4edb5b48008a6d27413d9a0b44aa475"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { NavigationItem } from 'webxui/navigation-item'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <NavigationItem item={{\"value\":\"overview\",\"label\":\"Overview\",\"icon\":\"⌂\"}} active />\n  )\n}",
+      "source": "import { NavigationItem } from '@/components/ui/navigation-item'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <NavigationItem item={{\"value\":\"overview\",\"label\":\"Overview\",\"icon\":\"⌂\"}} active />\n  )\n}"
+    }
+  ]
+}

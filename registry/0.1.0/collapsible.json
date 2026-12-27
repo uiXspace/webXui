@@ -1,0 +1,89 @@
+{
+  "name": "collapsible",
+  "title": "Collapsible",
+  "description": "Reveals supporting content through a native keyboard-accessible disclosure.",
+  "exportName": "Collapsible",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "2"
+  ],
+  "exports": [
+    "Collapsible"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "navigation",
+    "collapsible"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--dur-glide",
+    "--ease-glide"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Names the disclosure and serves as its interactive trigger.",
+      "required": true
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Sets the first-rendered expanded state.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "name",
+      "type": "string | undefined",
+      "description": "Groups mutually exclusive disclosures by the same name.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Expandable Details"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/collapsible.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\n\nexport interface CollapsibleProps extends Omit<ComponentPropsWithoutRef<'details'>, 'title'> {\n  /** Names the disclosure and serves as its interactive trigger. */\n  title: ReactNode\n  /** Sets the first-rendered expanded state. */\n  defaultOpen?: boolean\n  /** Groups mutually exclusive disclosures by the same name. */\n  name?: string\n}\n\n/** Reveals supporting content through a native keyboard-accessible disclosure. */\nexport function Collapsible({\n  title,\n  open,\n  defaultOpen = false,\n  name,\n  children,\n  className,\n  ...props\n}: CollapsibleProps) {\n  return (\n    <details\n      {...props}\n      name={name}\n      open={open ?? defaultOpen}\n      className={['wx-disclosure', className].filter(Boolean).join(' ')}\n    >\n      <summary>{title}</summary>\n      <div className=\"wx-disclosure-body\">{children}</div>\n    </details>\n  )\n}\n",
+  "files": [
+    {
+      "path": "collapsible.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\n\nexport interface CollapsibleProps extends Omit<ComponentPropsWithoutRef<'details'>, 'title'> {\n  /** Names the disclosure and serves as its interactive trigger. */\n  title: ReactNode\n  /** Sets the first-rendered expanded state. */\n  defaultOpen?: boolean\n  /** Groups mutually exclusive disclosures by the same name. */\n  name?: string\n}\n\n/** Reveals supporting content through a native keyboard-accessible disclosure. */\nexport function Collapsible({\n  title,\n  open,\n  defaultOpen = false,\n  name,\n  children,\n  className,\n  ...props\n}: CollapsibleProps) {\n  return (\n    <details\n      {...props}\n      name={name}\n      open={open ?? defaultOpen}\n      className={['wx-disclosure', className].filter(Boolean).join(' ')}\n    >\n      <summary>{title}</summary>\n      <div className=\"wx-disclosure-body\">{children}</div>\n    </details>\n  )\n}\n",
+      "integrity": "bb94805e82fc7e13be0aa81f67afb6ea4e03601c551f896211456a3583b50802"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Collapsible } from 'webxui/collapsible'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Collapsible title={\"More details\"}>Collapsible content remains available to the disclosure control.</Collapsible>\n  )\n}",
+      "source": "import { Collapsible } from '@/components/ui/collapsible'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Collapsible title={\"More details\"}>Collapsible content remains available to the disclosure control.</Collapsible>\n  )\n}"
+    }
+  ]
+}

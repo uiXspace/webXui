@@ -1,0 +1,63 @@
+{
+  "name": "code",
+  "title": "Code",
+  "description": "Typesets an inline programming term or value.",
+  "exportName": "Code",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Code"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "typography"
+  ],
+  "tags": [
+    "primitives",
+    "code"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/code.md",
+  "source": "export { Code } from './typography.js'\n",
+  "files": [
+    {
+      "path": "code.ts",
+      "type": "registry:file",
+      "content": "export { Code } from './typography.js'\n",
+      "integrity": "fa259d6a81e522b4d675adb18771a7966d2acde7586120bd8466358ad8ad6f5b"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Code } from 'webxui/code'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Code>npx webxui add calendar</Code>\n  )\n}",
+      "source": "import { Code } from '@/components/ui/code'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Code>npx webxui add calendar</Code>\n  )\n}"
+    }
+  ]
+}

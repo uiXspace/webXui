@@ -1,0 +1,89 @@
+{
+  "name": "rubber-list",
+  "title": "Rubber-Band List",
+  "description": "Scrolls a list with native keyboard and wheel input plus elastic pointer overscroll at its boundaries.",
+  "exportName": "RubberList",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "2"
+  ],
+  "exports": [
+    "RubberList"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "navigation",
+    "rubber",
+    "list"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+      "description": "Sets the vertical size of the viewport.",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Overscroll Snap"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/rubber-list.md",
+  "source": "import { Children, useRef, useState, type ComponentPropsWithoutRef, type PointerEvent } from 'react'\n\nexport interface RubberListProps extends ComponentPropsWithoutRef<'section'> {\n  /** Sets the vertical size of the viewport. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\n/** Scrolls a list with native keyboard and wheel input plus elastic pointer overscroll at its boundaries. */\nexport function RubberList({ size = 'md', children, className, ...props }: RubberListProps) {\n  const drag = useRef<{ id: number; start: number; top: number; moved: boolean } | null>(null)\n  const preventClick = useRef(false)\n  const [overscroll, setOverscroll] = useState(0)\n  const [dragging, setDragging] = useState(false)\n\n  function start(event: PointerEvent<HTMLDivElement>) {\n    if (!event.isPrimary || event.button !== 0) return\n    preventClick.current = false\n    drag.current = {\n      id: event.pointerId,\n      start: event.clientY,\n      top: event.currentTarget.scrollTop,\n      moved: false,\n    }\n  }\n\n  function move(event: PointerEvent<HTMLDivElement>) {\n    const current = drag.current\n    if (!current || current.id !== event.pointerId) return\n    const distance = event.clientY - current.start\n    if (!current.moved && Math.abs(distance) < 5) return\n    if (!current.moved) {\n      current.moved = true\n      event.currentTarget.setPointerCapture(event.pointerId)\n      setDragging(true)\n    }\n    const area = event.currentTarget\n    const target = current.top - distance\n    const bounded = Math.max(0, Math.min(target, area.scrollHeight - area.clientHeight))\n    const extra = bounded - target\n    area.scrollTop = bounded\n    setOverscroll((extra * 0.4) / (1 + Math.abs(extra) / 100))\n  }\n\n  function stop() {\n    preventClick.current = Boolean(drag.current?.moved)\n    drag.current = null\n    setDragging(false)\n    setOverscroll(0)\n  }\n\n  return (\n    <section\n      aria-label=\"Scrollable list\"\n      {...props}\n      className={['wx-rubber-list', className].filter(Boolean).join(' ')}\n      data-size={size}\n    >\n      <div\n        tabIndex={0}\n        className=\"wx-rubber-viewport\"\n        onPointerDown={start}\n        onPointerMove={move}\n        onPointerUp={stop}\n        onPointerCancel={stop}\n        onPointerLeave={() => {\n          if (!drag.current?.moved) drag.current = null\n        }}\n        onClickCapture={(event) => {\n          if (!preventClick.current || event.detail === 0) return\n          event.preventDefault()\n          event.stopPropagation()\n          preventClick.current = false\n        }}\n      >\n        <ul\n          data-dragging={dragging || undefined}\n          style={{ transform: `translateY(${overscroll}px)` }}\n        >\n          {Children.toArray(children).map((item, index) => (\n            <li key={index}>{item}</li>\n          ))}\n        </ul>\n      </div>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "rubber-list.tsx",
+      "type": "registry:file",
+      "content": "import { Children, useRef, useState, type ComponentPropsWithoutRef, type PointerEvent } from 'react'\n\nexport interface RubberListProps extends ComponentPropsWithoutRef<'section'> {\n  /** Sets the vertical size of the viewport. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\n/** Scrolls a list with native keyboard and wheel input plus elastic pointer overscroll at its boundaries. */\nexport function RubberList({ size = 'md', children, className, ...props }: RubberListProps) {\n  const drag = useRef<{ id: number; start: number; top: number; moved: boolean } | null>(null)\n  const preventClick = useRef(false)\n  const [overscroll, setOverscroll] = useState(0)\n  const [dragging, setDragging] = useState(false)\n\n  function start(event: PointerEvent<HTMLDivElement>) {\n    if (!event.isPrimary || event.button !== 0) return\n    preventClick.current = false\n    drag.current = {\n      id: event.pointerId,\n      start: event.clientY,\n      top: event.currentTarget.scrollTop,\n      moved: false,\n    }\n  }\n\n  function move(event: PointerEvent<HTMLDivElement>) {\n    const current = drag.current\n    if (!current || current.id !== event.pointerId) return\n    const distance = event.clientY - current.start\n    if (!current.moved && Math.abs(distance) < 5) return\n    if (!current.moved) {\n      current.moved = true\n      event.currentTarget.setPointerCapture(event.pointerId)\n      setDragging(true)\n    }\n    const area = event.currentTarget\n    const target = current.top - distance\n    const bounded = Math.max(0, Math.min(target, area.scrollHeight - area.clientHeight))\n    const extra = bounded - target\n    area.scrollTop = bounded\n    setOverscroll((extra * 0.4) / (1 + Math.abs(extra) / 100))\n  }\n\n  function stop() {\n    preventClick.current = Boolean(drag.current?.moved)\n    drag.current = null\n    setDragging(false)\n    setOverscroll(0)\n  }\n\n  return (\n    <section\n      aria-label=\"Scrollable list\"\n      {...props}\n      className={['wx-rubber-list', className].filter(Boolean).join(' ')}\n      data-size={size}\n    >\n      <div\n        tabIndex={0}\n        className=\"wx-rubber-viewport\"\n        onPointerDown={start}\n        onPointerMove={move}\n        onPointerUp={stop}\n        onPointerCancel={stop}\n        onPointerLeave={() => {\n          if (!drag.current?.moved) drag.current = null\n        }}\n        onClickCapture={(event) => {\n          if (!preventClick.current || event.detail === 0) return\n          event.preventDefault()\n          event.stopPropagation()\n          preventClick.current = false\n        }}\n      >\n        <ul\n          data-dragging={dragging || undefined}\n          style={{ transform: `translateY(${overscroll}px)` }}\n        >\n          {Children.toArray(children).map((item, index) => (\n            <li key={index}>{item}</li>\n          ))}\n        </ul>\n      </div>\n    </section>\n  )\n}\n",
+      "integrity": "e59cbad746df4737ca3ec5d9398c521c4e0a253f1950c8b453bd1b5ae092e7b6"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { RubberList } from 'webxui/rubber-list'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <RubberList size={\"md\"}>Rubber-Band List</RubberList>\n  )\n}",
+      "source": "import { RubberList } from '@/components/ui/rubber-list'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <RubberList size={\"md\"}>Rubber-Band List</RubberList>\n  )\n}"
+    }
+  ]
+}

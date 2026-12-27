@@ -1,0 +1,108 @@
+{
+  "name": "velocity-slider",
+  "title": "Velocity Tilt Slider",
+  "description": "A native range input with a readout that leans in the drag direction.",
+  "exportName": "VelocitySlider",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "VelocitySlider"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "slider",
+    "typography"
+  ],
+  "tags": [
+    "forms",
+    "velocity",
+    "slider"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ease-glide"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Intensity'",
+      "required": false
+    },
+    {
+      "name": "min",
+      "type": "number | undefined",
+      "default": "0",
+      "required": false
+    },
+    {
+      "name": "max",
+      "type": "number | undefined",
+      "default": "100",
+      "required": false
+    },
+    {
+      "name": "step",
+      "type": "number | undefined",
+      "default": "1",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "number | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "number | undefined",
+      "default": "50",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: number) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Drag Velocity Tilt"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/velocity-slider.md",
+  "source": "import { useId, useRef, useState } from 'react'\nimport { useControllable } from './core-state.js'\nimport { Slider } from './slider.js'\nimport { Label } from './typography.js'\n\n/** A native range input with a readout that leans in the drag direction. */\nexport function VelocitySlider({\n  label = 'Intensity',\n  min = 0,\n  max = 100,\n  step = 1,\n  value,\n  defaultValue = 50,\n  onValueChange,\n}: {\n  label?: string\n  min?: number\n  max?: number\n  step?: number\n  value?: number\n  defaultValue?: number\n  onValueChange?: (value: number) => void\n}) {\n  const id = useId()\n  const [progress, setProgress] = useControllable(value, defaultValue, onValueChange)\n  const [angle, setAngle] = useState(0)\n  const last = useRef<{ x: number; time: number } | null>(null)\n  const percent = Math.min(100, Math.max(0, (100 * (progress - min)) / Math.max(1, max - min)))\n  function stop() {\n    last.current = null\n    setAngle(0)\n  }\n  return (\n    <div className=\"wx-velocity-slider\">\n      <Label htmlFor={id}>{label}</Label>\n      <div className=\"wx-velocity-track\">\n        <output\n          htmlFor={id}\n          aria-hidden=\"true\"\n          style={{ insetInlineStart: percent + '%', rotate: angle + 'deg' }}\n        >\n          {progress}\n        </output>\n        <Slider\n          id={id}\n          min={min}\n          max={max}\n          step={step}\n          value={progress}\n          onValueChange={setProgress}\n          onPointerDown={(event) => {\n            event.currentTarget.setPointerCapture?.(event.pointerId)\n            last.current = { x: event.clientX, time: event.timeStamp }\n          }}\n          onPointerMove={(event) => {\n            if (!last.current) return\n            const speed = event.clientX - last.current.x\n            const time = Math.max(12, event.timeStamp - last.current.time)\n            setAngle(Math.min(22, Math.max(-22, (speed / time) * 18)))\n            last.current = { x: event.clientX, time: event.timeStamp }\n          }}\n          onPointerUp={stop}\n          onPointerCancel={stop}\n          onLostPointerCapture={stop}\n          onBlur={stop}\n        />\n      </div>\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "velocity-slider.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useRef, useState } from 'react'\nimport { useControllable } from './core-state.js'\nimport { Slider } from './slider.js'\nimport { Label } from './typography.js'\n\n/** A native range input with a readout that leans in the drag direction. */\nexport function VelocitySlider({\n  label = 'Intensity',\n  min = 0,\n  max = 100,\n  step = 1,\n  value,\n  defaultValue = 50,\n  onValueChange,\n}: {\n  label?: string\n  min?: number\n  max?: number\n  step?: number\n  value?: number\n  defaultValue?: number\n  onValueChange?: (value: number) => void\n}) {\n  const id = useId()\n  const [progress, setProgress] = useControllable(value, defaultValue, onValueChange)\n  const [angle, setAngle] = useState(0)\n  const last = useRef<{ x: number; time: number } | null>(null)\n  const percent = Math.min(100, Math.max(0, (100 * (progress - min)) / Math.max(1, max - min)))\n  function stop() {\n    last.current = null\n    setAngle(0)\n  }\n  return (\n    <div className=\"wx-velocity-slider\">\n      <Label htmlFor={id}>{label}</Label>\n      <div className=\"wx-velocity-track\">\n        <output\n          htmlFor={id}\n          aria-hidden=\"true\"\n          style={{ insetInlineStart: percent + '%', rotate: angle + 'deg' }}\n        >\n          {progress}\n        </output>\n        <Slider\n          id={id}\n          min={min}\n          max={max}\n          step={step}\n          value={progress}\n          onValueChange={setProgress}\n          onPointerDown={(event) => {\n            event.currentTarget.setPointerCapture?.(event.pointerId)\n            last.current = { x: event.clientX, time: event.timeStamp }\n          }}\n          onPointerMove={(event) => {\n            if (!last.current) return\n            const speed = event.clientX - last.current.x\n            const time = Math.max(12, event.timeStamp - last.current.time)\n            setAngle(Math.min(22, Math.max(-22, (speed / time) * 18)))\n            last.current = { x: event.clientX, time: event.timeStamp }\n          }}\n          onPointerUp={stop}\n          onPointerCancel={stop}\n          onLostPointerCapture={stop}\n          onBlur={stop}\n        />\n      </div>\n    </div>\n  )\n}\n",
+      "integrity": "6e20f9bbd48eef8ef865b6777e43337d0b2ccdd8786206627d5f9bd4415d2d67"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { VelocitySlider } from 'webxui/velocity-slider'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <VelocitySlider label={\"Intensity\"} />\n  )\n}",
+      "source": "import { VelocitySlider } from '@/components/ui/velocity-slider'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <VelocitySlider label={\"Intensity\"} />\n  )\n}"
+    }
+  ]
+}

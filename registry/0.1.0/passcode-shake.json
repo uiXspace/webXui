@@ -1,0 +1,80 @@
+{
+  "name": "passcode-shake",
+  "title": "Passcode Shake Pad",
+  "description": "A four-digit entry pad that shows validation feedback from the caller.",
+  "exportName": "PasscodeShake",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "PasscodeShake"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "grid",
+    "input-otp",
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "forms",
+    "passcode",
+    "shake"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ease-glide"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Enter sample passcode'",
+      "required": false
+    },
+    {
+      "name": "verify",
+      "type": "((digits: string) => boolean) | undefined",
+      "default": "(digits) => digits === '1234'",
+      "required": false
+    },
+    {
+      "name": "onVerified",
+      "type": "(() => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "4-Digit PIN"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/passcode-shake.md",
+  "source": "import { useState } from 'react'\nimport { Button } from './button.js'\nimport { Grid } from './grid.js'\nimport { InputOtp } from './input-otp.js'\nimport { Stack } from './stack.js'\nimport { Text } from './typography.js'\n\n/** A four-digit entry pad that shows validation feedback from the caller. */\nexport function PasscodeShake({\n  label = 'Enter sample passcode',\n  verify = (digits) => digits === '1234',\n  onVerified,\n}: {\n  label?: string\n  verify?: (digits: string) => boolean\n  onVerified?: () => void\n}) {\n  const [digits, setDigits] = useState('')\n  const [result, setResult] = useState<'idle' | 'accepted' | 'invalid'>('idle')\n  const [attempt, setAttempt] = useState(0)\n  function change(value: string) {\n    const code = value.slice(0, 4)\n    setDigits(code)\n    if (code.length < 4) {\n      setResult('idle')\n    } else if (verify(code)) {\n      setResult('accepted')\n      onVerified?.()\n    } else {\n      setResult('invalid')\n      setAttempt((current) => current + 1)\n    }\n  }\n  return (\n    <Stack className=\"wx-passcode\" gap=\"sm\">\n      <Stack key={attempt} className={result === 'invalid' ? 'wx-passcode-invalid' : undefined}>\n        <InputOtp value={digits} length={4} onValueChange={change} aria-label={label} />\n      </Stack>\n      <Grid columns={3} gap=\"xs\" role=\"group\" aria-label=\"Number pad\">\n        {Array.from({ length: 9 }, (_, index) => String(index + 1))\n          .concat(['Clear', '0', 'Backspace'])\n          .map((key) => (\n            <Button\n              size=\"sm\"\n              key={key}\n              variant=\"soft\"\n              onClick={() => {\n                if (key === 'Clear') change('')\n                else if (key === 'Backspace') change(digits.slice(0, -1))\n                else change((digits.length === 4 ? '' : digits) + key)\n              }}\n            >\n              {key}\n            </Button>\n          ))}\n      </Grid>\n      <Text role=\"status\" variant=\"caption\" tone={result === 'invalid' ? 'danger' : 'muted'}>\n        {result === 'invalid'\n          ? 'Try again.'\n          : result === 'accepted'\n            ? 'Passcode accepted.'\n            : 'Enter four digits.'}\n      </Text>\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "passcode-shake.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\nimport { Button } from './button.js'\nimport { Grid } from './grid.js'\nimport { InputOtp } from './input-otp.js'\nimport { Stack } from './stack.js'\nimport { Text } from './typography.js'\n\n/** A four-digit entry pad that shows validation feedback from the caller. */\nexport function PasscodeShake({\n  label = 'Enter sample passcode',\n  verify = (digits) => digits === '1234',\n  onVerified,\n}: {\n  label?: string\n  verify?: (digits: string) => boolean\n  onVerified?: () => void\n}) {\n  const [digits, setDigits] = useState('')\n  const [result, setResult] = useState<'idle' | 'accepted' | 'invalid'>('idle')\n  const [attempt, setAttempt] = useState(0)\n  function change(value: string) {\n    const code = value.slice(0, 4)\n    setDigits(code)\n    if (code.length < 4) {\n      setResult('idle')\n    } else if (verify(code)) {\n      setResult('accepted')\n      onVerified?.()\n    } else {\n      setResult('invalid')\n      setAttempt((current) => current + 1)\n    }\n  }\n  return (\n    <Stack className=\"wx-passcode\" gap=\"sm\">\n      <Stack key={attempt} className={result === 'invalid' ? 'wx-passcode-invalid' : undefined}>\n        <InputOtp value={digits} length={4} onValueChange={change} aria-label={label} />\n      </Stack>\n      <Grid columns={3} gap=\"xs\" role=\"group\" aria-label=\"Number pad\">\n        {Array.from({ length: 9 }, (_, index) => String(index + 1))\n          .concat(['Clear', '0', 'Backspace'])\n          .map((key) => (\n            <Button\n              size=\"sm\"\n              key={key}\n              variant=\"soft\"\n              onClick={() => {\n                if (key === 'Clear') change('')\n                else if (key === 'Backspace') change(digits.slice(0, -1))\n                else change((digits.length === 4 ? '' : digits) + key)\n              }}\n            >\n              {key}\n            </Button>\n          ))}\n      </Grid>\n      <Text role=\"status\" variant=\"caption\" tone={result === 'invalid' ? 'danger' : 'muted'}>\n        {result === 'invalid'\n          ? 'Try again.'\n          : result === 'accepted'\n            ? 'Passcode accepted.'\n            : 'Enter four digits.'}\n      </Text>\n    </Stack>\n  )\n}\n",
+      "integrity": "a25e9d92f080cb8d0c9226f918e398187d79e400d0876f26c3742cf74e7eb0cc"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { PasscodeShake } from 'webxui/passcode-shake'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <PasscodeShake label={\"Enter sample passcode\"} />\n  )\n}",
+      "source": "import { PasscodeShake } from '@/components/ui/passcode-shake'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <PasscodeShake label={\"Enter sample passcode\"} />\n  )\n}"
+    }
+  ]
+}

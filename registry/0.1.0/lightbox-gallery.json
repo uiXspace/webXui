@@ -1,0 +1,76 @@
+{
+  "name": "lightbox-gallery",
+  "title": "Lightbox Gallery",
+  "description": "Open media or swatches in a keyboard-navigable, focus-contained gallery.",
+  "exportName": "LightboxGallery",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "LightboxGallery"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "dialog"
+  ],
+  "tags": [
+    "data",
+    "lightbox",
+    "gallery"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--s2",
+    "--s4",
+    "--ui-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly GalleryItem[] | undefined",
+      "default": "sample",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Gallery'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Give the dialog a descriptive title. Keep focusable actions inside the dialog and support Escape dismissal."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Focus Lightbox"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/lightbox-gallery.md",
+  "source": "import { useState, type ReactNode } from 'react'\nimport { Dialog } from './dialog.js'\n\nexport interface GalleryItem {\n  id: string\n  title: string\n  description?: string\n  media: ReactNode\n  preview?: ReactNode\n}\n\nexport interface LightboxGalleryProps {\n  items?: readonly GalleryItem[]\n  label?: string\n}\n\nconst sample = ['Primary', 'Accent', 'Surface', 'Accent soft', 'Primary soft', 'Foreground'].map(\n  (title, index) => {\n    const color = ['--ui-pri', '--ui-acc', '--s5', '--ui-acc-soft', '--ui-pri-soft', '--ui-ink'][\n      index\n    ]\n    return {\n      id: color,\n      title,\n      media: <div className=\"xui-gallery-swatch\" style={{ background: `var(${color})` }} />,\n      description: color,\n    }\n  },\n)\n\n/** Open media or swatches in a keyboard-navigable, focus-contained gallery. */\nexport function LightboxGallery({ items = sample, label = 'Gallery' }: LightboxGalleryProps) {\n  const [selected, setSelected] = useState<number>()\n  const item = selected === undefined ? undefined : items[selected]\n  function move(delta: number) {\n    if (selected === undefined || !items.length) return\n    setSelected((selected + delta + items.length) % items.length)\n  }\n  return (\n    <section className=\"xui-lightbox-gallery\" aria-label={label}>\n      <ul>\n        {items.map(({ id, title, media }, index) => (\n          <li key={id}>\n            <button\n              className=\"xui-gallery-thumb\"\n              type=\"button\"\n              aria-haspopup=\"dialog\"\n              onClick={() => setSelected(index)}\n            >\n              {media}\n              <span>{title}</span>\n            </button>\n          </li>\n        ))}\n      </ul>\n      <Dialog\n        title={item?.title ?? label}\n        description={item?.description}\n        open={Boolean(item)}\n        onOpenChange={(open) => {\n          if (!open) setSelected(undefined)\n        }}\n        onKeyDown={(event) => {\n          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {\n            event.preventDefault()\n            move(event.key === 'ArrowRight' ? 1 : -1)\n          }\n        }}\n        footer={\n          items.length > 1 && (\n            <>\n              <button className=\"btn btn-sm\" type=\"button\" onClick={() => move(-1)}>\n                Previous\n              </button>\n              <button className=\"btn btn-sm\" type=\"button\" onClick={() => move(1)}>\n                Next\n              </button>\n            </>\n          )\n        }\n      >\n        {item?.preview ?? item?.media}\n      </Dialog>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "lightbox-gallery.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ReactNode } from 'react'\nimport { Dialog } from './dialog.js'\n\nexport interface GalleryItem {\n  id: string\n  title: string\n  description?: string\n  media: ReactNode\n  preview?: ReactNode\n}\n\nexport interface LightboxGalleryProps {\n  items?: readonly GalleryItem[]\n  label?: string\n}\n\nconst sample = ['Primary', 'Accent', 'Surface', 'Accent soft', 'Primary soft', 'Foreground'].map(\n  (title, index) => {\n    const color = ['--ui-pri', '--ui-acc', '--s5', '--ui-acc-soft', '--ui-pri-soft', '--ui-ink'][\n      index\n    ]\n    return {\n      id: color,\n      title,\n      media: <div className=\"xui-gallery-swatch\" style={{ background: `var(${color})` }} />,\n      description: color,\n    }\n  },\n)\n\n/** Open media or swatches in a keyboard-navigable, focus-contained gallery. */\nexport function LightboxGallery({ items = sample, label = 'Gallery' }: LightboxGalleryProps) {\n  const [selected, setSelected] = useState<number>()\n  const item = selected === undefined ? undefined : items[selected]\n  function move(delta: number) {\n    if (selected === undefined || !items.length) return\n    setSelected((selected + delta + items.length) % items.length)\n  }\n  return (\n    <section className=\"xui-lightbox-gallery\" aria-label={label}>\n      <ul>\n        {items.map(({ id, title, media }, index) => (\n          <li key={id}>\n            <button\n              className=\"xui-gallery-thumb\"\n              type=\"button\"\n              aria-haspopup=\"dialog\"\n              onClick={() => setSelected(index)}\n            >\n              {media}\n              <span>{title}</span>\n            </button>\n          </li>\n        ))}\n      </ul>\n      <Dialog\n        title={item?.title ?? label}\n        description={item?.description}\n        open={Boolean(item)}\n        onOpenChange={(open) => {\n          if (!open) setSelected(undefined)\n        }}\n        onKeyDown={(event) => {\n          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {\n            event.preventDefault()\n            move(event.key === 'ArrowRight' ? 1 : -1)\n          }\n        }}\n        footer={\n          items.length > 1 && (\n            <>\n              <button className=\"btn btn-sm\" type=\"button\" onClick={() => move(-1)}>\n                Previous\n              </button>\n              <button className=\"btn btn-sm\" type=\"button\" onClick={() => move(1)}>\n                Next\n              </button>\n            </>\n          )\n        }\n      >\n        {item?.preview ?? item?.media}\n      </Dialog>\n    </section>\n  )\n}\n",
+      "integrity": "a7eb6b3df44c9fce787c7cafb6b70a97b03d37f15354da3958d8d09bc3a2c2c8"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { LightboxGallery } from 'webxui/lightbox-gallery'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <LightboxGallery label={\"Gallery\"} />\n  )\n}",
+      "source": "import { LightboxGallery } from '@/components/ui/lightbox-gallery'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <LightboxGallery label={\"Gallery\"} />\n  )\n}"
+    }
+  ]
+}

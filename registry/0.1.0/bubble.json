@@ -1,0 +1,91 @@
+{
+  "name": "bubble",
+  "title": "Bubble",
+  "description": "Render a chat speech bubble in one of four semantic tones.",
+  "exportName": "Bubble",
+  "category": "ai",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "4"
+  ],
+  "exports": [
+    "Bubble"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "ai",
+    "bubble"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--fs-body",
+    "--s4",
+    "--ui-bad-ink",
+    "--ui-bad-soft",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "tone",
+      "type": "BubbleTone | undefined",
+      "default": "'neutral'",
+      "options": [
+        "primary",
+        "neutral",
+        "tinted",
+        "error"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "All Tones"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/bubble.md",
+  "source": "import type { HTMLAttributes } from 'react'\n\nexport type BubbleTone = 'neutral' | 'primary' | 'tinted' | 'error'\n\nexport interface BubbleProps extends HTMLAttributes<HTMLDivElement> {\n  tone?: BubbleTone\n}\n\n/** Render a chat speech bubble in one of four semantic tones. */\nexport function Bubble({ tone = 'neutral', className, ...props }: BubbleProps) {\n  const variant = tone === 'error' ? 'bad' : tone\n  return <div className={['bubble', variant, className].filter(Boolean).join(' ')} {...props} />\n}\n",
+  "files": [
+    {
+      "path": "bubble.tsx",
+      "type": "registry:file",
+      "content": "import type { HTMLAttributes } from 'react'\n\nexport type BubbleTone = 'neutral' | 'primary' | 'tinted' | 'error'\n\nexport interface BubbleProps extends HTMLAttributes<HTMLDivElement> {\n  tone?: BubbleTone\n}\n\n/** Render a chat speech bubble in one of four semantic tones. */\nexport function Bubble({ tone = 'neutral', className, ...props }: BubbleProps) {\n  const variant = tone === 'error' ? 'bad' : tone\n  return <div className={['bubble', variant, className].filter(Boolean).join(' ')} {...props} />\n}\n",
+      "integrity": "92cca4a46665ffb489b19a9b602feb7c87766790601e8eb6cc1e23449194ea3a"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Bubble } from 'webxui/bubble'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Bubble tone={\"neutral\"}>Ready for review.</Bubble>\n  )\n}",
+      "source": "import { Bubble } from '@/components/ui/bubble'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Bubble tone={\"neutral\"}>Ready for review.</Bubble>\n  )\n}"
+    }
+  ]
+}

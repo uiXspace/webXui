@@ -1,0 +1,83 @@
+{
+  "name": "caption",
+  "title": "Caption",
+  "description": "Styles secondary annotation text.",
+  "exportName": "Caption",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Caption"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "typography"
+  ],
+  "tags": [
+    "primitives",
+    "caption"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "as",
+      "type": "\"span\" | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    },
+    {
+      "name": "tone",
+      "type": "\"default\" | \"danger\" | \"muted\" | \"subtle\" | \"success\" | undefined",
+      "description": "Chooses the semantic foreground color.",
+      "default": "'muted'",
+      "options": [
+        "default",
+        "danger",
+        "muted",
+        "subtle",
+        "success"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/caption.md",
+  "source": "export { Caption } from './typography.js'\n",
+  "files": [
+    {
+      "path": "caption.ts",
+      "type": "registry:file",
+      "content": "export { Caption } from './typography.js'\n",
+      "integrity": "af61ccf4f3ee24ed9b7228fbdcc588244c4529cb9c80e2acd7276e889fd561e4"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Caption } from 'webxui/caption'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Caption tone={\"muted\"}>Last updated a moment ago</Caption>\n  )\n}",
+      "source": "import { Caption } from '@/components/ui/caption'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Caption tone={\"muted\"}>Last updated a moment ago</Caption>\n  )\n}"
+    }
+  ]
+}

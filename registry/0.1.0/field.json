@@ -1,0 +1,110 @@
+{
+  "name": "field",
+  "title": "Field",
+  "description": "Associates a form control with a label, supporting text, and validation feedback.",
+  "exportName": "Field",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3"
+  ],
+  "exports": [
+    "Field"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "label"
+  ],
+  "tags": [
+    "forms",
+    "field"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--ease-snap",
+    "--fs-label",
+    "--s6",
+    "--sw-dur",
+    "--sw-knob",
+    "--sw-pad",
+    "--sw-w",
+    "--ui-bad",
+    "--ui-good",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-subtle"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "children",
+      "type": "ReactElement<{ id?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean | \"true\" | \"false\" | \"grammar\" | \"spelling\"; required?: boolean; }, string | import(\"/workspace/ui/node_modules/.pnpm/@types+react@19.3.4/node_modules/@types/react/index\").JSXElementConstructor<any>>",
+      "description": "The form control must forward ordinary input accessibility attributes.",
+      "required": true
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Names the form control.",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Explains the expected value or format.",
+      "required": false
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "description": "Shows an error and marks the control invalid.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Live Validation",
+    "All States"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/field.md",
+  "source": "import {\n  cloneElement,\n  useId,\n  type ComponentPropsWithoutRef,\n  type ReactElement,\n  type ReactNode,\n} from 'react'\nimport { Label } from './label.js'\n\nexport interface FieldProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {\n  /** The form control must forward ordinary input accessibility attributes. */\n  children: ReactElement<{\n    id?: string\n    'aria-describedby'?: string\n    'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling'\n    required?: boolean\n  }>\n  /** Names the form control. */\n  label: ReactNode\n  /** Explains the expected value or format. */\n  description?: ReactNode\n  /** Shows an error and marks the control invalid. */\n  error?: ReactNode\n}\n\n/** Associates a form control with a label, supporting text, and validation feedback. */\nexport function Field({\n  id,\n  children,\n  label,\n  description,\n  error,\n  className,\n  ...props\n}: FieldProps) {\n  const generated = useId()\n  const controlId = children.props.id ?? id ?? generated\n  const helpId = `${controlId}-help`\n  const errorId = `${controlId}-error`\n  const describedBy = [\n    children.props['aria-describedby'],\n    description != null && helpId,\n    error != null && errorId,\n  ]\n    .filter(Boolean)\n    .join(' ')\n  return (\n    <div {...props} className={['field', 'wx-field', className].filter(Boolean).join(' ')}>\n      <Label htmlFor={controlId}>\n        {label}\n        {children.props.required && <span aria-hidden=\"true\"> *</span>}\n      </Label>\n      <div className={['field-underline', error != null && 'is-error'].filter(Boolean).join(' ')}>\n        {cloneElement(children, {\n          id: controlId,\n          'aria-describedby': describedBy || undefined,\n          'aria-invalid': error != null ? true : children.props['aria-invalid'],\n        })}\n      </div>\n      {description != null && (\n        <small id={helpId} className=\"wx-field-description\">\n          {description}\n        </small>\n      )}\n      {error != null && (\n        <small id={errorId} className=\"wx-field-error\">\n          {error}\n        </small>\n      )}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "field.tsx",
+      "type": "registry:file",
+      "content": "import {\n  cloneElement,\n  useId,\n  type ComponentPropsWithoutRef,\n  type ReactElement,\n  type ReactNode,\n} from 'react'\nimport { Label } from './label.js'\n\nexport interface FieldProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {\n  /** The form control must forward ordinary input accessibility attributes. */\n  children: ReactElement<{\n    id?: string\n    'aria-describedby'?: string\n    'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling'\n    required?: boolean\n  }>\n  /** Names the form control. */\n  label: ReactNode\n  /** Explains the expected value or format. */\n  description?: ReactNode\n  /** Shows an error and marks the control invalid. */\n  error?: ReactNode\n}\n\n/** Associates a form control with a label, supporting text, and validation feedback. */\nexport function Field({\n  id,\n  children,\n  label,\n  description,\n  error,\n  className,\n  ...props\n}: FieldProps) {\n  const generated = useId()\n  const controlId = children.props.id ?? id ?? generated\n  const helpId = `${controlId}-help`\n  const errorId = `${controlId}-error`\n  const describedBy = [\n    children.props['aria-describedby'],\n    description != null && helpId,\n    error != null && errorId,\n  ]\n    .filter(Boolean)\n    .join(' ')\n  return (\n    <div {...props} className={['field', 'wx-field', className].filter(Boolean).join(' ')}>\n      <Label htmlFor={controlId}>\n        {label}\n        {children.props.required && <span aria-hidden=\"true\"> *</span>}\n      </Label>\n      <div className={['field-underline', error != null && 'is-error'].filter(Boolean).join(' ')}>\n        {cloneElement(children, {\n          id: controlId,\n          'aria-describedby': describedBy || undefined,\n          'aria-invalid': error != null ? true : children.props['aria-invalid'],\n        })}\n      </div>\n      {description != null && (\n        <small id={helpId} className=\"wx-field-description\">\n          {description}\n        </small>\n      )}\n      {error != null && (\n        <small id={errorId} className=\"wx-field-error\">\n          {error}\n        </small>\n      )}\n    </div>\n  )\n}\n",
+      "integrity": "03b00ef2200e2f24a616b758ad9b42117859298b4567e71087f6882cfbb9aa15"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Field } from 'webxui/field'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Field\n      label={\"Work email\"}\n      description={\"Used for account updates.\"}\n      children={<input type=\"email\" placeholder=\"you@example.com\" />}\n    />\n  )\n}",
+      "source": "import { Field } from '@/components/ui/field'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Field\n      label={\"Work email\"}\n      description={\"Used for account updates.\"}\n      children={<input type=\"email\" placeholder=\"you@example.com\" />}\n    />\n  )\n}"
+    }
+  ]
+}

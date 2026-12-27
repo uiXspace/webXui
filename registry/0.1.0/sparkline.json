@@ -1,0 +1,78 @@
+{
+  "name": "sparkline",
+  "title": "Sparkline KPI Strip",
+  "description": "Render a compact scale-free SVG trend with a screen-reader-friendly label.",
+  "exportName": "Sparkline",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Sparkline"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "sparkline"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "values",
+      "type": "readonly number[] | undefined",
+      "default": "sample",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Trend'",
+      "required": false
+    },
+    {
+      "name": "color",
+      "type": "string | undefined",
+      "default": "'var(--ui-pri)'",
+      "required": false
+    },
+    {
+      "name": "area",
+      "type": "boolean | undefined",
+      "default": "false",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "For graphics that communicate data, include a readable label or text summary."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "KPI + Sparklines"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/sparkline.md",
+  "source": "import { useId } from 'react'\n\nexport interface SparklineProps {\n  values?: readonly number[]\n  label?: string\n  color?: string\n  area?: boolean\n}\n\nconst sample = [18, 12, 21, 20, 29, 24, 37, 33, 42, 38]\n\n/** Render a compact scale-free SVG trend with a screen-reader-friendly label. */\nexport function Sparkline({\n  values = sample,\n  label = 'Trend',\n  color = 'var(--ui-pri)',\n  area = false,\n}: SparklineProps) {\n  const titleId = useId()\n  const minimum = Math.min(...values)\n  const maximum = Math.max(...values)\n  const span = maximum - minimum || 1\n  const points = values.map((value, index) => [\n    values.length < 2 ? 60 : 2 + (index * 116) / (values.length - 1),\n    maximum === minimum ? 21 : 39 - ((value - minimum) / span) * 36,\n  ])\n  const line = points.length ? `M${points.map((point) => point.join(',')).join('L')}` : ''\n  const last = points.at(-1)\n  return (\n    <svg\n      className=\"spark-svg\"\n      viewBox=\"0 0 120 42\"\n      preserveAspectRatio=\"none\"\n      role=\"img\"\n      aria-labelledby={titleId}\n    >\n      <title id={titleId}>{valueSummary(label, values)}</title>\n      {area && last && (\n        <path d={`${line}L${last[0]},42L${points[0][0]},42Z`} fill={color} fillOpacity={0.16} />\n      )}\n      {line && (\n        <path\n          d={line}\n          fill=\"none\"\n          stroke={color}\n          strokeWidth={2.5}\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          vectorEffect=\"non-scaling-stroke\"\n        />\n      )}\n      {last && <circle cx={last[0]} cy={last[1]} r={2.5} fill={color} />}\n    </svg>\n  )\n}\n\nfunction valueSummary(label: string, values: readonly number[]) {\n  if (!values.length) return `${label}, no data`\n  if (values.length === 1) return `${label}, ${values[0]}`\n  return `${label}, from ${values[0]} to ${values.at(-1)}`\n}\n",
+  "files": [
+    {
+      "path": "sparkline.tsx",
+      "type": "registry:file",
+      "content": "import { useId } from 'react'\n\nexport interface SparklineProps {\n  values?: readonly number[]\n  label?: string\n  color?: string\n  area?: boolean\n}\n\nconst sample = [18, 12, 21, 20, 29, 24, 37, 33, 42, 38]\n\n/** Render a compact scale-free SVG trend with a screen-reader-friendly label. */\nexport function Sparkline({\n  values = sample,\n  label = 'Trend',\n  color = 'var(--ui-pri)',\n  area = false,\n}: SparklineProps) {\n  const titleId = useId()\n  const minimum = Math.min(...values)\n  const maximum = Math.max(...values)\n  const span = maximum - minimum || 1\n  const points = values.map((value, index) => [\n    values.length < 2 ? 60 : 2 + (index * 116) / (values.length - 1),\n    maximum === minimum ? 21 : 39 - ((value - minimum) / span) * 36,\n  ])\n  const line = points.length ? `M${points.map((point) => point.join(',')).join('L')}` : ''\n  const last = points.at(-1)\n  return (\n    <svg\n      className=\"spark-svg\"\n      viewBox=\"0 0 120 42\"\n      preserveAspectRatio=\"none\"\n      role=\"img\"\n      aria-labelledby={titleId}\n    >\n      <title id={titleId}>{valueSummary(label, values)}</title>\n      {area && last && (\n        <path d={`${line}L${last[0]},42L${points[0][0]},42Z`} fill={color} fillOpacity={0.16} />\n      )}\n      {line && (\n        <path\n          d={line}\n          fill=\"none\"\n          stroke={color}\n          strokeWidth={2.5}\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          vectorEffect=\"non-scaling-stroke\"\n        />\n      )}\n      {last && <circle cx={last[0]} cy={last[1]} r={2.5} fill={color} />}\n    </svg>\n  )\n}\n\nfunction valueSummary(label: string, values: readonly number[]) {\n  if (!values.length) return `${label}, no data`\n  if (values.length === 1) return `${label}, ${values[0]}`\n  return `${label}, from ${values[0]} to ${values.at(-1)}`\n}\n",
+      "integrity": "4c588303f61f78cab828f9ff9524d9e73a5a57c999912eae6aef94b7140a06fe"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Sparkline } from 'webxui/sparkline'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Sparkline label={\"Trend\"} />\n  )\n}",
+      "source": "import { Sparkline } from '@/components/ui/sparkline'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Sparkline label={\"Trend\"} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "name": "card",
+  "title": "Card",
+  "description": "Groups related content within a themed surface and optional header and footer.",
+  "exportName": "Card",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "4"
+  ],
+  "exports": [
+    "Card"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "surface"
+  ],
+  "tags": [
+    "data",
+    "card"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-gap",
+    "--card-r-inner",
+    "--card-r-outer",
+    "--fs-body",
+    "--fs-display",
+    "--fs-label",
+    "--fs-subtitle",
+    "--s2",
+    "--s3",
+    "--ui-muted",
+    "--ui-shadow-card"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Adds a heading to the card.",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Explains the card's content.",
+      "required": false
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "description": "Adds an area for related actions or supplementary information.",
+      "required": false
+    },
+    {
+      "name": "as",
+      "type": "\"article\" | \"section\" | undefined",
+      "description": "Chooses the rendered section semantics.",
+      "default": "'section'",
+      "options": [
+        "article",
+        "section"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"base\" | \"muted\" | \"raised\" | \"outlined\" | undefined",
+      "description": "Chooses a token-backed surface treatment.",
+      "options": [
+        "base",
+        "muted",
+        "raised",
+        "outlined"
+      ],
+      "required": false
+    },
+    {
+      "name": "padding",
+      "type": "Space | undefined",
+      "description": "Sets padding inside the surface.",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs",
+        "none",
+        "xl"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "base",
+        "muted",
+        "raised",
+        "outlined"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Action Card",
+    "KPI Stat Pair"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/card.md",
+  "source": "import type { ReactNode } from 'react'\nimport { Surface, type SurfaceProps } from './surface.js'\n\nexport interface CardProps extends Omit<SurfaceProps<'section'>, 'title' | 'as'> {\n  /** Adds a heading to the card. */\n  title?: ReactNode\n  /** Explains the card's content. */\n  description?: ReactNode\n  /** Adds an area for related actions or supplementary information. */\n  footer?: ReactNode\n  /** Chooses the rendered section semantics. */\n  as?: 'article' | 'section'\n}\n\n/** Groups related content within a themed surface and optional header and footer. */\nexport function Card({\n  as = 'section',\n  title,\n  description,\n  footer,\n  className,\n  children,\n  ...props\n}: CardProps) {\n  return (\n    <Surface\n      {...props}\n      as={as}\n      className={['card-box', 'wx-card', className].filter(Boolean).join(' ')}\n    >\n      {(title != null || description != null) && (\n        <header className=\"wx-card-header\">\n          {title != null && <h3>{title}</h3>}\n          {description != null && <p>{description}</p>}\n        </header>\n      )}\n      {children}\n      {footer != null && <footer className=\"wx-card-footer\">{footer}</footer>}\n    </Surface>\n  )\n}\n",
+  "files": [
+    {
+      "path": "card.tsx",
+      "type": "registry:file",
+      "content": "import type { ReactNode } from 'react'\nimport { Surface, type SurfaceProps } from './surface.js'\n\nexport interface CardProps extends Omit<SurfaceProps<'section'>, 'title' | 'as'> {\n  /** Adds a heading to the card. */\n  title?: ReactNode\n  /** Explains the card's content. */\n  description?: ReactNode\n  /** Adds an area for related actions or supplementary information. */\n  footer?: ReactNode\n  /** Chooses the rendered section semantics. */\n  as?: 'article' | 'section'\n}\n\n/** Groups related content within a themed surface and optional header and footer. */\nexport function Card({\n  as = 'section',\n  title,\n  description,\n  footer,\n  className,\n  children,\n  ...props\n}: CardProps) {\n  return (\n    <Surface\n      {...props}\n      as={as}\n      className={['card-box', 'wx-card', className].filter(Boolean).join(' ')}\n    >\n      {(title != null || description != null) && (\n        <header className=\"wx-card-header\">\n          {title != null && <h3>{title}</h3>}\n          {description != null && <p>{description}</p>}\n        </header>\n      )}\n      {children}\n      {footer != null && <footer className=\"wx-card-footer\">{footer}</footer>}\n    </Surface>\n  )\n}\n",
+      "integrity": "658641ef32cb4255742ad595e607f8f2b2e957e9ed27c01f5798a1241803889f"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Card } from 'webxui/card'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Card\n      title={\"Workspace summary\"}\n      description={\"A tonal surface for related information.\"}\n      variant={\"base\"}\n      padding={\"sm\"}\n    >Browse the latest activity.</Card>\n  )\n}",
+      "source": "import { Card } from '@/components/ui/card'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Card\n      title={\"Workspace summary\"}\n      description={\"A tonal surface for related information.\"}\n      variant={\"base\"}\n      padding={\"sm\"}\n    >Browse the latest activity.</Card>\n  )\n}"
+    }
+  ]
+}

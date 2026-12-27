@@ -1,0 +1,113 @@
+{
+  "name": "select",
+  "title": "Select",
+  "description": "Selects one or more values with the platform's native picker and form support.",
+  "exportName": "Select",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Select"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "forms",
+    "select"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--ease-snap",
+    "--fs-label",
+    "--s2",
+    "--s4",
+    "--s5",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-shadow-btn",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "options",
+      "type": "readonly SelectOption[] | undefined",
+      "description": "Supplies options. Use children for optgroups and custom option markup.",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string | undefined",
+      "description": "Prompts a choice in a single-select input.",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the string value of the selected option.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Portal Select",
+    "Compact Inline"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/select.md",
+  "source": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\n\nexport interface SelectOption {\n  value: string\n  label: string\n  disabled?: boolean\n}\n\nexport interface SelectProps extends ComponentPropsWithoutRef<'select'> {\n  /** Supplies options. Use children for optgroups and custom option markup. */\n  options?: readonly SelectOption[]\n  /** Prompts a choice in a single-select input. */\n  placeholder?: string\n  /** Receives the string value of the selected option. */\n  onValueChange?: (value: string) => void\n}\n\n/** Selects one or more values with the platform's native picker and form support. */\nexport const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(\n  {\n    options,\n    placeholder,\n    children,\n    className,\n    onChange,\n    onValueChange,\n    value,\n    defaultValue,\n    multiple,\n    ...props\n  },\n  ref,\n) {\n  return (\n    <select\n      {...props}\n      ref={ref}\n      multiple={multiple}\n      value={value}\n      defaultValue={\n        value === undefined\n          ? (defaultValue ?? (!multiple && placeholder ? '' : undefined))\n          : undefined\n      }\n      className={['sel', 'wx-select', className].filter(Boolean).join(' ')}\n      onChange={(event) => {\n        onChange?.(event)\n        onValueChange?.(event.currentTarget.value)\n      }}\n    >\n      {!multiple && placeholder != null && (\n        <option value=\"\" disabled>\n          {placeholder}\n        </option>\n      )}\n      {options?.map((option) => (\n        <option key={option.value} value={option.value} disabled={option.disabled}>\n          {option.label}\n        </option>\n      ))}\n      {children}\n    </select>\n  )\n})\n",
+  "files": [
+    {
+      "path": "select.tsx",
+      "type": "registry:file",
+      "content": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\n\nexport interface SelectOption {\n  value: string\n  label: string\n  disabled?: boolean\n}\n\nexport interface SelectProps extends ComponentPropsWithoutRef<'select'> {\n  /** Supplies options. Use children for optgroups and custom option markup. */\n  options?: readonly SelectOption[]\n  /** Prompts a choice in a single-select input. */\n  placeholder?: string\n  /** Receives the string value of the selected option. */\n  onValueChange?: (value: string) => void\n}\n\n/** Selects one or more values with the platform's native picker and form support. */\nexport const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(\n  {\n    options,\n    placeholder,\n    children,\n    className,\n    onChange,\n    onValueChange,\n    value,\n    defaultValue,\n    multiple,\n    ...props\n  },\n  ref,\n) {\n  return (\n    <select\n      {...props}\n      ref={ref}\n      multiple={multiple}\n      value={value}\n      defaultValue={\n        value === undefined\n          ? (defaultValue ?? (!multiple && placeholder ? '' : undefined))\n          : undefined\n      }\n      className={['sel', 'wx-select', className].filter(Boolean).join(' ')}\n      onChange={(event) => {\n        onChange?.(event)\n        onValueChange?.(event.currentTarget.value)\n      }}\n    >\n      {!multiple && placeholder != null && (\n        <option value=\"\" disabled>\n          {placeholder}\n        </option>\n      )}\n      {options?.map((option) => (\n        <option key={option.value} value={option.value} disabled={option.disabled}>\n          {option.label}\n        </option>\n      ))}\n      {children}\n    </select>\n  )\n})\n",
+      "integrity": "33f85d34157a6962edce5b7afda70d01fb2bed38df1e035bda6df26ba6e8ea8c"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Select } from 'webxui/select'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Select\n      aria-label={\"Choose a plan\"}\n      options={[{\"value\":\"studio\",\"label\":\"Studio\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]}\n      defaultValue={\"studio\"}\n      disabled={false}\n    />\n  )\n}",
+      "source": "import { Select } from '@/components/ui/select'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Select\n      aria-label={\"Choose a plan\"}\n      options={[{\"value\":\"studio\",\"label\":\"Studio\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]}\n      defaultValue={\"studio\"}\n      disabled={false}\n    />\n  )\n}"
+    }
+  ]
+}

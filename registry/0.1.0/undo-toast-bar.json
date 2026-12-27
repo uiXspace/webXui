@@ -1,0 +1,84 @@
+{
+  "name": "undo-toast-bar",
+  "title": "Floating Undo Pill Bar",
+  "description": "Offer a timed, focus-pauseable undo action after a reversible change.",
+  "exportName": "UndoToastBar",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "2"
+  ],
+  "exports": [
+    "UndoToastBar"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "toast"
+  ],
+  "tags": [
+    "overlays",
+    "undo",
+    "toast",
+    "bar"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "message",
+      "type": "ReactNode",
+      "default": "'Change saved'",
+      "required": false
+    },
+    {
+      "name": "duration",
+      "type": "number | undefined",
+      "default": "4600",
+      "required": false
+    },
+    {
+      "name": "onUndo",
+      "type": "() => void",
+      "required": true
+    },
+    {
+      "name": "onDismiss",
+      "type": "() => void",
+      "required": true
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Centered Undo Capsule"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/undo-toast-bar.md",
+  "source": "import { Toast } from './toast.js'\nimport type { ReactNode } from 'react'\n\nexport interface UndoToastBarProps {\n  message?: ReactNode\n  duration?: number\n  onUndo: () => void\n  onDismiss: () => void\n}\n\n/** Offer a timed, focus-pauseable undo action after a reversible change. */\nexport function UndoToastBar({\n  message = 'Change saved',\n  duration = 4600,\n  onUndo,\n  onDismiss,\n}: UndoToastBarProps) {\n  return (\n    <div className=\"xui-undo-toast\">\n      <Toast\n        tone=\"good\"\n        duration={duration}\n        onDismiss={onDismiss}\n        message={\n          <span className=\"xui-undo-content\">\n            {message}\n            <button\n              className=\"btn btn-sm\"\n              type=\"button\"\n              onClick={() => {\n                onUndo()\n                onDismiss()\n              }}\n            >\n              Undo\n            </button>\n          </span>\n        }\n      />\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "undo-toast-bar.tsx",
+      "type": "registry:file",
+      "content": "import { Toast } from './toast.js'\nimport type { ReactNode } from 'react'\n\nexport interface UndoToastBarProps {\n  message?: ReactNode\n  duration?: number\n  onUndo: () => void\n  onDismiss: () => void\n}\n\n/** Offer a timed, focus-pauseable undo action after a reversible change. */\nexport function UndoToastBar({\n  message = 'Change saved',\n  duration = 4600,\n  onUndo,\n  onDismiss,\n}: UndoToastBarProps) {\n  return (\n    <div className=\"xui-undo-toast\">\n      <Toast\n        tone=\"good\"\n        duration={duration}\n        onDismiss={onDismiss}\n        message={\n          <span className=\"xui-undo-content\">\n            {message}\n            <button\n              className=\"btn btn-sm\"\n              type=\"button\"\n              onClick={() => {\n                onUndo()\n                onDismiss()\n              }}\n            >\n              Undo\n            </button>\n          </span>\n        }\n      />\n    </div>\n  )\n}\n",
+      "integrity": "2b4d3f9c5da185c99560439b4c3cf595d76d7d5185263c31828ca7ba27d71b14"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { useState } from 'react'\nimport { UndoToastBar } from 'webxui/undo-toast-bar'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  const [visible, setVisible] = useState(true)\n  return (\n    visible && <UndoToastBar\n      message={\"Item archived\"}\n      duration={4600}\n      onUndo={() => console.info('Action completed')}\n      onDismiss={() => setVisible(false)}\n    />\n  )\n}",
+      "source": "import { useState } from 'react'\nimport { UndoToastBar } from '@/components/ui/undo-toast-bar'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  const [visible, setVisible] = useState(true)\n  return (\n    visible && <UndoToastBar\n      message={\"Item archived\"}\n      duration={4600}\n      onUndo={() => console.info('Action completed')}\n      onDismiss={() => setVisible(false)}\n    />\n  )\n}"
+    }
+  ]
+}

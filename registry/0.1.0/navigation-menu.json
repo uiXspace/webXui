@@ -1,0 +1,88 @@
+{
+  "name": "navigation-menu",
+  "title": "Navigation Menu",
+  "description": "Shows link groups in themed flyouts that preserve native link navigation.",
+  "exportName": "NavigationMenu",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "3"
+  ],
+  "exports": [
+    "NavigationMenu"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "link",
+    "popover"
+  ],
+  "tags": [
+    "navigation",
+    "navigation",
+    "menu"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--fs-caption",
+    "--fs-label",
+    "--s3",
+    "--s4",
+    "--ui-ink",
+    "--ui-muted"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "groups",
+      "type": "readonly { label: string; items: readonly { href: string; title: ReactNode; description?: ReactNode; }[]; }[]",
+      "description": "Groups destination links into a set of topic menus.",
+      "required": true
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Give links a descriptive destination name and retain visible keyboard focus."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Mega Tiles"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/navigation-menu.md",
+  "source": "import { useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'\nimport { Link } from './link.js'\nimport { Popover } from './popover.js'\n\nexport interface NavigationMenuProps extends ComponentPropsWithoutRef<'nav'> {\n  /** Groups destination links into a set of topic menus. */\n  groups: readonly {\n    label: string\n    items: readonly { href: string; title: ReactNode; description?: ReactNode }[]\n  }[]\n}\n\n/** Shows link groups in themed flyouts that preserve native link navigation. */\nexport function NavigationMenu({ groups, className, ...props }: NavigationMenuProps) {\n  const [active, setActive] = useState<number | null>(null)\n  return (\n    <nav\n      aria-label=\"Main navigation\"\n      {...props}\n      className={['wx-navigation-menu', className].filter(Boolean).join(' ')}\n    >\n      {groups.map((group, index) => (\n        <Popover\n          key={group.label}\n          trigger={\n            <button type=\"button\" className=\"nav-trig\">\n              {group.label} ▾\n            </button>\n          }\n          aria-label={group.label}\n          open={active === index}\n          onOpenChange={(value) => setActive(value ? index : null)}\n        >\n          <ul className=\"wx-navigation-grid\">\n            {group.items.map((item) => (\n              <li key={item.href}>\n                <Link href={item.href} onClick={() => setActive(null)}>\n                  <strong>{item.title}</strong>\n                  {item.description != null && <span>{item.description}</span>}\n                </Link>\n              </li>\n            ))}\n          </ul>\n        </Popover>\n      ))}\n    </nav>\n  )\n}\n",
+  "files": [
+    {
+      "path": "navigation-menu.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'\nimport { Link } from './link.js'\nimport { Popover } from './popover.js'\n\nexport interface NavigationMenuProps extends ComponentPropsWithoutRef<'nav'> {\n  /** Groups destination links into a set of topic menus. */\n  groups: readonly {\n    label: string\n    items: readonly { href: string; title: ReactNode; description?: ReactNode }[]\n  }[]\n}\n\n/** Shows link groups in themed flyouts that preserve native link navigation. */\nexport function NavigationMenu({ groups, className, ...props }: NavigationMenuProps) {\n  const [active, setActive] = useState<number | null>(null)\n  return (\n    <nav\n      aria-label=\"Main navigation\"\n      {...props}\n      className={['wx-navigation-menu', className].filter(Boolean).join(' ')}\n    >\n      {groups.map((group, index) => (\n        <Popover\n          key={group.label}\n          trigger={\n            <button type=\"button\" className=\"nav-trig\">\n              {group.label} ▾\n            </button>\n          }\n          aria-label={group.label}\n          open={active === index}\n          onOpenChange={(value) => setActive(value ? index : null)}\n        >\n          <ul className=\"wx-navigation-grid\">\n            {group.items.map((item) => (\n              <li key={item.href}>\n                <Link href={item.href} onClick={() => setActive(null)}>\n                  <strong>{item.title}</strong>\n                  {item.description != null && <span>{item.description}</span>}\n                </Link>\n              </li>\n            ))}\n          </ul>\n        </Popover>\n      ))}\n    </nav>\n  )\n}\n",
+      "integrity": "e3a624e0cf389d6fe792a0d1eb4d21187e44c532482eb9bd925c40d6f6246ce5"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { NavigationMenu } from 'webxui/navigation-menu'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <NavigationMenu groups={[{\"label\":\"Explore\",\"items\":[{\"href\":\"#components/actions\",\"title\":\"Actions\"},{\"href\":\"#components/dates\",\"title\":\"Date & Time\"}]}]} />\n  )\n}",
+      "source": "import { NavigationMenu } from '@/components/ui/navigation-menu'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <NavigationMenu groups={[{\"label\":\"Explore\",\"items\":[{\"href\":\"#components/actions\",\"title\":\"Actions\"},{\"href\":\"#components/dates\",\"title\":\"Date & Time\"}]}]} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "name": "tilt-card",
+  "title": "3D Tilt Card",
+  "description": "Track the pointer through a perspective surface and restore it on leave.",
+  "exportName": "TiltCard",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "TiltCard"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "tilt",
+    "card"
+  ],
+  "utilities": [
+    "utilities/use-reduced-motion.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--ease-spr",
+    "--s2",
+    "--space-card",
+    "--ui-shadow-card",
+    "--xui-tilt-x",
+    "--xui-tilt-y"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "tilt",
+      "type": "number | undefined",
+      "default": "12",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "'Perspective tilt'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Pointer & Touch Tilt"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/tilt-card.md",
+  "source": "import { useState, type CSSProperties, type HTMLAttributes, type PointerEvent } from 'react'\nimport { useReducedMotion } from '../utilities/use-reduced-motion.js'\n\nexport interface TiltCardProps extends HTMLAttributes<HTMLElement> {\n  tilt?: number\n}\n\nconst reset = { x: 0, y: 0 }\n\n/** Track the pointer through a perspective surface and restore it on leave. */\nexport function TiltCard({\n  tilt = 12,\n  children = 'Perspective tilt',\n  className,\n  style,\n  onPointerMove,\n  onPointerLeave,\n  ...props\n}: TiltCardProps) {\n  const reduced = useReducedMotion()\n  const [angle, setAngle] = useState(reset)\n  function track(event: PointerEvent<HTMLElement>) {\n    const box = event.currentTarget.getBoundingClientRect()\n    if (!reduced && box.width && box.height) {\n      const x = ((event.clientX - box.left) / box.width) * 2 - 1\n      const y = ((event.clientY - box.top) / box.height) * 2 - 1\n      setAngle({ x: Math.max(-1, Math.min(1, x)) * tilt, y: Math.max(-1, Math.min(1, y)) * tilt })\n    }\n    onPointerMove?.(event)\n  }\n  return (\n    <article\n      className={['xui-tilt-card', className].filter(Boolean).join(' ')}\n      style={\n        {\n          ...style,\n          '--xui-tilt-x': `${angle.x}deg`,\n          '--xui-tilt-y': `${angle.y}deg`,\n        } as CSSProperties\n      }\n      onPointerMove={track}\n      onPointerLeave={(event) => {\n        setAngle(reset)\n        onPointerLeave?.(event)\n      }}\n      {...props}\n    >\n      {children}\n    </article>\n  )\n}\n",
+  "files": [
+    {
+      "path": "utilities/use-reduced-motion.ts",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\n\n/** Follow the operating-system and document-level motion settings. */\nexport function useReducedMotion() {\n  const [reduced, setReduced] = useState(false)\n  useEffect(() => {\n    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')\n    const html = document.documentElement\n    function update() {\n      setReduced(\n        Boolean(\n          query?.matches ||\n          html.classList.contains('reduce-motion') ||\n          html.dataset.motion === 'none',\n        ),\n      )\n    }\n    update()\n    const observer =\n      typeof MutationObserver === 'function' ? new MutationObserver(update) : undefined\n    observer?.observe(html, { attributeFilter: ['class', 'data-motion'] })\n    query?.addEventListener('change', update)\n    return () => {\n      observer?.disconnect()\n      query?.removeEventListener('change', update)\n    }\n  }, [])\n  return reduced\n}\n",
+      "integrity": "1d7bafa18a3a72435762db2a9be1ca912e875edb3460f78dbcd250b196e60284"
+    },
+    {
+      "path": "tilt-card.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type CSSProperties, type HTMLAttributes, type PointerEvent } from 'react'\nimport { useReducedMotion } from './utilities/use-reduced-motion.js'\n\nexport interface TiltCardProps extends HTMLAttributes<HTMLElement> {\n  tilt?: number\n}\n\nconst reset = { x: 0, y: 0 }\n\n/** Track the pointer through a perspective surface and restore it on leave. */\nexport function TiltCard({\n  tilt = 12,\n  children = 'Perspective tilt',\n  className,\n  style,\n  onPointerMove,\n  onPointerLeave,\n  ...props\n}: TiltCardProps) {\n  const reduced = useReducedMotion()\n  const [angle, setAngle] = useState(reset)\n  function track(event: PointerEvent<HTMLElement>) {\n    const box = event.currentTarget.getBoundingClientRect()\n    if (!reduced && box.width && box.height) {\n      const x = ((event.clientX - box.left) / box.width) * 2 - 1\n      const y = ((event.clientY - box.top) / box.height) * 2 - 1\n      setAngle({ x: Math.max(-1, Math.min(1, x)) * tilt, y: Math.max(-1, Math.min(1, y)) * tilt })\n    }\n    onPointerMove?.(event)\n  }\n  return (\n    <article\n      className={['xui-tilt-card', className].filter(Boolean).join(' ')}\n      style={\n        {\n          ...style,\n          '--xui-tilt-x': `${angle.x}deg`,\n          '--xui-tilt-y': `${angle.y}deg`,\n        } as CSSProperties\n      }\n      onPointerMove={track}\n      onPointerLeave={(event) => {\n        setAngle(reset)\n        onPointerLeave?.(event)\n      }}\n      {...props}\n    >\n      {children}\n    </article>\n  )\n}\n",
+      "integrity": "9d96d75cb67b35c5b1f35f415e21ae6c5e31243e935f7e2d870aaa1527746686"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { TiltCard } from 'webxui/tilt-card'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <TiltCard>3D Tilt Card</TiltCard>\n  )\n}",
+      "source": "import { TiltCard } from '@/components/ui/tilt-card'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <TiltCard>3D Tilt Card</TiltCard>\n  )\n}"
+    }
+  ]
+}

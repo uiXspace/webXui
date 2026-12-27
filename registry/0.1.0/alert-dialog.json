@@ -1,0 +1,138 @@
+{
+  "name": "alert-dialog",
+  "title": "Alert Dialog",
+  "description": "Runs a deliberate confirmation without closing on a backdrop click.",
+  "exportName": "AlertDialog",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "AlertDialog"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "dialog"
+  ],
+  "tags": [
+    "overlays",
+    "alert",
+    "dialog"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-outer",
+    "--ease-glide",
+    "--s2",
+    "--s3",
+    "--ui-shadow-modal"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Supplies the accessible dialog title.",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Supplies optional instructions or context.",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "description": "Supplies the button that opens the dialog.",
+      "required": false
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "description": "Adds a footer of dialog actions.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets visibility in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Sets initial visibility in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives requests to open or close the dialog.",
+      "required": false
+    },
+    {
+      "name": "dismissOutside",
+      "type": "boolean | undefined",
+      "description": "Closes the dialog when a pointer clicks the backdrop.",
+      "required": false
+    },
+    {
+      "name": "showClose",
+      "type": "boolean | undefined",
+      "description": "Shows the standard close button in the header.",
+      "required": false
+    },
+    {
+      "name": "initialFocusRef",
+      "type": "RefObject<HTMLElement | null> | undefined",
+      "description": "Focuses a specific element inside the dialog after opening.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Give the dialog a descriptive title. Keep focusable actions inside the dialog and support Escape dismissal."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Delete Confirmation"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/alert-dialog.md",
+  "source": "import { Dialog, type DialogProps } from './dialog.js'\n\n/** Runs a deliberate confirmation without closing on a backdrop click. */\nexport function AlertDialog(props: DialogProps) {\n  return <Dialog {...props} role=\"alertdialog\" dismissOutside={false} />\n}\n",
+  "files": [
+    {
+      "path": "alert-dialog.tsx",
+      "type": "registry:file",
+      "content": "import { Dialog, type DialogProps } from './dialog.js'\n\n/** Runs a deliberate confirmation without closing on a backdrop click. */\nexport function AlertDialog(props: DialogProps) {\n  return <Dialog {...props} role=\"alertdialog\" dismissOutside={false} />\n}\n",
+      "integrity": "9b0bec0169741a0538a6189675590e532c484bdc20a99b27c9b8c4a0640d569f"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { AlertDialog } from 'webxui/alert-dialog'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <AlertDialog title={\"Confirm action\"} trigger={\"Open alert dialog\"}>The change affects all workspace members.</AlertDialog>\n  )\n}",
+      "source": "import { AlertDialog } from '@/components/ui/alert-dialog'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <AlertDialog title={\"Confirm action\"} trigger={\"Open alert dialog\"}>The change affects all workspace members.</AlertDialog>\n  )\n}"
+    }
+  ]
+}

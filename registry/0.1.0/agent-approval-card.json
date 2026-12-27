@@ -1,0 +1,100 @@
+{
+  "name": "agent-approval-card",
+  "title": "Agentic AI Approval Card",
+  "description": "Display a pending tool request and record one explicit human decision.",
+  "exportName": "AgentApprovalCard",
+  "category": "ai",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "AgentApprovalCard"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "code-block"
+  ],
+  "tags": [
+    "ai",
+    "agent",
+    "approval",
+    "card"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-outer",
+    "--font-mono",
+    "--fs-caption",
+    "--s2",
+    "--s3",
+    "--space-card",
+    "--ui-muted",
+    "--ui-shadow-card"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Review tool request'",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "string | undefined",
+      "default": "'Confirm before running this operation.'",
+      "required": false
+    },
+    {
+      "name": "call",
+      "type": "string | undefined",
+      "default": "'generate_preview({ theme: \"minimal-mono\" })'",
+      "required": false
+    },
+    {
+      "name": "elapsedMs",
+      "type": "number | undefined",
+      "required": false
+    },
+    {
+      "name": "decision",
+      "type": "ApprovalDecision | null | undefined",
+      "required": false
+    },
+    {
+      "name": "onDecision",
+      "type": "((decision: ApprovalDecision) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "QA Regression Patch Gate"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/agent-approval-card.md",
+  "source": "import { useState } from 'react'\nimport { CodeBlock } from './code-block.js'\n\nexport type ApprovalDecision = 'approve' | 'reject'\n\nexport interface AgentApprovalCardProps {\n  title?: string\n  description?: string\n  call?: string\n  elapsedMs?: number\n  decision?: ApprovalDecision | null\n  onDecision?: (decision: ApprovalDecision) => void\n}\n\n/** Display a pending tool request and record one explicit human decision. */\nexport function AgentApprovalCard({\n  title = 'Review tool request',\n  description = 'Confirm before running this operation.',\n  call = 'generate_preview({ theme: \"minimal-mono\" })',\n  elapsedMs,\n  decision,\n  onDecision,\n}: AgentApprovalCardProps) {\n  const [localDecision, setLocalDecision] = useState<ApprovalDecision | null>(null)\n  const current = decision === undefined ? localDecision : decision\n  function choose(next: ApprovalDecision) {\n    setLocalDecision(next)\n    onDecision?.(next)\n  }\n  return (\n    <article className=\"xui-approval-card\">\n      <header className=\"xui-approval-head\">\n        <span\n          className={`status-dot ${current === 'reject' ? 'busy' : current === 'approve' ? '' : 'away'}`}\n          aria-hidden=\"true\"\n        />\n        <strong>{title}</strong>\n        <output>\n          {current === 'approve'\n            ? 'Approved'\n            : current === 'reject'\n              ? 'Rejected'\n              : 'Awaiting approval'}\n        </output>\n      </header>\n      <p>\n        {description}\n        {elapsedMs === undefined ? '' : ` · ${elapsedMs} ms elapsed`}\n      </p>\n      <CodeBlock code={call} language=\"javascript\" lineNumbers={false} />\n      {current === null && (\n        <footer className=\"xui-approval-actions\">\n          <button className=\"btn\" type=\"button\" onClick={() => choose('reject')}>\n            Reject\n          </button>\n          <button className=\"btn btn-primary\" type=\"button\" onClick={() => choose('approve')}>\n            Approve\n          </button>\n        </footer>\n      )}\n    </article>\n  )\n}\n",
+  "files": [
+    {
+      "path": "agent-approval-card.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\nimport { CodeBlock } from './code-block.js'\n\nexport type ApprovalDecision = 'approve' | 'reject'\n\nexport interface AgentApprovalCardProps {\n  title?: string\n  description?: string\n  call?: string\n  elapsedMs?: number\n  decision?: ApprovalDecision | null\n  onDecision?: (decision: ApprovalDecision) => void\n}\n\n/** Display a pending tool request and record one explicit human decision. */\nexport function AgentApprovalCard({\n  title = 'Review tool request',\n  description = 'Confirm before running this operation.',\n  call = 'generate_preview({ theme: \"minimal-mono\" })',\n  elapsedMs,\n  decision,\n  onDecision,\n}: AgentApprovalCardProps) {\n  const [localDecision, setLocalDecision] = useState<ApprovalDecision | null>(null)\n  const current = decision === undefined ? localDecision : decision\n  function choose(next: ApprovalDecision) {\n    setLocalDecision(next)\n    onDecision?.(next)\n  }\n  return (\n    <article className=\"xui-approval-card\">\n      <header className=\"xui-approval-head\">\n        <span\n          className={`status-dot ${current === 'reject' ? 'busy' : current === 'approve' ? '' : 'away'}`}\n          aria-hidden=\"true\"\n        />\n        <strong>{title}</strong>\n        <output>\n          {current === 'approve'\n            ? 'Approved'\n            : current === 'reject'\n              ? 'Rejected'\n              : 'Awaiting approval'}\n        </output>\n      </header>\n      <p>\n        {description}\n        {elapsedMs === undefined ? '' : ` · ${elapsedMs} ms elapsed`}\n      </p>\n      <CodeBlock code={call} language=\"javascript\" lineNumbers={false} />\n      {current === null && (\n        <footer className=\"xui-approval-actions\">\n          <button className=\"btn\" type=\"button\" onClick={() => choose('reject')}>\n            Reject\n          </button>\n          <button className=\"btn btn-primary\" type=\"button\" onClick={() => choose('approve')}>\n            Approve\n          </button>\n        </footer>\n      )}\n    </article>\n  )\n}\n",
+      "integrity": "dd613e934665b76a12fec415c0a6cef034eaacd447842fa327b6789da8ca8f57"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { AgentApprovalCard } from 'webxui/agent-approval-card'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <AgentApprovalCard />\n  )\n}",
+      "source": "import { AgentApprovalCard } from '@/components/ui/agent-approval-card'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <AgentApprovalCard />\n  )\n}"
+    }
+  ]
+}

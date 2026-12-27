@@ -1,0 +1,92 @@
+{
+  "name": "onboarding-checklist",
+  "title": "Onboarding Checklist",
+  "description": "Track setup tasks and reflect completion in a live progress indicator.",
+  "exportName": "OnboardingChecklist",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "2"
+  ],
+  "exports": [
+    "OnboardingChecklist"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "overlays",
+    "onboarding",
+    "checklist"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--ease-spring",
+    "--s2",
+    "--s4",
+    "--space-card",
+    "--ui-muted",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "tasks",
+      "type": "readonly OnboardingTask[] | undefined",
+      "default": "preview",
+      "required": false
+    },
+    {
+      "name": "checked",
+      "type": "readonly string[] | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultChecked",
+      "type": "readonly string[] | undefined",
+      "default": "[]",
+      "required": false
+    },
+    {
+      "name": "onCheckedChange",
+      "type": "((checked: readonly string[]) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Get started'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Progress + Burst"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/onboarding-checklist.md",
+  "source": "import { useState } from 'react'\n\nexport interface OnboardingTask {\n  id: string\n  label: string\n  description?: string\n  disabled?: boolean\n}\n\nexport interface OnboardingChecklistProps {\n  tasks?: readonly OnboardingTask[]\n  checked?: readonly string[]\n  defaultChecked?: readonly string[]\n  onCheckedChange?: (checked: readonly string[]) => void\n  label?: string\n}\n\nconst preview = [\n  { id: 'profile', label: 'Set up your profile' },\n  { id: 'team', label: 'Invite your team' },\n  { id: 'theme', label: 'Choose your workspace theme' },\n]\n\n/** Track setup tasks and reflect completion in a live progress indicator. */\nexport function OnboardingChecklist({\n  tasks = preview,\n  checked,\n  defaultChecked = [],\n  onCheckedChange,\n  label = 'Get started',\n}: OnboardingChecklistProps) {\n  const [local, setLocal] = useState(defaultChecked)\n  const current = new Set(checked ?? local)\n  const complete = tasks.filter((task) => current.has(task.id)).length\n  const done = tasks.length > 0 && complete === tasks.length\n  return (\n    <fieldset className=\"xui-onboarding\">\n      <legend>{label}</legend>\n      <div className=\"xui-onboarding-progress\">\n        <progress aria-label={`${label} progress`} value={complete} max={tasks.length || 1} />\n        <output>{done ? 'Complete' : `${complete} of ${tasks.length}`}</output>\n      </div>\n      <ul>\n        {tasks.map((task) => (\n          <li key={task.id}>\n            <label>\n              <input\n                type=\"checkbox\"\n                checked={current.has(task.id)}\n                disabled={task.disabled}\n                onChange={(event) => {\n                  if (event.target.checked) current.add(task.id)\n                  else current.delete(task.id)\n                  const next = [...current]\n                  setLocal(next)\n                  onCheckedChange?.(next)\n                }}\n              />\n              <span>\n                {task.label}\n                {task.description && <small>{task.description}</small>}\n              </span>\n            </label>\n          </li>\n        ))}\n      </ul>\n    </fieldset>\n  )\n}\n",
+  "files": [
+    {
+      "path": "onboarding-checklist.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\nexport interface OnboardingTask {\n  id: string\n  label: string\n  description?: string\n  disabled?: boolean\n}\n\nexport interface OnboardingChecklistProps {\n  tasks?: readonly OnboardingTask[]\n  checked?: readonly string[]\n  defaultChecked?: readonly string[]\n  onCheckedChange?: (checked: readonly string[]) => void\n  label?: string\n}\n\nconst preview = [\n  { id: 'profile', label: 'Set up your profile' },\n  { id: 'team', label: 'Invite your team' },\n  { id: 'theme', label: 'Choose your workspace theme' },\n]\n\n/** Track setup tasks and reflect completion in a live progress indicator. */\nexport function OnboardingChecklist({\n  tasks = preview,\n  checked,\n  defaultChecked = [],\n  onCheckedChange,\n  label = 'Get started',\n}: OnboardingChecklistProps) {\n  const [local, setLocal] = useState(defaultChecked)\n  const current = new Set(checked ?? local)\n  const complete = tasks.filter((task) => current.has(task.id)).length\n  const done = tasks.length > 0 && complete === tasks.length\n  return (\n    <fieldset className=\"xui-onboarding\">\n      <legend>{label}</legend>\n      <div className=\"xui-onboarding-progress\">\n        <progress aria-label={`${label} progress`} value={complete} max={tasks.length || 1} />\n        <output>{done ? 'Complete' : `${complete} of ${tasks.length}`}</output>\n      </div>\n      <ul>\n        {tasks.map((task) => (\n          <li key={task.id}>\n            <label>\n              <input\n                type=\"checkbox\"\n                checked={current.has(task.id)}\n                disabled={task.disabled}\n                onChange={(event) => {\n                  if (event.target.checked) current.add(task.id)\n                  else current.delete(task.id)\n                  const next = [...current]\n                  setLocal(next)\n                  onCheckedChange?.(next)\n                }}\n              />\n              <span>\n                {task.label}\n                {task.description && <small>{task.description}</small>}\n              </span>\n            </label>\n          </li>\n        ))}\n      </ul>\n    </fieldset>\n  )\n}\n",
+      "integrity": "edb62cdde8ee9ea54855ed3b8cb2dc5c1391d78cea484a152e2cdd09029e4ba3"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { OnboardingChecklist } from 'webxui/onboarding-checklist'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <OnboardingChecklist label={\"Get started\"} />\n  )\n}",
+      "source": "import { OnboardingChecklist } from '@/components/ui/onboarding-checklist'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <OnboardingChecklist label={\"Get started\"} />\n  )\n}"
+    }
+  ]
+}

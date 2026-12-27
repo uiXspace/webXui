@@ -1,0 +1,72 @@
+{
+  "name": "sonner",
+  "title": "Sonner",
+  "description": "Collects notifications into a single viewport shared by its descendant components.",
+  "exportName": "Sonner",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "4"
+  ],
+  "exports": [
+    "Sonner",
+    "useToast"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "toast"
+  ],
+  "tags": [
+    "overlays",
+    "sonner"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--fs-body",
+    "--s2",
+    "--ui-bad",
+    "--ui-good",
+    "--ui-info",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-shadow-float",
+    "--ui-warn"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": true
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "All Severities"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/sonner.md",
+  "source": "export { ToastProvider as Sonner, useToast, type ToastMessage } from './toast.js'\n",
+  "files": [
+    {
+      "path": "sonner.ts",
+      "type": "registry:file",
+      "content": "export { ToastProvider as Sonner, useToast, type ToastMessage } from './toast.js'\n",
+      "integrity": "22c04c8ccbda81cf58b4ac9d9a27f7069fef2ce926e01797db25ed5c9408e6f7"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Sonner } from 'webxui/sonner'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Sonner>Render the notification provider around your application.</Sonner>\n  )\n}",
+      "source": "import { Sonner } from '@/components/ui/sonner'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Sonner>Render the notification provider around your application.</Sonner>\n  )\n}"
+    }
+  ]
+}

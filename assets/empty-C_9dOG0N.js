@@ -1,0 +1,1 @@
+import{j as e}from"./react-Aws0h8An.js";function j({title:r,description:n,icon:t,action:s,children:l,className:a,...i}){return e.jsxs("section",{...i,className:["wx-empty",a].filter(Boolean).join(" "),children:[t!=null&&e.jsx("span",{"aria-hidden":"true",children:t}),e.jsx("h3",{children:r}),n!=null&&e.jsx("p",{children:n}),l,s]})}export{j as Empty,j as EmptyState};

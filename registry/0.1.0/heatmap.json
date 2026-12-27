@@ -1,0 +1,87 @@
+{
+  "name": "heatmap",
+  "title": "Activity Heatmap",
+  "description": "Display a density matrix with accessible selectable cells and an activity readout.",
+  "exportName": "Heatmap",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Heatmap"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "heatmap"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ease-spring",
+    "--ui-ink",
+    "--xui-hm-columns"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "cells",
+      "type": "readonly HeatmapCell[] | undefined",
+      "default": "sampleCells",
+      "required": false
+    },
+    {
+      "name": "columns",
+      "type": "number | undefined",
+      "default": "12",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Activity heatmap'",
+      "required": false
+    },
+    {
+      "name": "selectedIndex",
+      "type": "number | null | undefined",
+      "required": false
+    },
+    {
+      "name": "onSelect",
+      "type": "((cell: HeatmapCell | null, index: number | null) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Status changes are presented in a live region. Use short text that makes sense on its own."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "12-Week Density"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/heatmap.md",
+  "source": "import { useState, type CSSProperties } from 'react'\n\nexport interface HeatmapCell {\n  label: string\n  value: number\n  level?: 0 | 1 | 2 | 3 | 4\n}\n\nexport interface HeatmapProps {\n  cells?: readonly HeatmapCell[]\n  columns?: number\n  label?: string\n  selectedIndex?: number | null\n  onSelect?: (cell: HeatmapCell | null, index: number | null) => void\n}\n\nconst sampleCells = Array.from({ length: 84 }, (_, index) => ({\n  label: `Week ${(index % 12) + 1}, day ${Math.floor(index / 12) + 1}`,\n  value: (index ** 2 + 3 * (index % 12)) % 12,\n}))\n\n/** Display a density matrix with accessible selectable cells and an activity readout. */\nexport function Heatmap({\n  cells = sampleCells,\n  columns = 12,\n  label = 'Activity heatmap',\n  selectedIndex,\n  onSelect,\n}: HeatmapProps) {\n  const [localSelection, setSelected] = useState<number | null>(null)\n  const selected = selectedIndex === undefined ? localSelection : selectedIndex\n  const maximum = Math.max(\n    1,\n    ...cells.map((cell) => (Number.isFinite(cell.value) ? cell.value : 0)),\n  )\n  const active = selected === null ? null : cells[selected]\n  return (\n    <figure className=\"xui-heatmap\" aria-label={label}>\n      <div\n        className=\"hm-grid\"\n        style={{ '--xui-hm-columns': Math.max(1, Math.floor(columns)) } as CSSProperties}\n      >\n        {cells.map((cell, index) => {\n          const level =\n            cell.level ?? (cell.value > 0 ? Math.min(4, Math.ceil((cell.value / maximum) * 4)) : 0)\n          return (\n            <button\n              key={index}\n              type=\"button\"\n              className={`hm-cell${selected === index ? ' is-picked' : ''}`}\n              style={{ backgroundColor: `var(--ui-heat-${level})` }}\n              aria-label={`${cell.label}: ${cell.value}`}\n              aria-pressed={index === selected}\n              onClick={() => {\n                const next = selected === index ? null : index\n                setSelected(next)\n                onSelect?.(next === null ? null : cell, next)\n              }}\n            />\n          )\n        })}\n      </div>\n      <figcaption className=\"hm-legend\" aria-live=\"polite\">\n        {active ? (\n          `${active.label}: ${active.value}`\n        ) : (\n          <>\n            Less\n            {[0, 1, 2, 3, 4].map((level) => (\n              <i\n                key={level}\n                aria-hidden=\"true\"\n                style={{ backgroundColor: `var(--ui-heat-${level})` }}\n              />\n            ))}\n            More\n          </>\n        )}\n      </figcaption>\n    </figure>\n  )\n}\n",
+  "files": [
+    {
+      "path": "heatmap.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type CSSProperties } from 'react'\n\nexport interface HeatmapCell {\n  label: string\n  value: number\n  level?: 0 | 1 | 2 | 3 | 4\n}\n\nexport interface HeatmapProps {\n  cells?: readonly HeatmapCell[]\n  columns?: number\n  label?: string\n  selectedIndex?: number | null\n  onSelect?: (cell: HeatmapCell | null, index: number | null) => void\n}\n\nconst sampleCells = Array.from({ length: 84 }, (_, index) => ({\n  label: `Week ${(index % 12) + 1}, day ${Math.floor(index / 12) + 1}`,\n  value: (index ** 2 + 3 * (index % 12)) % 12,\n}))\n\n/** Display a density matrix with accessible selectable cells and an activity readout. */\nexport function Heatmap({\n  cells = sampleCells,\n  columns = 12,\n  label = 'Activity heatmap',\n  selectedIndex,\n  onSelect,\n}: HeatmapProps) {\n  const [localSelection, setSelected] = useState<number | null>(null)\n  const selected = selectedIndex === undefined ? localSelection : selectedIndex\n  const maximum = Math.max(\n    1,\n    ...cells.map((cell) => (Number.isFinite(cell.value) ? cell.value : 0)),\n  )\n  const active = selected === null ? null : cells[selected]\n  return (\n    <figure className=\"xui-heatmap\" aria-label={label}>\n      <div\n        className=\"hm-grid\"\n        style={{ '--xui-hm-columns': Math.max(1, Math.floor(columns)) } as CSSProperties}\n      >\n        {cells.map((cell, index) => {\n          const level =\n            cell.level ?? (cell.value > 0 ? Math.min(4, Math.ceil((cell.value / maximum) * 4)) : 0)\n          return (\n            <button\n              key={index}\n              type=\"button\"\n              className={`hm-cell${selected === index ? ' is-picked' : ''}`}\n              style={{ backgroundColor: `var(--ui-heat-${level})` }}\n              aria-label={`${cell.label}: ${cell.value}`}\n              aria-pressed={index === selected}\n              onClick={() => {\n                const next = selected === index ? null : index\n                setSelected(next)\n                onSelect?.(next === null ? null : cell, next)\n              }}\n            />\n          )\n        })}\n      </div>\n      <figcaption className=\"hm-legend\" aria-live=\"polite\">\n        {active ? (\n          `${active.label}: ${active.value}`\n        ) : (\n          <>\n            Less\n            {[0, 1, 2, 3, 4].map((level) => (\n              <i\n                key={level}\n                aria-hidden=\"true\"\n                style={{ backgroundColor: `var(--ui-heat-${level})` }}\n              />\n            ))}\n            More\n          </>\n        )}\n      </figcaption>\n    </figure>\n  )\n}\n",
+      "integrity": "7d341217a2c8909972e042c78f96cd635194aa9a53f0113fb71261865d36fef7"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Heatmap } from 'webxui/heatmap'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Heatmap label={\"Activity heatmap\"} />\n  )\n}",
+      "source": "import { Heatmap } from '@/components/ui/heatmap'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Heatmap label={\"Activity heatmap\"} />\n  )\n}"
+    }
+  ]
+}

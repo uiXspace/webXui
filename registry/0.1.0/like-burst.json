@@ -1,0 +1,123 @@
+{
+  "name": "like-burst",
+  "title": "Optimistic Like Burst",
+  "description": "Toggles a like, updates the count, and plays a small particle burst when activated.",
+  "exportName": "LikeBurst",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "LikeBurst"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "actions",
+    "like",
+    "burst"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ui-bad-ink",
+    "--ui-bad-soft"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "liked",
+      "type": "boolean | undefined",
+      "description": "Sets the liked state when controlled.",
+      "required": false
+    },
+    {
+      "name": "defaultLiked",
+      "type": "boolean | undefined",
+      "description": "Sets the liked state's initial value.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "onLikedChange",
+      "type": "((liked: boolean) => void) | undefined",
+      "description": "Receives the requested new liked state.",
+      "required": false
+    },
+    {
+      "name": "count",
+      "type": "number | undefined",
+      "description": "Supplies the total shown in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultCount",
+      "type": "number | undefined",
+      "description": "Supplies the initial total excluding the viewer's own like.",
+      "default": "0",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"button\" | \"submit\" | \"reset\" | undefined",
+      "options": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Heart Burst"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/like-burst.md",
+  "source": "import { useState, type ComponentPropsWithoutRef, type CSSProperties } from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface LikeBurstProps extends Omit<ComponentPropsWithoutRef<'button'>, 'children'> {\n  /** Sets the liked state when controlled. */\n  liked?: boolean\n  /** Sets the liked state's initial value. */\n  defaultLiked?: boolean\n  /** Receives the requested new liked state. */\n  onLikedChange?: (liked: boolean) => void\n  /** Supplies the total shown in controlled mode. */\n  count?: number\n  /** Supplies the initial total excluding the viewer's own like. */\n  defaultCount?: number\n}\n\n/** Toggles a like, updates the count, and plays a small particle burst when activated. */\nexport function LikeBurst({\n  liked,\n  defaultLiked = false,\n  onLikedChange,\n  count,\n  defaultCount = 0,\n  className,\n  onClick,\n  ...props\n}: LikeBurstProps) {\n  const [active, setActive] = useControllable(liked, defaultLiked, onLikedChange)\n  const [burst, setBurst] = useState(0)\n  const figure = count ?? defaultCount + Number(active)\n\n  return (\n    <span className=\"like-stage\">\n      <button\n        aria-label={`Like, ${figure} likes`}\n        {...props}\n        type={props.type ?? 'button'}\n        aria-pressed={active}\n        className={['like-btn', active && 'liked', className].filter(Boolean).join(' ')}\n        onClick={(event) => {\n          onClick?.(event)\n          if (event.defaultPrevented) return\n          if (!active) setBurst((current) => current + 1)\n          setActive(!active)\n        }}\n      >\n        <span aria-hidden=\"true\">{active ? '♥' : '♡'}</span>\n        <span>{figure}</span>\n      </button>\n      {burst > 0 &&\n        Array.from({ length: 8 }, (_, index) => {\n          const angle = (index * Math.PI) / 4\n          const distance = 26 + (index % 3) * 6\n          return (\n            <span\n              key={`${burst}-${index}`}\n              className=\"burst-bit wx-like-particle\"\n              aria-hidden=\"true\"\n              style={\n                {\n                  '--wx-burst-x': `${Math.cos(angle) * distance}px`,\n                  '--wx-burst-y': `${Math.sin(angle) * distance}px`,\n                } as CSSProperties\n              }\n            />\n          )\n        })}\n    </span>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "like-burst.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ComponentPropsWithoutRef, type CSSProperties } from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface LikeBurstProps extends Omit<ComponentPropsWithoutRef<'button'>, 'children'> {\n  /** Sets the liked state when controlled. */\n  liked?: boolean\n  /** Sets the liked state's initial value. */\n  defaultLiked?: boolean\n  /** Receives the requested new liked state. */\n  onLikedChange?: (liked: boolean) => void\n  /** Supplies the total shown in controlled mode. */\n  count?: number\n  /** Supplies the initial total excluding the viewer's own like. */\n  defaultCount?: number\n}\n\n/** Toggles a like, updates the count, and plays a small particle burst when activated. */\nexport function LikeBurst({\n  liked,\n  defaultLiked = false,\n  onLikedChange,\n  count,\n  defaultCount = 0,\n  className,\n  onClick,\n  ...props\n}: LikeBurstProps) {\n  const [active, setActive] = useControllable(liked, defaultLiked, onLikedChange)\n  const [burst, setBurst] = useState(0)\n  const figure = count ?? defaultCount + Number(active)\n\n  return (\n    <span className=\"like-stage\">\n      <button\n        aria-label={`Like, ${figure} likes`}\n        {...props}\n        type={props.type ?? 'button'}\n        aria-pressed={active}\n        className={['like-btn', active && 'liked', className].filter(Boolean).join(' ')}\n        onClick={(event) => {\n          onClick?.(event)\n          if (event.defaultPrevented) return\n          if (!active) setBurst((current) => current + 1)\n          setActive(!active)\n        }}\n      >\n        <span aria-hidden=\"true\">{active ? '♥' : '♡'}</span>\n        <span>{figure}</span>\n      </button>\n      {burst > 0 &&\n        Array.from({ length: 8 }, (_, index) => {\n          const angle = (index * Math.PI) / 4\n          const distance = 26 + (index % 3) * 6\n          return (\n            <span\n              key={`${burst}-${index}`}\n              className=\"burst-bit wx-like-particle\"\n              aria-hidden=\"true\"\n              style={\n                {\n                  '--wx-burst-x': `${Math.cos(angle) * distance}px`,\n                  '--wx-burst-y': `${Math.sin(angle) * distance}px`,\n                } as CSSProperties\n              }\n            />\n          )\n        })}\n    </span>\n  )\n}\n",
+      "integrity": "f12da1c47a33b8c00c3f783b6d5aad97167f1a371684b6e1f7e2d182b0818542"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { LikeBurst } from 'webxui/like-burst'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <LikeBurst disabled={false} />\n  )\n}",
+      "source": "import { LikeBurst } from '@/components/ui/like-burst'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <LikeBurst disabled={false} />\n  )\n}"
+    }
+  ]
+}

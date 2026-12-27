@@ -1,0 +1,94 @@
+{
+  "name": "surface",
+  "title": "Surface",
+  "description": "Provides a themed visual grouping for its children.",
+  "exportName": "Surface",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Surface"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "box"
+  ],
+  "tags": [
+    "primitives",
+    "surface"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "as",
+      "type": "T | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"base\" | \"muted\" | \"raised\" | \"outlined\" | undefined",
+      "description": "Chooses a token-backed surface treatment.",
+      "default": "'base'",
+      "options": [
+        "base",
+        "muted",
+        "raised",
+        "outlined"
+      ],
+      "required": false
+    },
+    {
+      "name": "padding",
+      "type": "Space | undefined",
+      "description": "Sets padding inside the surface.",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs",
+        "none",
+        "xl"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "base",
+        "muted",
+        "raised",
+        "outlined"
+      ]
+    }
+  ],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/surface.md",
+  "source": "import type { ElementType } from 'react'\nimport type { BoxProps, Space } from './box.js'\n\nexport type SurfaceProps<T extends ElementType = 'div'> = BoxProps<T> & {\n  /** Chooses a token-backed surface treatment. */\n  variant?: 'base' | 'raised' | 'muted' | 'outlined'\n  /** Sets padding inside the surface. */\n  padding?: Space\n}\n\n/** Provides a themed visual grouping for its children. */\nexport function Surface<T extends ElementType = 'div'>({\n  as,\n  variant = 'base',\n  padding = 'md',\n  className,\n  ...props\n}: SurfaceProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return (\n    <Element\n      {...props}\n      className={['wx-surface', className].filter(Boolean).join(' ')}\n      data-variant={variant}\n      data-padding={padding}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "surface.tsx",
+      "type": "registry:file",
+      "content": "import type { ElementType } from 'react'\nimport type { BoxProps, Space } from './box.js'\n\nexport type SurfaceProps<T extends ElementType = 'div'> = BoxProps<T> & {\n  /** Chooses a token-backed surface treatment. */\n  variant?: 'base' | 'raised' | 'muted' | 'outlined'\n  /** Sets padding inside the surface. */\n  padding?: Space\n}\n\n/** Provides a themed visual grouping for its children. */\nexport function Surface<T extends ElementType = 'div'>({\n  as,\n  variant = 'base',\n  padding = 'md',\n  className,\n  ...props\n}: SurfaceProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return (\n    <Element\n      {...props}\n      className={['wx-surface', className].filter(Boolean).join(' ')}\n      data-variant={variant}\n      data-padding={padding}\n    />\n  )\n}\n",
+      "integrity": "b33b7b88acfc5e2ae594f1ec15ba1e5a98ea2084a1cf4b686e6cf2046786613c"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Surface } from 'webxui/surface'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Surface variant={\"base\"} padding={\"md\"}>Surface content</Surface>\n  )\n}",
+      "source": "import { Surface } from '@/components/ui/surface'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Surface variant={\"base\"} padding={\"md\"}>Surface content</Surface>\n  )\n}"
+    }
+  ]
+}

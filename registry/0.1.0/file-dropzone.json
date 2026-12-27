@@ -1,0 +1,99 @@
+{
+  "name": "file-dropzone",
+  "title": "File Dropzone",
+  "description": "Accept local files and optionally report progress from a caller-provided upload operation.",
+  "exportName": "FileDropzone",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "FileDropzone"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "inline",
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "forms",
+    "file",
+    "dropzone"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--s2",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Add files'",
+      "required": false
+    },
+    {
+      "name": "accept",
+      "type": "string | undefined",
+      "default": "''",
+      "required": false
+    },
+    {
+      "name": "multiple",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "maxBytes",
+      "type": "number | undefined",
+      "required": false
+    },
+    {
+      "name": "onFiles",
+      "type": "((files: readonly File[]) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "upload",
+      "type": "((file: File, progress: (percent: number) => void) => Promise<void>) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Dropzone + Queue"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/file-dropzone.md",
+  "source": "import { useId, useRef, useState } from 'react'\nimport { Button } from './button.js'\nimport { Inline } from './inline.js'\nimport { Stack } from './stack.js'\nimport { Label, Text } from './typography.js'\n\ninterface SelectedFile {\n  id: number\n  file: File\n  status: 'ready' | 'processing' | 'complete' | 'failed'\n  progress: number\n}\n\nfunction matches(file: File, accept: string) {\n  return (\n    !accept ||\n    accept.split(',').some((pattern) => {\n      const value = pattern.trim().toLowerCase()\n      if (value.startsWith('.')) return file.name.toLowerCase().endsWith(value)\n      if (value.endsWith('/*')) return file.type.startsWith(value.slice(0, -1))\n      return file.type === value\n    })\n  )\n}\n\n/** Accept local files and optionally report progress from a caller-provided upload operation. */\nexport function FileDropzone({\n  label = 'Add files',\n  accept = '',\n  multiple = true,\n  maxBytes,\n  onFiles,\n  upload,\n}: {\n  label?: string\n  accept?: string\n  multiple?: boolean\n  maxBytes?: number\n  onFiles?: (files: readonly File[]) => void\n  upload?: (file: File, progress: (percent: number) => void) => Promise<void>\n}) {\n  const id = useId()\n  const counter = useRef(0)\n  const [files, setFiles] = useState<SelectedFile[]>([])\n  const [dragging, setDragging] = useState(false)\n  const [rejected, setRejected] = useState<string[]>([])\n  function add(selection: FileList) {\n    const candidate = Array.from(selection).slice(0, multiple ? selection.length : 1)\n    const accepted = candidate.filter(\n      (file) => matches(file, accept) && (maxBytes === undefined || file.size <= maxBytes),\n    )\n    setRejected(candidate.filter((file) => !accepted.includes(file)).map((file) => file.name))\n    const records = accepted.map((file): SelectedFile => ({\n      id: ++counter.current,\n      file,\n      status: upload ? 'processing' : 'ready',\n      progress: 0,\n    }))\n    if (!records.length) return\n    setFiles((current) => (multiple ? [...current, ...records] : records))\n    onFiles?.(accepted)\n    if (!upload) return\n    for (const record of records) {\n      const patch = (status: SelectedFile['status'], progress: number) => {\n        setFiles((current) =>\n          current.map((item) => (item.id === record.id ? { ...item, status, progress } : item)),\n        )\n      }\n      Promise.resolve()\n        .then(() =>\n          upload(record.file, (progress) => {\n            if (Number.isFinite(progress)) patch('processing', Math.max(0, Math.min(100, progress)))\n          }),\n        )\n        .then(\n          () => patch('complete', 100),\n          () => patch('failed', 0),\n        )\n    }\n  }\n  return (\n    <Stack gap=\"sm\">\n      <Stack\n        className=\"wx-dropzone\"\n        data-dragging={dragging}\n        onDragOver={(event) => {\n          if (!event.dataTransfer.types.includes('Files')) return\n          event.preventDefault()\n          setDragging(true)\n        }}\n        onDragLeave={(event) => {\n          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)\n        }}\n        onDrop={(event) => {\n          event.preventDefault()\n          setDragging(false)\n          add(event.dataTransfer.files)\n        }}\n      >\n        <Label htmlFor={id}>{label}</Label>\n        <Text as=\"p\" tone=\"muted\">\n          Drop files here or choose files to add.\n        </Text>\n        <input\n          id={id}\n          type=\"file\"\n          accept={accept}\n          multiple={multiple}\n          onChange={(event) => {\n            if (event.currentTarget.files) add(event.currentTarget.files)\n            event.currentTarget.value = ''\n          }}\n        />\n      </Stack>\n      {!!rejected.length && (\n        <Text role=\"status\" tone=\"danger\">\n          Could not add {rejected.join(', ')}.\n        </Text>\n      )}\n      {!!files.length && (\n        <Stack as=\"ul\" gap=\"xs\" aria-label=\"Selected files\">\n          {files.map((item) => (\n            <Inline as=\"li\" className=\"card-box\" key={item.id} justify=\"between\" wrap>\n              <Text>{item.file.name}</Text>\n              {item.status === 'processing' ? (\n                <progress\n                  max={100}\n                  value={item.progress}\n                  aria-label={`Processing ${item.file.name}`}\n                />\n              ) : (\n                <Text variant=\"caption\" tone={item.status === 'failed' ? 'danger' : 'muted'}>\n                  {item.status}\n                </Text>\n              )}\n              <Button\n                size=\"xs\"\n                variant=\"ghost\"\n                aria-label={`Remove ${item.file.name}`}\n                onClick={() => setFiles((current) => current.filter(({ id }) => id !== item.id))}\n              >\n                Remove\n              </Button>\n            </Inline>\n          ))}\n        </Stack>\n      )}\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "file-dropzone.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useRef, useState } from 'react'\nimport { Button } from './button.js'\nimport { Inline } from './inline.js'\nimport { Stack } from './stack.js'\nimport { Label, Text } from './typography.js'\n\ninterface SelectedFile {\n  id: number\n  file: File\n  status: 'ready' | 'processing' | 'complete' | 'failed'\n  progress: number\n}\n\nfunction matches(file: File, accept: string) {\n  return (\n    !accept ||\n    accept.split(',').some((pattern) => {\n      const value = pattern.trim().toLowerCase()\n      if (value.startsWith('.')) return file.name.toLowerCase().endsWith(value)\n      if (value.endsWith('/*')) return file.type.startsWith(value.slice(0, -1))\n      return file.type === value\n    })\n  )\n}\n\n/** Accept local files and optionally report progress from a caller-provided upload operation. */\nexport function FileDropzone({\n  label = 'Add files',\n  accept = '',\n  multiple = true,\n  maxBytes,\n  onFiles,\n  upload,\n}: {\n  label?: string\n  accept?: string\n  multiple?: boolean\n  maxBytes?: number\n  onFiles?: (files: readonly File[]) => void\n  upload?: (file: File, progress: (percent: number) => void) => Promise<void>\n}) {\n  const id = useId()\n  const counter = useRef(0)\n  const [files, setFiles] = useState<SelectedFile[]>([])\n  const [dragging, setDragging] = useState(false)\n  const [rejected, setRejected] = useState<string[]>([])\n  function add(selection: FileList) {\n    const candidate = Array.from(selection).slice(0, multiple ? selection.length : 1)\n    const accepted = candidate.filter(\n      (file) => matches(file, accept) && (maxBytes === undefined || file.size <= maxBytes),\n    )\n    setRejected(candidate.filter((file) => !accepted.includes(file)).map((file) => file.name))\n    const records = accepted.map((file): SelectedFile => ({\n      id: ++counter.current,\n      file,\n      status: upload ? 'processing' : 'ready',\n      progress: 0,\n    }))\n    if (!records.length) return\n    setFiles((current) => (multiple ? [...current, ...records] : records))\n    onFiles?.(accepted)\n    if (!upload) return\n    for (const record of records) {\n      const patch = (status: SelectedFile['status'], progress: number) => {\n        setFiles((current) =>\n          current.map((item) => (item.id === record.id ? { ...item, status, progress } : item)),\n        )\n      }\n      Promise.resolve()\n        .then(() =>\n          upload(record.file, (progress) => {\n            if (Number.isFinite(progress)) patch('processing', Math.max(0, Math.min(100, progress)))\n          }),\n        )\n        .then(\n          () => patch('complete', 100),\n          () => patch('failed', 0),\n        )\n    }\n  }\n  return (\n    <Stack gap=\"sm\">\n      <Stack\n        className=\"wx-dropzone\"\n        data-dragging={dragging}\n        onDragOver={(event) => {\n          if (!event.dataTransfer.types.includes('Files')) return\n          event.preventDefault()\n          setDragging(true)\n        }}\n        onDragLeave={(event) => {\n          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)\n        }}\n        onDrop={(event) => {\n          event.preventDefault()\n          setDragging(false)\n          add(event.dataTransfer.files)\n        }}\n      >\n        <Label htmlFor={id}>{label}</Label>\n        <Text as=\"p\" tone=\"muted\">\n          Drop files here or choose files to add.\n        </Text>\n        <input\n          id={id}\n          type=\"file\"\n          accept={accept}\n          multiple={multiple}\n          onChange={(event) => {\n            if (event.currentTarget.files) add(event.currentTarget.files)\n            event.currentTarget.value = ''\n          }}\n        />\n      </Stack>\n      {!!rejected.length && (\n        <Text role=\"status\" tone=\"danger\">\n          Could not add {rejected.join(', ')}.\n        </Text>\n      )}\n      {!!files.length && (\n        <Stack as=\"ul\" gap=\"xs\" aria-label=\"Selected files\">\n          {files.map((item) => (\n            <Inline as=\"li\" className=\"card-box\" key={item.id} justify=\"between\" wrap>\n              <Text>{item.file.name}</Text>\n              {item.status === 'processing' ? (\n                <progress\n                  max={100}\n                  value={item.progress}\n                  aria-label={`Processing ${item.file.name}`}\n                />\n              ) : (\n                <Text variant=\"caption\" tone={item.status === 'failed' ? 'danger' : 'muted'}>\n                  {item.status}\n                </Text>\n              )}\n              <Button\n                size=\"xs\"\n                variant=\"ghost\"\n                aria-label={`Remove ${item.file.name}`}\n                onClick={() => setFiles((current) => current.filter(({ id }) => id !== item.id))}\n              >\n                Remove\n              </Button>\n            </Inline>\n          ))}\n        </Stack>\n      )}\n    </Stack>\n  )\n}\n",
+      "integrity": "538560f74236b932bcf87125265ba552576768d54d1ce9b5084d07ec9a6635dc"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { FileDropzone } from 'webxui/file-dropzone'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <FileDropzone label={\"Add files\"} />\n  )\n}",
+      "source": "import { FileDropzone } from '@/components/ui/file-dropzone'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <FileDropzone label={\"Add files\"} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "name": "hold-to-confirm",
+  "title": "Hold to Confirm",
+  "description": "Confirms a deliberate action only after a sustained pointer or keyboard press.",
+  "exportName": "HoldToConfirm",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "HoldToConfirm"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "actions",
+    "hold",
+    "to",
+    "confirm"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--ui-bad",
+    "--ui-bad-ink",
+    "--ui-bad-soft"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "onConfirm",
+      "type": "() => void",
+      "description": "Receives a deliberate hold when its duration completes.",
+      "required": true
+    },
+    {
+      "name": "duration",
+      "type": "number | undefined",
+      "description": "Sets the required hold duration in milliseconds.",
+      "default": "1100",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"primary\" | \"danger\" | undefined",
+      "description": "Sets the button's semantic tone.",
+      "default": "'danger'",
+      "options": [
+        "primary",
+        "danger"
+      ],
+      "required": false
+    },
+    {
+      "name": "confirmedLabel",
+      "type": "ReactNode",
+      "description": "Supplies the feedback shown immediately after confirmation.",
+      "default": "'Confirmed'",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"button\" | \"submit\" | \"reset\" | undefined",
+      "options": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Status changes are presented in a live region. Use short text that makes sense on its own."
+  ],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "primary",
+        "danger"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Hold 1.1s Delete",
+    "Hold to Release"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/hold-to-confirm.md",
+  "source": "import {\n  useEffect,\n  useRef,\n  useState,\n  type ComponentPropsWithoutRef,\n  type CSSProperties,\n  type ReactNode,\n} from 'react'\n\nexport interface HoldToConfirmProps extends Omit<ComponentPropsWithoutRef<'button'>, 'onClick'> {\n  /** Receives a deliberate hold when its duration completes. */\n  onConfirm: () => void\n  /** Sets the required hold duration in milliseconds. */\n  duration?: number\n  /** Sets the button's semantic tone. */\n  variant?: 'danger' | 'primary'\n  /** Supplies the feedback shown immediately after confirmation. */\n  confirmedLabel?: ReactNode\n}\n\n/** Confirms a deliberate action only after a sustained pointer or keyboard press. */\nexport function HoldToConfirm({\n  onConfirm,\n  duration = 1100,\n  variant = 'danger',\n  confirmedLabel = 'Confirmed',\n  children,\n  className,\n  disabled,\n  ...props\n}: HoldToConfirmProps) {\n  const [state, setState] = useState<'idle' | 'holding' | 'done'>('idle')\n  const timer = useRef<number | undefined>(undefined)\n  const pointer = useRef<number | undefined>(undefined)\n  const holdDuration = Number.isFinite(duration) ? Math.max(100, duration) : 1100\n\n  function stop() {\n    if (timer.current !== undefined) window.clearTimeout(timer.current)\n    timer.current = undefined\n    pointer.current = undefined\n  }\n\n  useEffect(() => stop, [])\n\n  function cancel() {\n    if (state !== 'holding') return\n    stop()\n    setState('idle')\n  }\n\n  function start() {\n    if (state !== 'idle' || timer.current !== undefined) return\n    setState('holding')\n    timer.current = window.setTimeout(() => {\n      setState('done')\n      timer.current = window.setTimeout(() => {\n        stop()\n        setState('idle')\n      }, 800)\n      onConfirm()\n    }, holdDuration)\n  }\n\n  return (\n    <button\n      {...props}\n      type=\"button\"\n      disabled={disabled}\n      className={[\n        'hold-btn',\n        variant === 'primary' && 'is-pri',\n        state === 'holding' && 'is-filling',\n        state === 'done' && 'is-done',\n        className,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      style={{ ...props.style, '--wx-hold-duration': `${holdDuration}ms` } as CSSProperties}\n      onPointerDown={(event) => {\n        props.onPointerDown?.(event)\n        if (event.defaultPrevented || !event.isPrimary || event.button !== 0 || state !== 'idle')\n          return\n        pointer.current = event.pointerId\n        event.currentTarget.setPointerCapture?.(event.pointerId)\n        start()\n      }}\n      onPointerMove={(event) => {\n        props.onPointerMove?.(event)\n        if (pointer.current !== event.pointerId) return\n        const bounds = event.currentTarget.getBoundingClientRect()\n        if (\n          event.clientX < bounds.left ||\n          event.clientX > bounds.right ||\n          event.clientY < bounds.top ||\n          event.clientY > bounds.bottom\n        )\n          cancel()\n      }}\n      onPointerUp={(event) => {\n        props.onPointerUp?.(event)\n        if (event.pointerId === pointer.current) cancel()\n      }}\n      onLostPointerCapture={(event) => {\n        props.onLostPointerCapture?.(event)\n        cancel()\n      }}\n      onPointerCancel={(event) => {\n        props.onPointerCancel?.(event)\n        cancel()\n      }}\n      onBlur={(event) => {\n        props.onBlur?.(event)\n        cancel()\n      }}\n      onKeyDown={(event) => {\n        props.onKeyDown?.(event)\n        if (event.defaultPrevented) return\n        if (event.key === 'Escape') cancel()\n        if (event.key === 'Enter' || event.key === ' ') {\n          event.preventDefault()\n          if (!event.repeat) start()\n        }\n      }}\n      onKeyUp={(event) => {\n        props.onKeyUp?.(event)\n        if (event.key === 'Enter' || event.key === ' ') {\n          event.preventDefault()\n          cancel()\n        }\n      }}\n    >\n      <span className=\"hold-fill\" aria-hidden=\"true\" />\n      <span className=\"hold-lbl\" aria-live=\"polite\">\n        {state === 'done' ? confirmedLabel : (children ?? 'Hold to confirm')}\n      </span>\n    </button>\n  )\n}\n",
+  "files": [
+    {
+      "path": "hold-to-confirm.tsx",
+      "type": "registry:file",
+      "content": "import {\n  useEffect,\n  useRef,\n  useState,\n  type ComponentPropsWithoutRef,\n  type CSSProperties,\n  type ReactNode,\n} from 'react'\n\nexport interface HoldToConfirmProps extends Omit<ComponentPropsWithoutRef<'button'>, 'onClick'> {\n  /** Receives a deliberate hold when its duration completes. */\n  onConfirm: () => void\n  /** Sets the required hold duration in milliseconds. */\n  duration?: number\n  /** Sets the button's semantic tone. */\n  variant?: 'danger' | 'primary'\n  /** Supplies the feedback shown immediately after confirmation. */\n  confirmedLabel?: ReactNode\n}\n\n/** Confirms a deliberate action only after a sustained pointer or keyboard press. */\nexport function HoldToConfirm({\n  onConfirm,\n  duration = 1100,\n  variant = 'danger',\n  confirmedLabel = 'Confirmed',\n  children,\n  className,\n  disabled,\n  ...props\n}: HoldToConfirmProps) {\n  const [state, setState] = useState<'idle' | 'holding' | 'done'>('idle')\n  const timer = useRef<number | undefined>(undefined)\n  const pointer = useRef<number | undefined>(undefined)\n  const holdDuration = Number.isFinite(duration) ? Math.max(100, duration) : 1100\n\n  function stop() {\n    if (timer.current !== undefined) window.clearTimeout(timer.current)\n    timer.current = undefined\n    pointer.current = undefined\n  }\n\n  useEffect(() => stop, [])\n\n  function cancel() {\n    if (state !== 'holding') return\n    stop()\n    setState('idle')\n  }\n\n  function start() {\n    if (state !== 'idle' || timer.current !== undefined) return\n    setState('holding')\n    timer.current = window.setTimeout(() => {\n      setState('done')\n      timer.current = window.setTimeout(() => {\n        stop()\n        setState('idle')\n      }, 800)\n      onConfirm()\n    }, holdDuration)\n  }\n\n  return (\n    <button\n      {...props}\n      type=\"button\"\n      disabled={disabled}\n      className={[\n        'hold-btn',\n        variant === 'primary' && 'is-pri',\n        state === 'holding' && 'is-filling',\n        state === 'done' && 'is-done',\n        className,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n      style={{ ...props.style, '--wx-hold-duration': `${holdDuration}ms` } as CSSProperties}\n      onPointerDown={(event) => {\n        props.onPointerDown?.(event)\n        if (event.defaultPrevented || !event.isPrimary || event.button !== 0 || state !== 'idle')\n          return\n        pointer.current = event.pointerId\n        event.currentTarget.setPointerCapture?.(event.pointerId)\n        start()\n      }}\n      onPointerMove={(event) => {\n        props.onPointerMove?.(event)\n        if (pointer.current !== event.pointerId) return\n        const bounds = event.currentTarget.getBoundingClientRect()\n        if (\n          event.clientX < bounds.left ||\n          event.clientX > bounds.right ||\n          event.clientY < bounds.top ||\n          event.clientY > bounds.bottom\n        )\n          cancel()\n      }}\n      onPointerUp={(event) => {\n        props.onPointerUp?.(event)\n        if (event.pointerId === pointer.current) cancel()\n      }}\n      onLostPointerCapture={(event) => {\n        props.onLostPointerCapture?.(event)\n        cancel()\n      }}\n      onPointerCancel={(event) => {\n        props.onPointerCancel?.(event)\n        cancel()\n      }}\n      onBlur={(event) => {\n        props.onBlur?.(event)\n        cancel()\n      }}\n      onKeyDown={(event) => {\n        props.onKeyDown?.(event)\n        if (event.defaultPrevented) return\n        if (event.key === 'Escape') cancel()\n        if (event.key === 'Enter' || event.key === ' ') {\n          event.preventDefault()\n          if (!event.repeat) start()\n        }\n      }}\n      onKeyUp={(event) => {\n        props.onKeyUp?.(event)\n        if (event.key === 'Enter' || event.key === ' ') {\n          event.preventDefault()\n          cancel()\n        }\n      }}\n    >\n      <span className=\"hold-fill\" aria-hidden=\"true\" />\n      <span className=\"hold-lbl\" aria-live=\"polite\">\n        {state === 'done' ? confirmedLabel : (children ?? 'Hold to confirm')}\n      </span>\n    </button>\n  )\n}\n",
+      "integrity": "5e314275819fbe9f138b28ada8b8bf10af45ebfed67de979cef335bbe688e11b"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { HoldToConfirm } from 'webxui/hold-to-confirm'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <HoldToConfirm onConfirm={() => console.info('Confirmed')} variant={\"primary\"} />\n  )\n}",
+      "source": "import { HoldToConfirm } from '@/components/ui/hold-to-confirm'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <HoldToConfirm onConfirm={() => console.info('Confirmed')} variant={\"primary\"} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "name": "table",
+  "title": "Table",
+  "description": "Wraps a semantic table so columns can scroll on narrow viewports.",
+  "exportName": "Table",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Table"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "table"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--fs-caption",
+    "--fs-label",
+    "--s2",
+    "--s4",
+    "--ui-ink",
+    "--ui-muted"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "caption",
+      "type": "ReactNode",
+      "description": "Supplies a caption that identifies the table to assistive technologies.",
+      "required": false
+    },
+    {
+      "name": "wrapperClassName",
+      "type": "string | undefined",
+      "description": "Adds a class to the horizontal scroll container.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Global + Column",
+    "Global Pills",
+    "Column Filters",
+    "No Filters (Sort)"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/table.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\n\nexport interface TableProps extends Omit<ComponentPropsWithoutRef<'table'>, 'summary'> {\n  /** Supplies a caption that identifies the table to assistive technologies. */\n  caption?: ReactNode\n  /** Adds a class to the horizontal scroll container. */\n  wrapperClassName?: string\n}\n\n/** Wraps a semantic table so columns can scroll on narrow viewports. */\nexport function Table({ className, wrapperClassName, children, caption, ...props }: TableProps) {\n  return (\n    <div className={['wx-table-scroll', wrapperClassName].filter(Boolean).join(' ')}>\n      <table {...props} className={['simple-tbl', className].filter(Boolean).join(' ')}>\n        {caption != null && <caption>{caption}</caption>}\n        {children}\n      </table>\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "table.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\n\nexport interface TableProps extends Omit<ComponentPropsWithoutRef<'table'>, 'summary'> {\n  /** Supplies a caption that identifies the table to assistive technologies. */\n  caption?: ReactNode\n  /** Adds a class to the horizontal scroll container. */\n  wrapperClassName?: string\n}\n\n/** Wraps a semantic table so columns can scroll on narrow viewports. */\nexport function Table({ className, wrapperClassName, children, caption, ...props }: TableProps) {\n  return (\n    <div className={['wx-table-scroll', wrapperClassName].filter(Boolean).join(' ')}>\n      <table {...props} className={['simple-tbl', className].filter(Boolean).join(' ')}>\n        {caption != null && <caption>{caption}</caption>}\n        {children}\n      </table>\n    </div>\n  )\n}\n",
+      "integrity": "571917b0fc80874efb9bd7d86cbfab950522d88f56c80dd90091773f4053ab1a"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Table } from 'webxui/table'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Table caption={\"Project status\"} children={<>\n        <thead><tr><th scope=\"col\">Project</th><th scope=\"col\">Status</th></tr></thead>\n        <tbody>\n          <tr><th scope=\"row\">Design tokens</th><td>Ready</td></tr>\n          <tr><th scope=\"row\">Form patterns</th><td>Pending review</td></tr>\n        </tbody>\n      </>} />\n  )\n}",
+      "source": "import { Table } from '@/components/ui/table'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Table caption={\"Project status\"} children={<>\n        <thead><tr><th scope=\"col\">Project</th><th scope=\"col\">Status</th></tr></thead>\n        <tbody>\n          <tr><th scope=\"row\">Design tokens</th><td>Ready</td></tr>\n          <tr><th scope=\"row\">Form patterns</th><td>Pending review</td></tr>\n        </tbody>\n      </>} />\n  )\n}"
+    }
+  ]
+}

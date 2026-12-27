@@ -1,0 +1,118 @@
+{
+  "name": "cmd-palette",
+  "title": "Frosted ⌘K Palette",
+  "description": "Add a configurable modifier shortcut to the existing command palette.",
+  "exportName": "CmdPalette",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "3"
+  ],
+  "exports": [
+    "CmdPalette"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "command"
+  ],
+  "tags": [
+    "overlays",
+    "cmd",
+    "palette"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--m-blur",
+    "--m-glass-bg",
+    "--m-sat",
+    "--m-shadow-float",
+    "--r-outer"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "hotkey",
+      "type": "string | undefined",
+      "default": "'k'",
+      "required": false
+    },
+    {
+      "name": "onSelect",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the selected command's value.",
+      "required": false
+    },
+    {
+      "name": "items",
+      "type": "readonly CommandItem[] | undefined",
+      "description": "Supplies the available commands.",
+      "default": "items",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "description": "Names the command palette.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets visibility in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string | undefined",
+      "description": "Sets the search input's placeholder.",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "description": "Renders the trigger for the command dialog.",
+      "default": "'Open command palette'",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Sets initial visibility in uncontrolled mode.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives visibility changes.",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Launch Modal"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/cmd-palette.md",
+  "source": "import { useEffect, useState } from 'react'\nimport { Command, type CommandProps } from './command.js'\n\nexport interface CmdPaletteProps\n  extends\n    Partial<Pick<CommandProps, 'items' | 'onSelect'>>,\n    Omit<CommandProps, 'items' | 'onSelect'> {\n  hotkey?: string\n}\n\nconst items = [\n  { value: 'components', label: 'Browse components', keywords: ['library', 'preview'] },\n  { value: 'themes', label: 'Explore themes', keywords: ['color', 'dark'] },\n  { value: 'install', label: 'Installation instructions', keywords: ['npm', 'CLI'] },\n]\n\n/** Add a configurable modifier shortcut to the existing command palette. */\nexport function CmdPalette({\n  hotkey = 'k',\n  items: commands = items,\n  onSelect,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  trigger = 'Open command palette',\n  ...props\n}: CmdPaletteProps) {\n  const [local, setLocal] = useState(defaultOpen)\n  const [last, setLast] = useState<string>()\n  const visible = open ?? local\n  useEffect(() => {\n    function shortcut(event: KeyboardEvent) {\n      if (\n        !(event.metaKey || event.ctrlKey) ||\n        event.altKey ||\n        event.key.toLocaleLowerCase() !== hotkey.toLocaleLowerCase()\n      )\n        return\n      event.preventDefault()\n      setLocal(!visible)\n      onOpenChange?.(!visible)\n    }\n    document.addEventListener('keydown', shortcut)\n    return () => document.removeEventListener('keydown', shortcut)\n  }, [hotkey, visible, onOpenChange])\n  return (\n    <>\n      <Command\n        {...props}\n        items={commands}\n        trigger={trigger}\n        open={visible}\n        onOpenChange={(open) => {\n          setLocal(open)\n          onOpenChange?.(open)\n        }}\n        onSelect={(value) => {\n          setLast(value)\n          onSelect?.(value)\n        }}\n      />\n      {!onSelect && last && (\n        <output>{commands.find((command) => command.value === last)?.label}</output>\n      )}\n    </>\n  )\n}\n",
+  "files": [
+    {
+      "path": "cmd-palette.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\nimport { Command, type CommandProps } from './command.js'\n\nexport interface CmdPaletteProps\n  extends\n    Partial<Pick<CommandProps, 'items' | 'onSelect'>>,\n    Omit<CommandProps, 'items' | 'onSelect'> {\n  hotkey?: string\n}\n\nconst items = [\n  { value: 'components', label: 'Browse components', keywords: ['library', 'preview'] },\n  { value: 'themes', label: 'Explore themes', keywords: ['color', 'dark'] },\n  { value: 'install', label: 'Installation instructions', keywords: ['npm', 'CLI'] },\n]\n\n/** Add a configurable modifier shortcut to the existing command palette. */\nexport function CmdPalette({\n  hotkey = 'k',\n  items: commands = items,\n  onSelect,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  trigger = 'Open command palette',\n  ...props\n}: CmdPaletteProps) {\n  const [local, setLocal] = useState(defaultOpen)\n  const [last, setLast] = useState<string>()\n  const visible = open ?? local\n  useEffect(() => {\n    function shortcut(event: KeyboardEvent) {\n      if (\n        !(event.metaKey || event.ctrlKey) ||\n        event.altKey ||\n        event.key.toLocaleLowerCase() !== hotkey.toLocaleLowerCase()\n      )\n        return\n      event.preventDefault()\n      setLocal(!visible)\n      onOpenChange?.(!visible)\n    }\n    document.addEventListener('keydown', shortcut)\n    return () => document.removeEventListener('keydown', shortcut)\n  }, [hotkey, visible, onOpenChange])\n  return (\n    <>\n      <Command\n        {...props}\n        items={commands}\n        trigger={trigger}\n        open={visible}\n        onOpenChange={(open) => {\n          setLocal(open)\n          onOpenChange?.(open)\n        }}\n        onSelect={(value) => {\n          setLast(value)\n          onSelect?.(value)\n        }}\n      />\n      {!onSelect && last && (\n        <output>{commands.find((command) => command.value === last)?.label}</output>\n      )}\n    </>\n  )\n}\n",
+      "integrity": "77998bec1413afdaaa47285d04a1bf98d1fc11e7ae652bbee7380277b3f9afe8"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { CmdPalette } from 'webxui/cmd-palette'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <CmdPalette />\n  )\n}",
+      "source": "import { CmdPalette } from '@/components/ui/cmd-palette'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <CmdPalette />\n  )\n}"
+    }
+  ]
+}

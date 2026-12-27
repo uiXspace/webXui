@@ -1,0 +1,132 @@
+{
+  "name": "command-bar",
+  "title": "Timeframe Command Bar",
+  "description": "Collects breadcrumb, title, timeframes, search, and actions into a responsive command bar.",
+  "exportName": "CommandBar",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "CommandBar"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "breadcrumb",
+    "button",
+    "kbd",
+    "tabs"
+  ],
+  "tags": [
+    "navigation",
+    "command",
+    "bar"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--dur-glide",
+    "--ease-spring",
+    "--m-card-bg-2",
+    "--m-shadow-raised",
+    "--m-shadow-recessed",
+    "--m-well-bg"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Provides the title of the workspace or page.",
+      "required": true
+    },
+    {
+      "name": "breadcrumb",
+      "type": "readonly { label: ReactNode; href?: string; }[] | undefined",
+      "description": "Describes the current location above the main title.",
+      "required": false
+    },
+    {
+      "name": "timeframes",
+      "type": "readonly TabItem[] | undefined",
+      "description": "Provides the available timeframe choices.",
+      "required": false
+    },
+    {
+      "name": "timeframe",
+      "type": "string | undefined",
+      "description": "Sets the current timeframe in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "onTimeframeChange",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives timeframe changes.",
+      "required": false
+    },
+    {
+      "name": "onSearch",
+      "type": "(() => void) | undefined",
+      "description": "Opens the owner's command or search surface.",
+      "required": false
+    },
+    {
+      "name": "shortcut",
+      "type": "string | undefined",
+      "description": "Sets the displayed key chord for the search action.",
+      "required": false
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "description": "Supplies the primary action and any secondary commands.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Overview Command Bar"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/command-bar.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Breadcrumb, type BreadcrumbProps } from './breadcrumb.js'\nimport { Button } from './button.js'\nimport { Kbd } from './kbd.js'\nimport { Tabs, type TabItem } from './tabs.js'\n\nexport interface CommandBarProps extends Omit<ComponentPropsWithoutRef<'header'>, 'title'> {\n  /** Provides the title of the workspace or page. */\n  title: ReactNode\n  /** Describes the current location above the main title. */\n  breadcrumb?: BreadcrumbProps['items']\n  /** Provides the available timeframe choices. */\n  timeframes?: readonly TabItem[]\n  /** Sets the current timeframe in controlled mode. */\n  timeframe?: string\n  /** Receives timeframe changes. */\n  onTimeframeChange?: (value: string) => void\n  /** Opens the owner's command or search surface. */\n  onSearch?: () => void\n  /** Sets the displayed key chord for the search action. */\n  shortcut?: string\n  /** Supplies the primary action and any secondary commands. */\n  actions?: ReactNode\n}\n\n/** Collects breadcrumb, title, timeframes, search, and actions into a responsive command bar. */\nexport function CommandBar({\n  title,\n  breadcrumb,\n  timeframes,\n  timeframe,\n  onTimeframeChange,\n  onSearch,\n  shortcut,\n  actions,\n  className,\n  children,\n  ...props\n}: CommandBarProps) {\n  return (\n    <header {...props} className={['xui-command-bar', className].filter(Boolean).join(' ')}>\n      <div className=\"xui-cmd-title-col\">\n        {breadcrumb && <Breadcrumb items={breadcrumb} className=\"xui-cmd-crumb\" />}\n        <h2 className=\"xui-cmd-title\">{title}</h2>\n      </div>\n      <div className=\"xui-cmd-controls\">\n        {timeframes && (\n          <Tabs\n            label=\"Timeframe\"\n            items={timeframes}\n            value={timeframe}\n            onValueChange={onTimeframeChange}\n            variant=\"pill\"\n          />\n        )}\n        {onSearch && (\n          <Button variant=\"ghost\" onClick={onSearch}>\n            Search {shortcut && <Kbd>{shortcut}</Kbd>}\n          </Button>\n        )}\n        {actions}\n        {children}\n      </div>\n    </header>\n  )\n}\n",
+  "files": [
+    {
+      "path": "command-bar.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Breadcrumb, type BreadcrumbProps } from './breadcrumb.js'\nimport { Button } from './button.js'\nimport { Kbd } from './kbd.js'\nimport { Tabs, type TabItem } from './tabs.js'\n\nexport interface CommandBarProps extends Omit<ComponentPropsWithoutRef<'header'>, 'title'> {\n  /** Provides the title of the workspace or page. */\n  title: ReactNode\n  /** Describes the current location above the main title. */\n  breadcrumb?: BreadcrumbProps['items']\n  /** Provides the available timeframe choices. */\n  timeframes?: readonly TabItem[]\n  /** Sets the current timeframe in controlled mode. */\n  timeframe?: string\n  /** Receives timeframe changes. */\n  onTimeframeChange?: (value: string) => void\n  /** Opens the owner's command or search surface. */\n  onSearch?: () => void\n  /** Sets the displayed key chord for the search action. */\n  shortcut?: string\n  /** Supplies the primary action and any secondary commands. */\n  actions?: ReactNode\n}\n\n/** Collects breadcrumb, title, timeframes, search, and actions into a responsive command bar. */\nexport function CommandBar({\n  title,\n  breadcrumb,\n  timeframes,\n  timeframe,\n  onTimeframeChange,\n  onSearch,\n  shortcut,\n  actions,\n  className,\n  children,\n  ...props\n}: CommandBarProps) {\n  return (\n    <header {...props} className={['xui-command-bar', className].filter(Boolean).join(' ')}>\n      <div className=\"xui-cmd-title-col\">\n        {breadcrumb && <Breadcrumb items={breadcrumb} className=\"xui-cmd-crumb\" />}\n        <h2 className=\"xui-cmd-title\">{title}</h2>\n      </div>\n      <div className=\"xui-cmd-controls\">\n        {timeframes && (\n          <Tabs\n            label=\"Timeframe\"\n            items={timeframes}\n            value={timeframe}\n            onValueChange={onTimeframeChange}\n            variant=\"pill\"\n          />\n        )}\n        {onSearch && (\n          <Button variant=\"ghost\" onClick={onSearch}>\n            Search {shortcut && <Kbd>{shortcut}</Kbd>}\n          </Button>\n        )}\n        {actions}\n        {children}\n      </div>\n    </header>\n  )\n}\n",
+      "integrity": "145682db0fbb71feb405dd7c9047257e22c32e9f72404ec77d4a7a3f069e6e87"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { CommandBar } from 'webxui/command-bar'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <CommandBar\n      title={\"Workspace overview\"}\n      breadcrumb={[{\"label\":\"Workspace\"},{\"label\":\"Reports\"}]}\n      timeframes={[{\"value\":\"week\",\"label\":\"7 days\"},{\"value\":\"month\",\"label\":\"30 days\"}]}\n      onSearch={() => console.info('Action completed')}\n      shortcut={\"⌘K\"}\n    />\n  )\n}",
+      "source": "import { CommandBar } from '@/components/ui/command-bar'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <CommandBar\n      title={\"Workspace overview\"}\n      breadcrumb={[{\"label\":\"Workspace\"},{\"label\":\"Reports\"}]}\n      timeframes={[{\"value\":\"week\",\"label\":\"7 days\"},{\"value\":\"month\",\"label\":\"30 days\"}]}\n      onSearch={() => console.info('Action completed')}\n      shortcut={\"⌘K\"}\n    />\n  )\n}"
+    }
+  ]
+}

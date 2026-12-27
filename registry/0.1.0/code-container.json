@@ -1,0 +1,106 @@
+{
+  "name": "code-container",
+  "title": "Code Container",
+  "description": "Search, collapse, and compare plain source files inside a tonal code viewer.",
+  "exportName": "CodeContainer",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "CodeContainer"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "code-block"
+  ],
+  "tags": [
+    "data",
+    "code",
+    "container"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "initiallyVisibleLines",
+      "type": "number | undefined",
+      "default": "14",
+      "required": false
+    },
+    {
+      "name": "compareWith",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "language",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "filename",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "lineNumbers",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "wrap",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "copy",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "highlight",
+      "type": "Readonly<Partial<Record<number, \"added\" | \"removed\" | \"hl\">>> | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "JSON (.json)",
+    "Markdown (.md)",
+    "Side-by-Side Diff"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/code-container.md",
+  "source": "import { useEffect, useId, useRef, useState } from 'react'\nimport { CodeBlock, CopyButton, type CodeBlockProps } from './code-block.js'\n\nexport interface CodeContainerProps extends CodeBlockProps {\n  initiallyVisibleLines?: number\n  compareWith?: string\n}\n\n/** Search, collapse, and compare plain source files inside a tonal code viewer. */\nexport function CodeContainer({\n  initiallyVisibleLines = 14,\n  compareWith,\n  code,\n  ...props\n}: CodeContainerProps) {\n  const [search, setSearch] = useState(false)\n  const [query, setQuery] = useState('')\n  const [collapsed, setCollapsed] = useState(initiallyVisibleLines > 0)\n  const input = useRef<HTMLInputElement>(null)\n  const inputId = useId()\n  const lines = code.split(/\\r?\\n/)\n  const compareLines = compareWith?.split(/\\r?\\n/)\n  const visibleLines = collapsed ? lines.slice(0, initiallyVisibleLines) : lines\n  const highlight: Partial<Record<number, 'added' | 'removed' | 'hl'>> = {}\n  const previous: Partial<Record<number, 'removed'>> = {}\n  let count = 0\n  lines.forEach((line, index) => {\n    if (compareLines && line !== compareLines[index]) highlight[index + 1] = 'added'\n    if (query && line.toLocaleLowerCase().includes(query.toLocaleLowerCase())) {\n      highlight[index + 1] = 'hl'\n      count++\n    }\n  })\n  compareLines?.forEach((line, index) => {\n    if (line !== lines[index]) previous[index + 1] = 'removed'\n  })\n  useEffect(() => {\n    if (search) input.current?.focus()\n  }, [search])\n  return (\n    <section\n      className=\"xui-code-container\"\n      aria-label={props.filename ?? 'Code viewer'}\n      onKeyDown={(event) => {\n        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {\n          event.preventDefault()\n          setSearch(true)\n          setCollapsed(false)\n          input.current?.focus()\n        }\n        if (event.key === 'Escape') {\n          setSearch(false)\n          setQuery('')\n        }\n      }}\n    >\n      <div className=\"codeblock-head\">\n        <button\n          className=\"btn btn-sm\"\n          type=\"button\"\n          aria-expanded={search}\n          onClick={() => {\n            setSearch(!search)\n            setCollapsed(false)\n            if (search) setQuery('')\n          }}\n        >\n          Find\n        </button>\n        {initiallyVisibleLines > 0 && lines.length > initiallyVisibleLines && (\n          <button\n            className=\"btn btn-sm\"\n            type=\"button\"\n            aria-expanded={!collapsed}\n            onClick={() => setCollapsed(!collapsed)}\n          >\n            {collapsed ? `Show ${lines.length - initiallyVisibleLines} more lines` : 'Fold'}\n          </button>\n        )}\n      </div>\n      {search && (\n        <div className=\"codeblock-head\">\n          <label htmlFor={inputId}>Find in source</label>\n          <input\n            id={inputId}\n            ref={input}\n            value={query}\n            onChange={(event) => setQuery(event.target.value)}\n          />\n          <output>{count} matching lines</output>\n        </div>\n      )}\n      <div className={compareLines ? 'xui-code-comparison' : undefined}>\n        {compareWith !== undefined && (\n          <CodeBlock {...props} code={compareWith} highlight={previous} filename=\"Previous\" />\n        )}\n        <CodeBlock\n          {...props}\n          code={visibleLines.join('\\n')}\n          copy={false}\n          highlight={{ ...props.highlight, ...highlight }}\n        />\n      </div>\n      {(props.copy ?? true) && <CodeBlockCopy value={code} />}\n    </section>\n  )\n}\n\nfunction CodeBlockCopy({ value }: { value: string }) {\n  return (\n    <div className=\"codeblock-head\">\n      <CopyButton value={value} />\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "code-container.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useId, useRef, useState } from 'react'\nimport { CodeBlock, CopyButton, type CodeBlockProps } from './code-block.js'\n\nexport interface CodeContainerProps extends CodeBlockProps {\n  initiallyVisibleLines?: number\n  compareWith?: string\n}\n\n/** Search, collapse, and compare plain source files inside a tonal code viewer. */\nexport function CodeContainer({\n  initiallyVisibleLines = 14,\n  compareWith,\n  code,\n  ...props\n}: CodeContainerProps) {\n  const [search, setSearch] = useState(false)\n  const [query, setQuery] = useState('')\n  const [collapsed, setCollapsed] = useState(initiallyVisibleLines > 0)\n  const input = useRef<HTMLInputElement>(null)\n  const inputId = useId()\n  const lines = code.split(/\\r?\\n/)\n  const compareLines = compareWith?.split(/\\r?\\n/)\n  const visibleLines = collapsed ? lines.slice(0, initiallyVisibleLines) : lines\n  const highlight: Partial<Record<number, 'added' | 'removed' | 'hl'>> = {}\n  const previous: Partial<Record<number, 'removed'>> = {}\n  let count = 0\n  lines.forEach((line, index) => {\n    if (compareLines && line !== compareLines[index]) highlight[index + 1] = 'added'\n    if (query && line.toLocaleLowerCase().includes(query.toLocaleLowerCase())) {\n      highlight[index + 1] = 'hl'\n      count++\n    }\n  })\n  compareLines?.forEach((line, index) => {\n    if (line !== lines[index]) previous[index + 1] = 'removed'\n  })\n  useEffect(() => {\n    if (search) input.current?.focus()\n  }, [search])\n  return (\n    <section\n      className=\"xui-code-container\"\n      aria-label={props.filename ?? 'Code viewer'}\n      onKeyDown={(event) => {\n        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {\n          event.preventDefault()\n          setSearch(true)\n          setCollapsed(false)\n          input.current?.focus()\n        }\n        if (event.key === 'Escape') {\n          setSearch(false)\n          setQuery('')\n        }\n      }}\n    >\n      <div className=\"codeblock-head\">\n        <button\n          className=\"btn btn-sm\"\n          type=\"button\"\n          aria-expanded={search}\n          onClick={() => {\n            setSearch(!search)\n            setCollapsed(false)\n            if (search) setQuery('')\n          }}\n        >\n          Find\n        </button>\n        {initiallyVisibleLines > 0 && lines.length > initiallyVisibleLines && (\n          <button\n            className=\"btn btn-sm\"\n            type=\"button\"\n            aria-expanded={!collapsed}\n            onClick={() => setCollapsed(!collapsed)}\n          >\n            {collapsed ? `Show ${lines.length - initiallyVisibleLines} more lines` : 'Fold'}\n          </button>\n        )}\n      </div>\n      {search && (\n        <div className=\"codeblock-head\">\n          <label htmlFor={inputId}>Find in source</label>\n          <input\n            id={inputId}\n            ref={input}\n            value={query}\n            onChange={(event) => setQuery(event.target.value)}\n          />\n          <output>{count} matching lines</output>\n        </div>\n      )}\n      <div className={compareLines ? 'xui-code-comparison' : undefined}>\n        {compareWith !== undefined && (\n          <CodeBlock {...props} code={compareWith} highlight={previous} filename=\"Previous\" />\n        )}\n        <CodeBlock\n          {...props}\n          code={visibleLines.join('\\n')}\n          copy={false}\n          highlight={{ ...props.highlight, ...highlight }}\n        />\n      </div>\n      {(props.copy ?? true) && <CodeBlockCopy value={code} />}\n    </section>\n  )\n}\n\nfunction CodeBlockCopy({ value }: { value: string }) {\n  return (\n    <div className=\"codeblock-head\">\n      <CopyButton value={value} />\n    </div>\n  )\n}\n",
+      "integrity": "d76446be22f9b38e054a1fd43e611eb4c3c9a8b5782fed6b95ed1fb74b9c43f9"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { CodeContainer } from 'webxui/code-container'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <CodeContainer code={\"import { Button } from 'webxui/button'\\n\\nexport function Save() {\\n  return <Button>Save changes</Button>\\n}\"} />\n  )\n}",
+      "source": "import { CodeContainer } from '@/components/ui/code-container'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <CodeContainer code={\"import { Button } from 'webxui/button'\\n\\nexport function Save() {\\n  return <Button>Save changes</Button>\\n}\"} />\n  )\n}"
+    }
+  ]
+}

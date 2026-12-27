@@ -1,0 +1,91 @@
+{
+  "name": "asymmetric-bento",
+  "title": "Asymmetric Bento Telemetry",
+  "description": "Gives a primary tile more room while stacking two companion tiles on wider screens.",
+  "exportName": "AsymmetricBento",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "AsymmetricBento"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "grid",
+    "surface"
+  ],
+  "tags": [
+    "navigation",
+    "asymmetric",
+    "bento"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--gap-grid"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "hero",
+      "type": "ReactNode",
+      "description": "Supplies the prominent, larger content area.",
+      "required": true
+    },
+    {
+      "name": "upper",
+      "type": "ReactNode",
+      "description": "Supplies the upper supporting content area.",
+      "required": true
+    },
+    {
+      "name": "lower",
+      "type": "ReactNode",
+      "description": "Supplies the lower supporting content area.",
+      "required": true
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "1.55fr Hero + 2 Stacked"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/asymmetric-bento.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Grid } from './grid.js'\nimport { Surface } from './surface.js'\n\nexport interface AsymmetricBentoProps extends ComponentPropsWithoutRef<'section'> {\n  /** Supplies the prominent, larger content area. */\n  hero: ReactNode\n  /** Supplies the upper supporting content area. */\n  upper: ReactNode\n  /** Supplies the lower supporting content area. */\n  lower: ReactNode\n}\n\n/** Gives a primary tile more room while stacking two companion tiles on wider screens. */\nexport function AsymmetricBento({\n  hero,\n  upper,\n  lower,\n  children,\n  className,\n  ...props\n}: AsymmetricBentoProps) {\n  return (\n    <Grid\n      as=\"section\"\n      {...props}\n      className={['wx-asymmetric-bento', className].filter(Boolean).join(' ')}\n    >\n      <Surface as=\"article\" className=\"wx-asymmetric-hero\">\n        {hero}\n      </Surface>\n      <Surface as=\"article\">{upper}</Surface>\n      <Surface as=\"article\">{lower}</Surface>\n      {children}\n    </Grid>\n  )\n}\n",
+  "files": [
+    {
+      "path": "asymmetric-bento.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Grid } from './grid.js'\nimport { Surface } from './surface.js'\n\nexport interface AsymmetricBentoProps extends ComponentPropsWithoutRef<'section'> {\n  /** Supplies the prominent, larger content area. */\n  hero: ReactNode\n  /** Supplies the upper supporting content area. */\n  upper: ReactNode\n  /** Supplies the lower supporting content area. */\n  lower: ReactNode\n}\n\n/** Gives a primary tile more room while stacking two companion tiles on wider screens. */\nexport function AsymmetricBento({\n  hero,\n  upper,\n  lower,\n  children,\n  className,\n  ...props\n}: AsymmetricBentoProps) {\n  return (\n    <Grid\n      as=\"section\"\n      {...props}\n      className={['wx-asymmetric-bento', className].filter(Boolean).join(' ')}\n    >\n      <Surface as=\"article\" className=\"wx-asymmetric-hero\">\n        {hero}\n      </Surface>\n      <Surface as=\"article\">{upper}</Surface>\n      <Surface as=\"article\">{lower}</Surface>\n      {children}\n    </Grid>\n  )\n}\n",
+      "integrity": "0b92b3e64a4da95f7f401a8fd407f992c774d3552884a9e753dbf90cb3fb1cf5"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { AsymmetricBento } from 'webxui/asymmetric-bento'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <AsymmetricBento\n      hero={\"Project overview\"}\n      upper={\"Recent activity\"}\n      lower={\"Upcoming milestones\"}\n    />\n  )\n}",
+      "source": "import { AsymmetricBento } from '@/components/ui/asymmetric-bento'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <AsymmetricBento\n      hero={\"Project overview\"}\n      upper={\"Recent activity\"}\n      lower={\"Upcoming milestones\"}\n    />\n  )\n}"
+    }
+  ]
+}

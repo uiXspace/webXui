@@ -1,0 +1,102 @@
+{
+  "name": "color-swatch-picker",
+  "title": "Color Swatch Picker",
+  "description": "Choose a swatch, use the native color chooser, or commit a six-digit hex color.",
+  "exportName": "ColorSwatchPicker",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "ColorSwatchPicker"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "inline",
+    "input",
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "forms",
+    "color",
+    "swatch",
+    "picker"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--ease-spring",
+    "--ui-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "default": "'#161616'",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "swatches",
+      "type": "readonly string[] | undefined",
+      "default": "defaultSwatches",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Color'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Swatches + Hex"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/color-swatch-picker.md",
+  "source": "import { useId, useState } from 'react'\nimport { useControllable } from './core-state.js'\nimport { Inline } from './inline.js'\nimport { Input } from './input.js'\nimport { Stack } from './stack.js'\nimport { Label } from './typography.js'\n\nconst defaultSwatches = [\n  '#161616',\n  '#978675',\n  '#9E3C31',\n  '#C7971F',\n  '#076453',\n  '#4565A0',\n  '#693B6E',\n  '#E2DED4',\n]\nconst valid = /^#[0-9a-f]{6}$/i\n\n/** Choose a swatch, use the native color chooser, or commit a six-digit hex color. */\nexport function ColorSwatchPicker({\n  value,\n  defaultValue = '#161616',\n  onValueChange,\n  swatches = defaultSwatches,\n  label = 'Color',\n}: {\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  swatches?: readonly string[]\n  label?: string\n}) {\n  const id = useId()\n  const [color, select] = useControllable(value, defaultValue, onValueChange)\n  const [hex, setHex] = useState<string | null>(null)\n  function commit() {\n    if (hex && valid.test(hex)) select(hex.toUpperCase())\n    setHex(null)\n  }\n  return (\n    <Stack role=\"group\" aria-label={label} gap=\"xs\">\n      <Inline role=\"group\" aria-label=\"Suggested colors\" wrap>\n        {swatches\n          .filter((swatch) => valid.test(swatch))\n          .map((swatch) => (\n            <button\n              key={swatch}\n              type=\"button\"\n              className=\"wx-swatch\"\n              aria-label={swatch}\n              aria-pressed={color.toLowerCase() === swatch.toLowerCase()}\n              style={{ backgroundColor: swatch }}\n              onClick={() => {\n                setHex(null)\n                select(swatch)\n              }}\n            />\n          ))}\n      </Inline>\n      <Inline>\n        <Label htmlFor={id + '-native'}>{label}</Label>\n        <input\n          id={id + '-native'}\n          type=\"color\"\n          value={valid.test(color) ? color : '#000000'}\n          onChange={(event) => {\n            setHex(null)\n            select(event.currentTarget.value)\n          }}\n        />\n        <Input\n          id={id + '-hex'}\n          aria-label=\"Hex color\"\n          value={hex ?? color}\n          maxLength={7}\n          aria-invalid={hex !== null && hex.length === 7 && !valid.test(hex)}\n          onChange={(event) => setHex(event.currentTarget.value)}\n          onBlur={commit}\n          onKeyDown={(event) => {\n            if (event.key === 'Enter') {\n              event.preventDefault()\n              commit()\n            } else if (event.key === 'Escape') setHex(null)\n          }}\n        />\n      </Inline>\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "color-swatch-picker.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useState } from 'react'\nimport { useControllable } from './core-state.js'\nimport { Inline } from './inline.js'\nimport { Input } from './input.js'\nimport { Stack } from './stack.js'\nimport { Label } from './typography.js'\n\nconst defaultSwatches = [\n  '#161616',\n  '#978675',\n  '#9E3C31',\n  '#C7971F',\n  '#076453',\n  '#4565A0',\n  '#693B6E',\n  '#E2DED4',\n]\nconst valid = /^#[0-9a-f]{6}$/i\n\n/** Choose a swatch, use the native color chooser, or commit a six-digit hex color. */\nexport function ColorSwatchPicker({\n  value,\n  defaultValue = '#161616',\n  onValueChange,\n  swatches = defaultSwatches,\n  label = 'Color',\n}: {\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  swatches?: readonly string[]\n  label?: string\n}) {\n  const id = useId()\n  const [color, select] = useControllable(value, defaultValue, onValueChange)\n  const [hex, setHex] = useState<string | null>(null)\n  function commit() {\n    if (hex && valid.test(hex)) select(hex.toUpperCase())\n    setHex(null)\n  }\n  return (\n    <Stack role=\"group\" aria-label={label} gap=\"xs\">\n      <Inline role=\"group\" aria-label=\"Suggested colors\" wrap>\n        {swatches\n          .filter((swatch) => valid.test(swatch))\n          .map((swatch) => (\n            <button\n              key={swatch}\n              type=\"button\"\n              className=\"wx-swatch\"\n              aria-label={swatch}\n              aria-pressed={color.toLowerCase() === swatch.toLowerCase()}\n              style={{ backgroundColor: swatch }}\n              onClick={() => {\n                setHex(null)\n                select(swatch)\n              }}\n            />\n          ))}\n      </Inline>\n      <Inline>\n        <Label htmlFor={id + '-native'}>{label}</Label>\n        <input\n          id={id + '-native'}\n          type=\"color\"\n          value={valid.test(color) ? color : '#000000'}\n          onChange={(event) => {\n            setHex(null)\n            select(event.currentTarget.value)\n          }}\n        />\n        <Input\n          id={id + '-hex'}\n          aria-label=\"Hex color\"\n          value={hex ?? color}\n          maxLength={7}\n          aria-invalid={hex !== null && hex.length === 7 && !valid.test(hex)}\n          onChange={(event) => setHex(event.currentTarget.value)}\n          onBlur={commit}\n          onKeyDown={(event) => {\n            if (event.key === 'Enter') {\n              event.preventDefault()\n              commit()\n            } else if (event.key === 'Escape') setHex(null)\n          }}\n        />\n      </Inline>\n    </Stack>\n  )\n}\n",
+      "integrity": "027830fa554d222b310560e9e19e6154e345ecf41c4078aebe3891eeb2399112"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ColorSwatchPicker } from 'webxui/color-swatch-picker'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ColorSwatchPicker label={\"Color\"} />\n  )\n}",
+      "source": "import { ColorSwatchPicker } from '@/components/ui/color-swatch-picker'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ColorSwatchPicker label={\"Color\"} />\n  )\n}"
+    }
+  ]
+}

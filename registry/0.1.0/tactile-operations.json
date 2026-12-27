@@ -1,0 +1,70 @@
+{
+  "name": "tactile-operations",
+  "title": "Tactile Operations Shell",
+  "description": "An operational workspace with telemetry, trace inspection and approvals.",
+  "exportName": "TactileOperations",
+  "category": "templates",
+  "type": "registry:page",
+  "tiers": [],
+  "exports": [
+    "TactileOperations"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "dot-telemetry",
+    "grid",
+    "navigation-item",
+    "obsidian-rail",
+    "ops-sidebar",
+    "stack",
+    "trace-drawer",
+    "triage-stack",
+    "typography",
+    "workflow-list"
+  ],
+  "tags": [
+    "templates",
+    "tactile",
+    "operations"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-outer",
+    "--s1",
+    "--space-card"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "name",
+      "type": "string | undefined",
+      "default": "'Tactile Operations'",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/tactile-operations.md",
+  "source": "import { useState } from 'react'\nimport { DotTelemetry } from './dot-telemetry.js'\nimport { Grid } from './grid.js'\nimport type { NavigationChoice } from './navigation-item.js'\nimport { ObsidianRail } from './obsidian-rail.js'\nimport { OpsSidebar } from './ops-sidebar.js'\nimport { Stack } from './stack.js'\nimport { TraceDrawer } from './trace-drawer.js'\nimport { TriageStack } from './triage-stack.js'\nimport { Heading, Text } from './typography.js'\nimport { WorkflowList, type Workflow } from './workflow-list.js'\n\nconst destinations: NavigationChoice[] = [\n  { value: 'overview', label: 'Overview', icon: '⬚' },\n  { value: 'workflows', label: 'Workflows', icon: '⌘' },\n  { value: 'approvals', label: 'Approvals', icon: '✓' },\n]\n\n/** An operational workspace with a rail, workflow traces, telemetry, and an approval queue. */\nexport function TactileOperations({ name = 'Tactile Operations' }: { name?: string }) {\n  const [route, setRoute] = useState('overview')\n  const [workflow, setWorkflow] = useState<Workflow | null>(null)\n  return (\n    <Stack as=\"section\" className=\"wx-tactile-workspace\" gap=\"none\">\n      <ObsidianRail items={destinations} brand=\"X\" value={route} onValueChange={setRoute} />\n      <OpsSidebar\n        name={name}\n        mark=\"W\"\n        description=\"Operations workspace\"\n        groups={[{ name: 'Workspace', items: destinations }]}\n        value={route}\n        onValueChange={setRoute}\n      />\n      <Stack className=\"wx-tactile-content\" gap=\"lg\">\n        <Heading level={2}>{destinations.find((item) => item.value === route)?.label}</Heading>\n        {route === 'overview' && <DotTelemetry />}\n        {route === 'workflows' && (\n          <Text tone=\"muted\">Select a workflow to inspect its execution trace.</Text>\n        )}\n        {route === 'overview' ? (\n          <Grid columns={2}>\n            <WorkflowList onInspect={setWorkflow} />\n            <TriageStack />\n          </Grid>\n        ) : route === 'workflows' ? (\n          <WorkflowList onInspect={setWorkflow} />\n        ) : (\n          <TriageStack />\n        )}\n      </Stack>\n      <TraceDrawer\n        open={workflow !== null}\n        title={workflow?.title ?? 'Run trace'}\n        trigger={false}\n        onOpenChange={(open) => {\n          if (!open) setWorkflow(null)\n        }}\n        spans={\n          workflow\n            ? [\n                {\n                  id: workflow.id,\n                  label: workflow.title,\n                  startMs: 0,\n                  durationMs: 1,\n                  payload: { status: workflow.status, progress: workflow.progress },\n                },\n              ]\n            : []\n        }\n      />\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "tactile-operations.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\nimport { DotTelemetry } from './dot-telemetry.js'\nimport { Grid } from './grid.js'\nimport type { NavigationChoice } from './navigation-item.js'\nimport { ObsidianRail } from './obsidian-rail.js'\nimport { OpsSidebar } from './ops-sidebar.js'\nimport { Stack } from './stack.js'\nimport { TraceDrawer } from './trace-drawer.js'\nimport { TriageStack } from './triage-stack.js'\nimport { Heading, Text } from './typography.js'\nimport { WorkflowList, type Workflow } from './workflow-list.js'\n\nconst destinations: NavigationChoice[] = [\n  { value: 'overview', label: 'Overview', icon: '⬚' },\n  { value: 'workflows', label: 'Workflows', icon: '⌘' },\n  { value: 'approvals', label: 'Approvals', icon: '✓' },\n]\n\n/** An operational workspace with a rail, workflow traces, telemetry, and an approval queue. */\nexport function TactileOperations({ name = 'Tactile Operations' }: { name?: string }) {\n  const [route, setRoute] = useState('overview')\n  const [workflow, setWorkflow] = useState<Workflow | null>(null)\n  return (\n    <Stack as=\"section\" className=\"wx-tactile-workspace\" gap=\"none\">\n      <ObsidianRail items={destinations} brand=\"X\" value={route} onValueChange={setRoute} />\n      <OpsSidebar\n        name={name}\n        mark=\"W\"\n        description=\"Operations workspace\"\n        groups={[{ name: 'Workspace', items: destinations }]}\n        value={route}\n        onValueChange={setRoute}\n      />\n      <Stack className=\"wx-tactile-content\" gap=\"lg\">\n        <Heading level={2}>{destinations.find((item) => item.value === route)?.label}</Heading>\n        {route === 'overview' && <DotTelemetry />}\n        {route === 'workflows' && (\n          <Text tone=\"muted\">Select a workflow to inspect its execution trace.</Text>\n        )}\n        {route === 'overview' ? (\n          <Grid columns={2}>\n            <WorkflowList onInspect={setWorkflow} />\n            <TriageStack />\n          </Grid>\n        ) : route === 'workflows' ? (\n          <WorkflowList onInspect={setWorkflow} />\n        ) : (\n          <TriageStack />\n        )}\n      </Stack>\n      <TraceDrawer\n        open={workflow !== null}\n        title={workflow?.title ?? 'Run trace'}\n        trigger={false}\n        onOpenChange={(open) => {\n          if (!open) setWorkflow(null)\n        }}\n        spans={\n          workflow\n            ? [\n                {\n                  id: workflow.id,\n                  label: workflow.title,\n                  startMs: 0,\n                  durationMs: 1,\n                  payload: { status: workflow.status, progress: workflow.progress },\n                },\n              ]\n            : []\n        }\n      />\n    </Stack>\n  )\n}\n",
+      "integrity": "18d7e72cfbc326563759d1b34770d8b275dc272a1c94259c98d51fbd463f62f4"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { TactileOperations } from 'webxui/tactile-operations'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <TactileOperations />\n  )\n}",
+      "source": "import { TactileOperations } from '@/components/ui/tactile-operations'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <TactileOperations />\n  )\n}"
+    }
+  ]
+}

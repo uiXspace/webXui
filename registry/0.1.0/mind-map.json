@@ -1,0 +1,186 @@
+{
+  "name": "mind-map",
+  "title": "Mind Map",
+  "description": "Arrange connected nodes and inspect highlighted paths.",
+  "exportName": "MindMap",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "countMindMapNodes",
+    "MindMap"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button"
+  ],
+  "tags": [
+    "data",
+    "mind",
+    "map"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ui-info"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "root",
+      "type": "MindMapNode | undefined",
+      "default": "example",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Mind map'",
+      "required": false
+    },
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\" | undefined",
+      "default": "'horizontal'",
+      "options": [
+        "horizontal",
+        "vertical"
+      ],
+      "required": false
+    },
+    {
+      "name": "shape",
+      "type": "MindMapShape | undefined",
+      "options": [
+        "circle",
+        "rect",
+        "squircle",
+        "square",
+        "rhombus"
+      ],
+      "required": false
+    },
+    {
+      "name": "defaultShape",
+      "type": "MindMapShape | undefined",
+      "default": "'squircle'",
+      "options": [
+        "circle",
+        "rect",
+        "squircle",
+        "square",
+        "rhombus"
+      ],
+      "required": false
+    },
+    {
+      "name": "onShapeChange",
+      "type": "((shape: MindMapShape) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "line",
+      "type": "MindMapLine | undefined",
+      "options": [
+        "solid",
+        "double",
+        "dotted",
+        "dashed"
+      ],
+      "required": false
+    },
+    {
+      "name": "defaultLine",
+      "type": "MindMapLine | undefined",
+      "default": "'solid'",
+      "options": [
+        "solid",
+        "double",
+        "dotted",
+        "dashed"
+      ],
+      "required": false
+    },
+    {
+      "name": "onLineChange",
+      "type": "((line: MindMapLine) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "appearanceControls",
+      "type": "boolean | undefined",
+      "description": "Shows the shape and line options. Defaults to the branch controls setting.",
+      "default": "controls",
+      "required": false
+    },
+    {
+      "name": "controls",
+      "type": "boolean | undefined",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "selected",
+      "type": "string | null | undefined",
+      "required": false
+    },
+    {
+      "name": "onSelect",
+      "type": "((id: string | null) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "collapsed",
+      "type": "ReadonlySet<string> | undefined",
+      "required": false
+    },
+    {
+      "name": "onCollapsedChange",
+      "type": "((ids: ReadonlySet<string>) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "For graphics that communicate data, include a readable label or text summary."
+  ],
+  "variants": [
+    {
+      "property": "orientation",
+      "options": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  ],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/mind-map.md",
+  "source": "import { Button } from './button.js'\nimport { useControllable } from './core-state.js'\n\n/** Hierarchy node. Notes label the connector from its parent. */\nexport interface MindMapNode {\n  id: string\n  label: string\n  notes?: readonly string[]\n  children?: readonly MindMapNode[]\n}\n\nexport type MindMapShape = 'squircle' | 'square' | 'rect' | 'circle' | 'rhombus'\nexport type MindMapLine = 'solid' | 'double' | 'dotted' | 'dashed'\n\nexport interface MindMapProps {\n  root?: MindMapNode\n  label?: string\n  orientation?: 'horizontal' | 'vertical'\n  shape?: MindMapShape\n  defaultShape?: MindMapShape\n  onShapeChange?: (shape: MindMapShape) => void\n  line?: MindMapLine\n  defaultLine?: MindMapLine\n  onLineChange?: (line: MindMapLine) => void\n  /** Shows the shape and line options. Defaults to the branch controls setting. */\n  appearanceControls?: boolean\n  controls?: boolean\n  selected?: string | null\n  onSelect?: (id: string | null) => void\n  collapsed?: ReadonlySet<string>\n  onCollapsedChange?: (ids: ReadonlySet<string>) => void\n}\n\nconst silhouettes = {\n  squircle: 'Squircle',\n  square: 'Rounded Square',\n  rect: 'Rectangle',\n  circle: 'Circle',\n  rhombus: 'Rhombus',\n}\nconst lineStyles = {\n  solid: 'Straight / Solid',\n  double: 'Double',\n  dotted: 'Dotted',\n  dashed: 'Dashed',\n}\n\nconst example: MindMapNode = {\n  id: 'core',\n  label: 'Core',\n  children: [\n    {\n      id: 'ui',\n      label: 'UI',\n      notes: ['Tokens', 'Motion'],\n      children: [\n        { id: 'theme', label: 'Theme' },\n        { id: 'motion', label: 'Motion' },\n      ],\n    },\n    {\n      id: 'api',\n      label: 'API',\n      notes: ['REST'],\n      children: [\n        { id: 'rules', label: 'Rules' },\n        { id: 'hooks', label: 'Hooks' },\n      ],\n    },\n    {\n      id: 'qa',\n      label: 'QA',\n      notes: ['E2E'],\n      children: [\n        { id: 'browser', label: 'Browser' },\n        { id: 'load', label: 'Load' },\n      ],\n    },\n  ],\n}\n\n/** Count nodes in a supplied hierarchy, including currently collapsed branches. */\nexport function countMindMapNodes(root: MindMapNode): number {\n  return 1 + (root.children ?? []).reduce((total, child) => total + countMindMapNodes(child), 0)\n}\n\ninterface PositionedNode {\n  source: MindMapNode\n  children: PositionedNode[]\n  depth: number\n  x: number\n  y: number\n  width: number\n  height: number\n  radius: number\n  breadth: number\n  length: number\n}\n\nfunction dimensions(shape: MindMapShape, label: string) {\n  const width = Math.max(92, Math.min(180, Array.from(label).length * 7.8 + 26))\n  if (shape === 'square') return [84, 64, 16] as const\n  if (shape === 'rect') return [width, 38, 8] as const\n  if (shape === 'circle') {\n    const diameter = Math.max(66, Math.min(92, Array.from(label).length * 6.5 + 24))\n    return [diameter, diameter, diameter / 2] as const\n  }\n  if (shape === 'rhombus') return [Math.max(106, width + 18), 60, 12] as const\n  return [width, 42, 16] as const\n}\n\nfunction layout(\n  root: MindMapNode,\n  shape: MindMapShape,\n  vertical: boolean,\n  collapsed: ReadonlySet<string>,\n) {\n  const siblingGap = vertical ? 26 : 20\n  const generationGap = vertical ? 68 : 94\n  function measure(source: MindMapNode, depth: number): PositionedNode {\n    const [width, height, radius] = dimensions(shape, source.label)\n    const children = collapsed.has(source.id)\n      ? []\n      : (source.children ?? []).map((child) => measure(child, depth + 1))\n    const childBreadth =\n      children.reduce((total, child) => total + child.breadth, 0) +\n      siblingGap * Math.max(0, children.length - 1)\n    const length =\n      (vertical ? height : width) +\n      (children.length ? generationGap + Math.max(...children.map((child) => child.length)) : 0)\n    const breadth = Math.max(vertical ? width : height, childBreadth)\n    return {\n      source,\n      children,\n      depth,\n      x: 0,\n      y: 0,\n      width,\n      height,\n      radius,\n      breadth,\n      length,\n    }\n  }\n\n  const measured = measure(root, 0)\n  const nodes: PositionedNode[] = []\n  function position(node: PositionedNode, across: number, down: number) {\n    node.x = vertical ? across + (node.breadth - node.width) / 2 : down\n    node.y = vertical ? down : across + (node.breadth - node.height) / 2\n    nodes.push(node)\n    const childBreadth =\n      node.children.reduce((total, child) => total + child.breadth, 0) +\n      siblingGap * Math.max(0, node.children.length - 1)\n    let next = across + (node.breadth - childBreadth) / 2\n    for (const child of node.children) {\n      position(child, next, down + generationGap + (vertical ? node.height : node.width))\n      next += child.breadth + siblingGap\n    }\n  }\n  position(measured, 32, 32)\n  return {\n    nodes,\n    width: Math.max(480, (vertical ? measured.breadth : measured.length) + 64),\n    height: Math.max(280, (vertical ? measured.length : measured.breadth) + 64),\n  }\n}\n\nfunction pathTo(root: MindMapNode, target: string): string[] | undefined {\n  if (root.id === target) return [root.id]\n  for (const child of root.children ?? []) {\n    const path = pathTo(child, target)\n    if (path) return [root.id, ...path]\n  }\n}\n\nfunction MindMapChoices<T extends string>({\n  label,\n  choices,\n  active,\n  onChange,\n}: {\n  label: string\n  choices: Record<T, string>\n  active: T\n  onChange: (choice: T) => void\n}) {\n  return (\n    <div className=\"mm-controls xui-mind-map-controls\" role=\"group\" aria-label={label}>\n      <span className=\"mm-status-pill\" aria-hidden=\"true\">\n        {label}:\n      </span>\n      {(Object.keys(choices) as T[]).map((choice) => (\n        <Button\n          key={choice}\n          size=\"sm\"\n          variant={choice === active ? 'primary' : 'secondary'}\n          aria-pressed={choice === active}\n          onClick={() => onChange(choice)}\n        >\n          {choices[choice]}\n        </Button>\n      ))}\n    </div>\n  )\n}\n\nfunction outgoing(node: PositionedNode, vertical: boolean) {\n  return {\n    x: node.x + (vertical ? node.width / 2 : node.width),\n    y: node.y + (vertical ? node.height : node.height / 2),\n  }\n}\n\nfunction NodeShape({\n  node,\n  shape,\n  className,\n}: {\n  node: PositionedNode\n  shape: MindMapShape\n  className: string\n}) {\n  const { x, y, width, height, radius } = node\n  const middleX = x + width / 2\n  const middleY = y + height / 2\n  if (shape === 'circle')\n    return <circle className={className} cx={middleX} cy={middleY} r={radius} />\n  if (shape === 'rhombus') {\n    const right = x + width\n    const bottom = y + height\n    const d = `M ${middleX - radius},${y + radius} Q ${middleX},${y} ${middleX + radius},${y + radius}\n      L ${right - radius},${middleY - radius} Q ${right},${middleY} ${right - radius},${middleY + radius}\n      L ${middleX + radius},${bottom - radius} Q ${middleX},${bottom} ${middleX - radius},${bottom - radius}\n      L ${x + radius},${middleY + radius} Q ${x},${middleY} ${x + radius},${middleY - radius} Z`\n    return <path className={className} d={d} />\n  }\n  return <rect className={className} x={x} y={y} width={width} height={height} rx={radius} />\n}\n\n/** Draw a collapsible hierarchy with keyboard-selectable paths and annotated connectors. */\nexport function MindMap({\n  root = example,\n  label = 'Mind map',\n  orientation = 'horizontal',\n  shape: suppliedShape,\n  defaultShape = 'squircle',\n  onShapeChange,\n  line: suppliedLine,\n  defaultLine = 'solid',\n  onLineChange,\n  controls = false,\n  appearanceControls = controls,\n  selected,\n  onSelect,\n  collapsed,\n  onCollapsedChange,\n}: MindMapProps) {\n  const [shape, setShape] = useControllable(suppliedShape, defaultShape, onShapeChange)\n  const [line, setLine] = useControllable(suppliedLine, defaultLine, onLineChange)\n  const [selectedId, setSelection] = useControllable(selected, null, onSelect)\n  const [collapsedIds, changeCollapsed] = useControllable(collapsed, new Set(), onCollapsedChange)\n  const vertical = orientation === 'vertical'\n  const { nodes, width, height } = layout(root, shape, vertical, collapsedIds)\n  const pathIds = new Set(selectedId === null ? undefined : pathTo(root, selectedId))\n  const pathState = (id: string) => (pathIds.has(id) ? ' is-active' : pathIds.size ? ' is-dim' : '')\n\n  function select(id: string | null) {\n    setSelection(selectedId === id ? null : id)\n  }\n\n  function toggle(id: string) {\n    const next = new Set(collapsedIds)\n    if (next.has(id)) next.delete(id)\n    else next.add(id)\n    changeCollapsed(next)\n  }\n\n  return (\n    <>\n      {appearanceControls && (\n        <>\n          <MindMapChoices\n            label=\"Node shape\"\n            choices={silhouettes}\n            active={shape}\n            onChange={setShape}\n          />\n          <MindMapChoices\n            label=\"Connector line\"\n            choices={lineStyles}\n            active={line}\n            onChange={setLine}\n          />\n        </>\n      )}\n      {controls && (\n        <div\n          className=\"mm-controls xui-mind-map-controls\"\n          role=\"group\"\n          aria-label=\"Mind map branches\"\n        >\n          <Button size=\"sm\" onClick={() => changeCollapsed(new Set())}>\n            Expand all\n          </Button>\n          <Button\n            size=\"sm\"\n            onClick={() => changeCollapsed(new Set((root.children ?? []).map((child) => child.id)))}\n          >\n            Collapse level one\n          </Button>\n        </div>\n      )}\n      <div\n        className=\"mm-canvas-wrap\"\n        onClick={(event) => {\n          if (event.currentTarget === event.target) select(null)\n        }}\n      >\n        <svg\n          className=\"mm-svg\"\n          role=\"group\"\n          aria-label={label}\n          viewBox={`0 0 ${width} ${height}`}\n          width={width}\n          height={height}\n          onClick={(event) => {\n            if (event.currentTarget === event.target) select(null)\n          }}\n          onKeyDown={(event) => {\n            if (event.key === 'Escape') select(null)\n          }}\n        >\n          {nodes.flatMap((node) =>\n            node.children.map((child) => {\n              const from = outgoing(node, vertical)\n              const to = {\n                x: child.x + (vertical ? child.width / 2 : 0),\n                y: child.y + (vertical ? 0 : child.height / 2),\n              }\n              const midpoint = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }\n              const d = vertical\n                ? `M${from.x},${from.y} C${from.x},${midpoint.y} ${to.x},${midpoint.y} ${to.x},${to.y}`\n                : `M${from.x},${from.y} C${midpoint.x},${from.y} ${midpoint.x},${to.y} ${to.x},${to.y}`\n              const state = pathState(child.source.id)\n              const notes = child.source.notes ?? []\n              return (\n                <g key={child.source.id}>\n                  <path\n                    className={`mm-link is-${line}${node.depth === 0 ? ' is-root' : ''}${state}`}\n                    d={d}\n                  />\n                  {line === 'double' && <path className=\"mm-link-double-inner\" d={d} />}\n                  {notes.map((note, index) => {\n                    const noteWidth = Math.max(46, note.length * 6.4 + 14)\n                    const x =\n                      midpoint.x +\n                      (vertical ? (to.x < from.x ? -noteWidth - 8 : 8) : -noteWidth / 2)\n                    const y = midpoint.y - notes.length * 9.5 + index * 19\n                    return (\n                      <g key={`${index}-${note}`}>\n                        <rect\n                          className={`mm-ann-pill${state}`}\n                          x={x}\n                          y={y}\n                          width={noteWidth}\n                          height={17}\n                          rx={8.5}\n                        />\n                        <text\n                          className={`mm-ann-text${state}`}\n                          x={x + noteWidth / 2}\n                          y={y + 8.5}\n                          textAnchor=\"middle\"\n                        >\n                          {note}\n                        </text>\n                      </g>\n                    )\n                  })}\n                </g>\n              )\n            }),\n          )}\n          {nodes.map((node) => {\n            const { source, x, y, width: nodeWidth, height: nodeHeight, depth } = node\n            const state = `lvl-${Math.min(depth, 3)}${pathState(source.id)}`\n            const isCollapsed = collapsedIds.has(source.id)\n            const endpoint = outgoing(node, vertical)\n            const letters = Array.from(source.label)\n            const maxLetters = Math.max(7, Math.floor((nodeWidth - 14) / 7.8))\n            const displayLabel =\n              letters.length > maxLetters\n                ? `${letters.slice(0, maxLetters - 1).join('')}…`\n                : source.label\n            return (\n              <g key={source.id}>\n                <g\n                  className=\"xui-mm-node\"\n                  role=\"button\"\n                  tabIndex={0}\n                  aria-label={source.label}\n                  aria-pressed={source.id === selectedId}\n                  onClick={() => select(source.id)}\n                  onKeyDown={(event) => {\n                    if (event.key === 'Enter' || event.key === ' ') {\n                      event.preventDefault()\n                      select(source.id)\n                    }\n                  }}\n                >\n                  <title>{source.label}</title>\n                  <NodeShape node={node} shape={shape} className={`mm-node-shape ${state}`} />\n                  <text\n                    className={`mm-node-text ${state}`}\n                    x={x + nodeWidth / 2}\n                    y={y + nodeHeight / 2}\n                    textAnchor=\"middle\"\n                  >\n                    {displayLabel}\n                  </text>\n                </g>\n                {Boolean(source.children?.length) && (\n                  <g\n                    className=\"xui-mm-toggle\"\n                    role=\"button\"\n                    tabIndex={0}\n                    aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${source.label}`}\n                    aria-expanded={!isCollapsed}\n                    onClick={() => toggle(source.id)}\n                    onKeyDown={(event) => {\n                      if (event.key === 'Enter' || event.key === ' ') {\n                        event.preventDefault()\n                        toggle(source.id)\n                      }\n                    }}\n                  >\n                    <circle cx={endpoint.x} cy={endpoint.y} r={12} fill=\"transparent\" />\n                    <circle\n                      className={`mm-toggle-dot${isCollapsed ? ' is-collapsed' : ''}`}\n                      cx={endpoint.x}\n                      cy={endpoint.y}\n                      r={5.5}\n                    />\n                  </g>\n                )}\n              </g>\n            )\n          })}\n        </svg>\n      </div>\n    </>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "mind-map.tsx",
+      "type": "registry:file",
+      "content": "import { Button } from './button.js'\nimport { useControllable } from './core-state.js'\n\n/** Hierarchy node. Notes label the connector from its parent. */\nexport interface MindMapNode {\n  id: string\n  label: string\n  notes?: readonly string[]\n  children?: readonly MindMapNode[]\n}\n\nexport type MindMapShape = 'squircle' | 'square' | 'rect' | 'circle' | 'rhombus'\nexport type MindMapLine = 'solid' | 'double' | 'dotted' | 'dashed'\n\nexport interface MindMapProps {\n  root?: MindMapNode\n  label?: string\n  orientation?: 'horizontal' | 'vertical'\n  shape?: MindMapShape\n  defaultShape?: MindMapShape\n  onShapeChange?: (shape: MindMapShape) => void\n  line?: MindMapLine\n  defaultLine?: MindMapLine\n  onLineChange?: (line: MindMapLine) => void\n  /** Shows the shape and line options. Defaults to the branch controls setting. */\n  appearanceControls?: boolean\n  controls?: boolean\n  selected?: string | null\n  onSelect?: (id: string | null) => void\n  collapsed?: ReadonlySet<string>\n  onCollapsedChange?: (ids: ReadonlySet<string>) => void\n}\n\nconst silhouettes = {\n  squircle: 'Squircle',\n  square: 'Rounded Square',\n  rect: 'Rectangle',\n  circle: 'Circle',\n  rhombus: 'Rhombus',\n}\nconst lineStyles = {\n  solid: 'Straight / Solid',\n  double: 'Double',\n  dotted: 'Dotted',\n  dashed: 'Dashed',\n}\n\nconst example: MindMapNode = {\n  id: 'core',\n  label: 'Core',\n  children: [\n    {\n      id: 'ui',\n      label: 'UI',\n      notes: ['Tokens', 'Motion'],\n      children: [\n        { id: 'theme', label: 'Theme' },\n        { id: 'motion', label: 'Motion' },\n      ],\n    },\n    {\n      id: 'api',\n      label: 'API',\n      notes: ['REST'],\n      children: [\n        { id: 'rules', label: 'Rules' },\n        { id: 'hooks', label: 'Hooks' },\n      ],\n    },\n    {\n      id: 'qa',\n      label: 'QA',\n      notes: ['E2E'],\n      children: [\n        { id: 'browser', label: 'Browser' },\n        { id: 'load', label: 'Load' },\n      ],\n    },\n  ],\n}\n\n/** Count nodes in a supplied hierarchy, including currently collapsed branches. */\nexport function countMindMapNodes(root: MindMapNode): number {\n  return 1 + (root.children ?? []).reduce((total, child) => total + countMindMapNodes(child), 0)\n}\n\ninterface PositionedNode {\n  source: MindMapNode\n  children: PositionedNode[]\n  depth: number\n  x: number\n  y: number\n  width: number\n  height: number\n  radius: number\n  breadth: number\n  length: number\n}\n\nfunction dimensions(shape: MindMapShape, label: string) {\n  const width = Math.max(92, Math.min(180, Array.from(label).length * 7.8 + 26))\n  if (shape === 'square') return [84, 64, 16] as const\n  if (shape === 'rect') return [width, 38, 8] as const\n  if (shape === 'circle') {\n    const diameter = Math.max(66, Math.min(92, Array.from(label).length * 6.5 + 24))\n    return [diameter, diameter, diameter / 2] as const\n  }\n  if (shape === 'rhombus') return [Math.max(106, width + 18), 60, 12] as const\n  return [width, 42, 16] as const\n}\n\nfunction layout(\n  root: MindMapNode,\n  shape: MindMapShape,\n  vertical: boolean,\n  collapsed: ReadonlySet<string>,\n) {\n  const siblingGap = vertical ? 26 : 20\n  const generationGap = vertical ? 68 : 94\n  function measure(source: MindMapNode, depth: number): PositionedNode {\n    const [width, height, radius] = dimensions(shape, source.label)\n    const children = collapsed.has(source.id)\n      ? []\n      : (source.children ?? []).map((child) => measure(child, depth + 1))\n    const childBreadth =\n      children.reduce((total, child) => total + child.breadth, 0) +\n      siblingGap * Math.max(0, children.length - 1)\n    const length =\n      (vertical ? height : width) +\n      (children.length ? generationGap + Math.max(...children.map((child) => child.length)) : 0)\n    const breadth = Math.max(vertical ? width : height, childBreadth)\n    return {\n      source,\n      children,\n      depth,\n      x: 0,\n      y: 0,\n      width,\n      height,\n      radius,\n      breadth,\n      length,\n    }\n  }\n\n  const measured = measure(root, 0)\n  const nodes: PositionedNode[] = []\n  function position(node: PositionedNode, across: number, down: number) {\n    node.x = vertical ? across + (node.breadth - node.width) / 2 : down\n    node.y = vertical ? down : across + (node.breadth - node.height) / 2\n    nodes.push(node)\n    const childBreadth =\n      node.children.reduce((total, child) => total + child.breadth, 0) +\n      siblingGap * Math.max(0, node.children.length - 1)\n    let next = across + (node.breadth - childBreadth) / 2\n    for (const child of node.children) {\n      position(child, next, down + generationGap + (vertical ? node.height : node.width))\n      next += child.breadth + siblingGap\n    }\n  }\n  position(measured, 32, 32)\n  return {\n    nodes,\n    width: Math.max(480, (vertical ? measured.breadth : measured.length) + 64),\n    height: Math.max(280, (vertical ? measured.length : measured.breadth) + 64),\n  }\n}\n\nfunction pathTo(root: MindMapNode, target: string): string[] | undefined {\n  if (root.id === target) return [root.id]\n  for (const child of root.children ?? []) {\n    const path = pathTo(child, target)\n    if (path) return [root.id, ...path]\n  }\n}\n\nfunction MindMapChoices<T extends string>({\n  label,\n  choices,\n  active,\n  onChange,\n}: {\n  label: string\n  choices: Record<T, string>\n  active: T\n  onChange: (choice: T) => void\n}) {\n  return (\n    <div className=\"mm-controls xui-mind-map-controls\" role=\"group\" aria-label={label}>\n      <span className=\"mm-status-pill\" aria-hidden=\"true\">\n        {label}:\n      </span>\n      {(Object.keys(choices) as T[]).map((choice) => (\n        <Button\n          key={choice}\n          size=\"sm\"\n          variant={choice === active ? 'primary' : 'secondary'}\n          aria-pressed={choice === active}\n          onClick={() => onChange(choice)}\n        >\n          {choices[choice]}\n        </Button>\n      ))}\n    </div>\n  )\n}\n\nfunction outgoing(node: PositionedNode, vertical: boolean) {\n  return {\n    x: node.x + (vertical ? node.width / 2 : node.width),\n    y: node.y + (vertical ? node.height : node.height / 2),\n  }\n}\n\nfunction NodeShape({\n  node,\n  shape,\n  className,\n}: {\n  node: PositionedNode\n  shape: MindMapShape\n  className: string\n}) {\n  const { x, y, width, height, radius } = node\n  const middleX = x + width / 2\n  const middleY = y + height / 2\n  if (shape === 'circle')\n    return <circle className={className} cx={middleX} cy={middleY} r={radius} />\n  if (shape === 'rhombus') {\n    const right = x + width\n    const bottom = y + height\n    const d = `M ${middleX - radius},${y + radius} Q ${middleX},${y} ${middleX + radius},${y + radius}\n      L ${right - radius},${middleY - radius} Q ${right},${middleY} ${right - radius},${middleY + radius}\n      L ${middleX + radius},${bottom - radius} Q ${middleX},${bottom} ${middleX - radius},${bottom - radius}\n      L ${x + radius},${middleY + radius} Q ${x},${middleY} ${x + radius},${middleY - radius} Z`\n    return <path className={className} d={d} />\n  }\n  return <rect className={className} x={x} y={y} width={width} height={height} rx={radius} />\n}\n\n/** Draw a collapsible hierarchy with keyboard-selectable paths and annotated connectors. */\nexport function MindMap({\n  root = example,\n  label = 'Mind map',\n  orientation = 'horizontal',\n  shape: suppliedShape,\n  defaultShape = 'squircle',\n  onShapeChange,\n  line: suppliedLine,\n  defaultLine = 'solid',\n  onLineChange,\n  controls = false,\n  appearanceControls = controls,\n  selected,\n  onSelect,\n  collapsed,\n  onCollapsedChange,\n}: MindMapProps) {\n  const [shape, setShape] = useControllable(suppliedShape, defaultShape, onShapeChange)\n  const [line, setLine] = useControllable(suppliedLine, defaultLine, onLineChange)\n  const [selectedId, setSelection] = useControllable(selected, null, onSelect)\n  const [collapsedIds, changeCollapsed] = useControllable(collapsed, new Set(), onCollapsedChange)\n  const vertical = orientation === 'vertical'\n  const { nodes, width, height } = layout(root, shape, vertical, collapsedIds)\n  const pathIds = new Set(selectedId === null ? undefined : pathTo(root, selectedId))\n  const pathState = (id: string) => (pathIds.has(id) ? ' is-active' : pathIds.size ? ' is-dim' : '')\n\n  function select(id: string | null) {\n    setSelection(selectedId === id ? null : id)\n  }\n\n  function toggle(id: string) {\n    const next = new Set(collapsedIds)\n    if (next.has(id)) next.delete(id)\n    else next.add(id)\n    changeCollapsed(next)\n  }\n\n  return (\n    <>\n      {appearanceControls && (\n        <>\n          <MindMapChoices\n            label=\"Node shape\"\n            choices={silhouettes}\n            active={shape}\n            onChange={setShape}\n          />\n          <MindMapChoices\n            label=\"Connector line\"\n            choices={lineStyles}\n            active={line}\n            onChange={setLine}\n          />\n        </>\n      )}\n      {controls && (\n        <div\n          className=\"mm-controls xui-mind-map-controls\"\n          role=\"group\"\n          aria-label=\"Mind map branches\"\n        >\n          <Button size=\"sm\" onClick={() => changeCollapsed(new Set())}>\n            Expand all\n          </Button>\n          <Button\n            size=\"sm\"\n            onClick={() => changeCollapsed(new Set((root.children ?? []).map((child) => child.id)))}\n          >\n            Collapse level one\n          </Button>\n        </div>\n      )}\n      <div\n        className=\"mm-canvas-wrap\"\n        onClick={(event) => {\n          if (event.currentTarget === event.target) select(null)\n        }}\n      >\n        <svg\n          className=\"mm-svg\"\n          role=\"group\"\n          aria-label={label}\n          viewBox={`0 0 ${width} ${height}`}\n          width={width}\n          height={height}\n          onClick={(event) => {\n            if (event.currentTarget === event.target) select(null)\n          }}\n          onKeyDown={(event) => {\n            if (event.key === 'Escape') select(null)\n          }}\n        >\n          {nodes.flatMap((node) =>\n            node.children.map((child) => {\n              const from = outgoing(node, vertical)\n              const to = {\n                x: child.x + (vertical ? child.width / 2 : 0),\n                y: child.y + (vertical ? 0 : child.height / 2),\n              }\n              const midpoint = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }\n              const d = vertical\n                ? `M${from.x},${from.y} C${from.x},${midpoint.y} ${to.x},${midpoint.y} ${to.x},${to.y}`\n                : `M${from.x},${from.y} C${midpoint.x},${from.y} ${midpoint.x},${to.y} ${to.x},${to.y}`\n              const state = pathState(child.source.id)\n              const notes = child.source.notes ?? []\n              return (\n                <g key={child.source.id}>\n                  <path\n                    className={`mm-link is-${line}${node.depth === 0 ? ' is-root' : ''}${state}`}\n                    d={d}\n                  />\n                  {line === 'double' && <path className=\"mm-link-double-inner\" d={d} />}\n                  {notes.map((note, index) => {\n                    const noteWidth = Math.max(46, note.length * 6.4 + 14)\n                    const x =\n                      midpoint.x +\n                      (vertical ? (to.x < from.x ? -noteWidth - 8 : 8) : -noteWidth / 2)\n                    const y = midpoint.y - notes.length * 9.5 + index * 19\n                    return (\n                      <g key={`${index}-${note}`}>\n                        <rect\n                          className={`mm-ann-pill${state}`}\n                          x={x}\n                          y={y}\n                          width={noteWidth}\n                          height={17}\n                          rx={8.5}\n                        />\n                        <text\n                          className={`mm-ann-text${state}`}\n                          x={x + noteWidth / 2}\n                          y={y + 8.5}\n                          textAnchor=\"middle\"\n                        >\n                          {note}\n                        </text>\n                      </g>\n                    )\n                  })}\n                </g>\n              )\n            }),\n          )}\n          {nodes.map((node) => {\n            const { source, x, y, width: nodeWidth, height: nodeHeight, depth } = node\n            const state = `lvl-${Math.min(depth, 3)}${pathState(source.id)}`\n            const isCollapsed = collapsedIds.has(source.id)\n            const endpoint = outgoing(node, vertical)\n            const letters = Array.from(source.label)\n            const maxLetters = Math.max(7, Math.floor((nodeWidth - 14) / 7.8))\n            const displayLabel =\n              letters.length > maxLetters\n                ? `${letters.slice(0, maxLetters - 1).join('')}…`\n                : source.label\n            return (\n              <g key={source.id}>\n                <g\n                  className=\"xui-mm-node\"\n                  role=\"button\"\n                  tabIndex={0}\n                  aria-label={source.label}\n                  aria-pressed={source.id === selectedId}\n                  onClick={() => select(source.id)}\n                  onKeyDown={(event) => {\n                    if (event.key === 'Enter' || event.key === ' ') {\n                      event.preventDefault()\n                      select(source.id)\n                    }\n                  }}\n                >\n                  <title>{source.label}</title>\n                  <NodeShape node={node} shape={shape} className={`mm-node-shape ${state}`} />\n                  <text\n                    className={`mm-node-text ${state}`}\n                    x={x + nodeWidth / 2}\n                    y={y + nodeHeight / 2}\n                    textAnchor=\"middle\"\n                  >\n                    {displayLabel}\n                  </text>\n                </g>\n                {Boolean(source.children?.length) && (\n                  <g\n                    className=\"xui-mm-toggle\"\n                    role=\"button\"\n                    tabIndex={0}\n                    aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${source.label}`}\n                    aria-expanded={!isCollapsed}\n                    onClick={() => toggle(source.id)}\n                    onKeyDown={(event) => {\n                      if (event.key === 'Enter' || event.key === ' ') {\n                        event.preventDefault()\n                        toggle(source.id)\n                      }\n                    }}\n                  >\n                    <circle cx={endpoint.x} cy={endpoint.y} r={12} fill=\"transparent\" />\n                    <circle\n                      className={`mm-toggle-dot${isCollapsed ? ' is-collapsed' : ''}`}\n                      cx={endpoint.x}\n                      cy={endpoint.y}\n                      r={5.5}\n                    />\n                  </g>\n                )}\n              </g>\n            )\n          })}\n        </svg>\n      </div>\n    </>\n  )\n}\n",
+      "integrity": "8f5eac003e4061d15443457cb5caea37f130e0bc98123b566f457e488b74738f"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { MindMap } from 'webxui/mind-map'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <MindMap\n      root={{\"id\":\"root\",\"label\":\"Design system\",\"children\":[{\"id\":\"tokens\",\"label\":\"Tokens\"},{\"id\":\"components\",\"label\":\"Components\"}]}}\n      label={\"Mind map\"}\n      orientation={\"horizontal\"}\n      shape={\"circle\"}\n      line={\"solid\"}\n    />\n  )\n}",
+      "source": "import { MindMap } from '@/components/ui/mind-map'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <MindMap\n      root={{\"id\":\"root\",\"label\":\"Design system\",\"children\":[{\"id\":\"tokens\",\"label\":\"Tokens\"},{\"id\":\"components\",\"label\":\"Components\"}]}}\n      label={\"Mind map\"}\n      orientation={\"horizontal\"}\n      shape={\"circle\"}\n      line={\"solid\"}\n    />\n  )\n}"
+    }
+  ]
+}

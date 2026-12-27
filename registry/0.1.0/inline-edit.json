@@ -1,0 +1,95 @@
+{
+  "name": "inline-edit",
+  "title": "Click-to-Edit Field",
+  "description": "Edit a title in place. Enter commits the draft and Escape cancels it.",
+  "exportName": "InlineEdit",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "InlineEdit"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "input"
+  ],
+  "tags": [
+    "forms",
+    "inline",
+    "edit"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "default": "'Campaign overview'",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Edit title'",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string | undefined",
+      "default": "'Untitled'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Save / Revert"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/inline-edit.md",
+  "source": "import { useRef, useState } from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\nimport { Input } from './input.js'\n\n/** Edit a title in place. Enter commits the draft and Escape cancels it. */\nexport function InlineEdit({\n  value,\n  defaultValue = 'Campaign overview',\n  onValueChange,\n  label = 'Edit title',\n  placeholder = 'Untitled',\n}: {\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  label?: string\n  placeholder?: string\n}) {\n  const [current, change] = useControllable(value, defaultValue, onValueChange)\n  const [editing, setEditing] = useState(false)\n  const [draft, setDraft] = useState('')\n  const trigger = useRef<HTMLButtonElement>(null)\n  const finished = useRef(false)\n  function close(save: boolean, focus: boolean) {\n    if (finished.current) return\n    finished.current = true\n    if (save) change(draft.trim())\n    setEditing(false)\n    if (focus) requestAnimationFrame(() => trigger.current?.focus())\n  }\n  return editing ? (\n    <Input\n      className=\"wx-inline-edit\"\n      aria-label={label}\n      placeholder={placeholder}\n      value={draft}\n      onChange={(event) => setDraft(event.currentTarget.value)}\n      autoFocus\n      onFocus={(event) => event.currentTarget.select()}\n      onBlur={() => close(true, false)}\n      onKeyDown={(event) => {\n        if (event.key === 'Enter' || event.key === 'Escape') {\n          event.preventDefault()\n          close(event.key === 'Enter', true)\n        }\n      }}\n    />\n  ) : (\n    <Button\n      ref={trigger}\n      className=\"wx-inline-edit\"\n      variant=\"ghost\"\n      aria-label={label + ': ' + current}\n      onClick={() => {\n        finished.current = false\n        setDraft(current)\n        setEditing(true)\n      }}\n    >\n      {current || placeholder}\n    </Button>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "inline-edit.tsx",
+      "type": "registry:file",
+      "content": "import { useRef, useState } from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\nimport { Input } from './input.js'\n\n/** Edit a title in place. Enter commits the draft and Escape cancels it. */\nexport function InlineEdit({\n  value,\n  defaultValue = 'Campaign overview',\n  onValueChange,\n  label = 'Edit title',\n  placeholder = 'Untitled',\n}: {\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n  label?: string\n  placeholder?: string\n}) {\n  const [current, change] = useControllable(value, defaultValue, onValueChange)\n  const [editing, setEditing] = useState(false)\n  const [draft, setDraft] = useState('')\n  const trigger = useRef<HTMLButtonElement>(null)\n  const finished = useRef(false)\n  function close(save: boolean, focus: boolean) {\n    if (finished.current) return\n    finished.current = true\n    if (save) change(draft.trim())\n    setEditing(false)\n    if (focus) requestAnimationFrame(() => trigger.current?.focus())\n  }\n  return editing ? (\n    <Input\n      className=\"wx-inline-edit\"\n      aria-label={label}\n      placeholder={placeholder}\n      value={draft}\n      onChange={(event) => setDraft(event.currentTarget.value)}\n      autoFocus\n      onFocus={(event) => event.currentTarget.select()}\n      onBlur={() => close(true, false)}\n      onKeyDown={(event) => {\n        if (event.key === 'Enter' || event.key === 'Escape') {\n          event.preventDefault()\n          close(event.key === 'Enter', true)\n        }\n      }}\n    />\n  ) : (\n    <Button\n      ref={trigger}\n      className=\"wx-inline-edit\"\n      variant=\"ghost\"\n      aria-label={label + ': ' + current}\n      onClick={() => {\n        finished.current = false\n        setDraft(current)\n        setEditing(true)\n      }}\n    >\n      {current || placeholder}\n    </Button>\n  )\n}\n",
+      "integrity": "b0d5371462169f124f0ea55ea43816773fafb6ea7823156b14158f2c22a4963e"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { InlineEdit } from 'webxui/inline-edit'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <InlineEdit label={\"Edit title\"} placeholder={\"Untitled\"} />\n  )\n}",
+      "source": "import { InlineEdit } from '@/components/ui/inline-edit'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <InlineEdit label={\"Edit title\"} placeholder={\"Untitled\"} />\n  )\n}"
+    }
+  ]
+}

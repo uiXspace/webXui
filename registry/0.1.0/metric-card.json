@@ -1,0 +1,69 @@
+{
+  "name": "metric-card",
+  "title": "Metric Card",
+  "description": "Present a dashboard metric with optional trend context.",
+  "exportName": "MetricCard",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "MetricCard"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "blocks",
+    "metric",
+    "card"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "ReactNode",
+      "required": true
+    },
+    {
+      "name": "trend",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/metric-card.md",
+  "source": "import type { ReactNode } from 'react'\nimport { Stack } from './stack.js'\nimport { Text } from './typography.js'\n\n/** A dashboard metric with an optional trend label. */\nexport function MetricCard({\n  label,\n  value,\n  trend,\n}: {\n  label: string\n  value: ReactNode\n  trend?: ReactNode\n}) {\n  return (\n    <Stack as=\"article\" gap=\"xs\" className=\"kpi-card\">\n      <Text variant=\"label\" tone=\"muted\">\n        {label}\n      </Text>\n      <Text as=\"strong\" className=\"kpi-val tabular\">\n        {value}\n      </Text>\n      {trend !== undefined && (\n        <Text variant=\"caption\" tone=\"muted\">\n          {trend}\n        </Text>\n      )}\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "metric-card.tsx",
+      "type": "registry:file",
+      "content": "import type { ReactNode } from 'react'\nimport { Stack } from './stack.js'\nimport { Text } from './typography.js'\n\n/** A dashboard metric with an optional trend label. */\nexport function MetricCard({\n  label,\n  value,\n  trend,\n}: {\n  label: string\n  value: ReactNode\n  trend?: ReactNode\n}) {\n  return (\n    <Stack as=\"article\" gap=\"xs\" className=\"kpi-card\">\n      <Text variant=\"label\" tone=\"muted\">\n        {label}\n      </Text>\n      <Text as=\"strong\" className=\"kpi-val tabular\">\n        {value}\n      </Text>\n      {trend !== undefined && (\n        <Text variant=\"caption\" tone=\"muted\">\n          {trend}\n        </Text>\n      )}\n    </Stack>\n  )\n}\n",
+      "integrity": "fedd075b8d32bed3bfa304a02b2ef664f2bcfc7228debb4efc1cc28a177a3e0a"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { MetricCard } from 'webxui/metric-card'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <MetricCard label={\"Pass rate\"} value={\"98.4%\"} />\n  )\n}",
+      "source": "import { MetricCard } from '@/components/ui/metric-card'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <MetricCard label={\"Pass rate\"} value={\"98.4%\"} />\n  )\n}"
+    }
+  ]
+}

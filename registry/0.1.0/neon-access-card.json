@@ -1,0 +1,96 @@
+{
+  "name": "neon-access-card",
+  "title": "Neon Access Card",
+  "description": "Generate and reveal a copyable token inside an accent-lit surface.",
+  "exportName": "NeonAccessCard",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "NeonAccessCard"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "code-block"
+  ],
+  "tags": [
+    "data",
+    "neon",
+    "access",
+    "card"
+  ],
+  "utilities": [
+    "utilities/use-reduced-motion.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--font-mono",
+    "--fs-subtitle",
+    "--fs-title",
+    "--m-glow",
+    "--r-outer",
+    "--tier-1"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Access token'",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "string | undefined",
+      "default": "'Generate a shareable code.'",
+      "required": false
+    },
+    {
+      "name": "generate",
+      "type": "(() => string) | undefined",
+      "default": "randomCode",
+      "required": false
+    },
+    {
+      "name": "onGenerate",
+      "type": "((code: string) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Xui Kit Discount"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/neon-access-card.md",
+  "source": "import { useEffect, useState } from 'react'\nimport { useReducedMotion } from '../utilities/use-reduced-motion.js'\nimport { CopyButton } from './code-block.js'\n\nexport interface NeonAccessCardProps {\n  title?: string\n  description?: string\n  generate?: () => string\n  onGenerate?: (code: string) => void\n}\n\nconst alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'\n\nfunction randomCode() {\n  const bytes = crypto.getRandomValues(new Uint32Array(8))\n  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('')\n}\n\n/** Generate and reveal a copyable token inside an accent-lit surface. */\nexport function NeonAccessCard({\n  title = 'Access token',\n  description = 'Generate a shareable code.',\n  generate = randomCode,\n  onGenerate,\n}: NeonAccessCardProps) {\n  const [code, setCode] = useState('')\n  const [visible, setVisible] = useState('')\n  const reduce = useReducedMotion()\n  useEffect(() => {\n    if (!code || reduce) {\n      setVisible(code)\n      return\n    }\n    let step = 0\n    const timer = setInterval(() => {\n      step++\n      setVisible(\n        Array.from(code, (char, index) =>\n          index < step ? char : alphabet[Math.floor(Math.random() * alphabet.length)],\n        ).join(''),\n      )\n      if (step >= code.length) clearInterval(timer)\n    }, 43)\n    return () => clearInterval(timer)\n  }, [code, reduce])\n  return (\n    <article className=\"xui-neon-access-card xui-access-card\">\n      <strong>{title}</strong>\n      <p>{description}</p>\n      <code aria-hidden=\"true\">{visible || '········'}</code>\n      <span className=\"xui-access-status\" role=\"status\">\n        {code}\n      </span>\n      <div className=\"xui-access-actions\">\n        <button\n          type=\"button\"\n          className=\"btn btn-sm btn-primary\"\n          onClick={() => {\n            const next = generate()\n            setCode(next)\n            onGenerate?.(next)\n          }}\n        >\n          Generate\n        </button>\n        {code && <CopyButton value={code} />}\n      </div>\n    </article>\n  )\n}\n",
+  "files": [
+    {
+      "path": "utilities/use-reduced-motion.ts",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\n\n/** Follow the operating-system and document-level motion settings. */\nexport function useReducedMotion() {\n  const [reduced, setReduced] = useState(false)\n  useEffect(() => {\n    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')\n    const html = document.documentElement\n    function update() {\n      setReduced(\n        Boolean(\n          query?.matches ||\n          html.classList.contains('reduce-motion') ||\n          html.dataset.motion === 'none',\n        ),\n      )\n    }\n    update()\n    const observer =\n      typeof MutationObserver === 'function' ? new MutationObserver(update) : undefined\n    observer?.observe(html, { attributeFilter: ['class', 'data-motion'] })\n    query?.addEventListener('change', update)\n    return () => {\n      observer?.disconnect()\n      query?.removeEventListener('change', update)\n    }\n  }, [])\n  return reduced\n}\n",
+      "integrity": "1d7bafa18a3a72435762db2a9be1ca912e875edb3460f78dbcd250b196e60284"
+    },
+    {
+      "path": "neon-access-card.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\nimport { useReducedMotion } from './utilities/use-reduced-motion.js'\nimport { CopyButton } from './code-block.js'\n\nexport interface NeonAccessCardProps {\n  title?: string\n  description?: string\n  generate?: () => string\n  onGenerate?: (code: string) => void\n}\n\nconst alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'\n\nfunction randomCode() {\n  const bytes = crypto.getRandomValues(new Uint32Array(8))\n  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('')\n}\n\n/** Generate and reveal a copyable token inside an accent-lit surface. */\nexport function NeonAccessCard({\n  title = 'Access token',\n  description = 'Generate a shareable code.',\n  generate = randomCode,\n  onGenerate,\n}: NeonAccessCardProps) {\n  const [code, setCode] = useState('')\n  const [visible, setVisible] = useState('')\n  const reduce = useReducedMotion()\n  useEffect(() => {\n    if (!code || reduce) {\n      setVisible(code)\n      return\n    }\n    let step = 0\n    const timer = setInterval(() => {\n      step++\n      setVisible(\n        Array.from(code, (char, index) =>\n          index < step ? char : alphabet[Math.floor(Math.random() * alphabet.length)],\n        ).join(''),\n      )\n      if (step >= code.length) clearInterval(timer)\n    }, 43)\n    return () => clearInterval(timer)\n  }, [code, reduce])\n  return (\n    <article className=\"xui-neon-access-card xui-access-card\">\n      <strong>{title}</strong>\n      <p>{description}</p>\n      <code aria-hidden=\"true\">{visible || '········'}</code>\n      <span className=\"xui-access-status\" role=\"status\">\n        {code}\n      </span>\n      <div className=\"xui-access-actions\">\n        <button\n          type=\"button\"\n          className=\"btn btn-sm btn-primary\"\n          onClick={() => {\n            const next = generate()\n            setCode(next)\n            onGenerate?.(next)\n          }}\n        >\n          Generate\n        </button>\n        {code && <CopyButton value={code} />}\n      </div>\n    </article>\n  )\n}\n",
+      "integrity": "c53f2ff66543a45e7d4be5634bc1a57a1239346f383318b4a5b2fad999e797e9"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { NeonAccessCard } from 'webxui/neon-access-card'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <NeonAccessCard />\n  )\n}",
+      "source": "import { NeonAccessCard } from '@/components/ui/neon-access-card'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <NeonAccessCard />\n  )\n}"
+    }
+  ]
+}

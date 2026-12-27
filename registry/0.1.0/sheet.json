@@ -1,0 +1,152 @@
+{
+  "name": "sheet",
+  "title": "Sheet",
+  "description": "Opens a modal panel anchored to an edge of the viewport.",
+  "exportName": "Sheet",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "4"
+  ],
+  "exports": [
+    "Sheet"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "drawer"
+  ],
+  "tags": [
+    "overlays",
+    "sheet"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--card-r-outer",
+    "--dur-glide",
+    "--ease-glide",
+    "--s2",
+    "--s4",
+    "--s6",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "side",
+      "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | undefined",
+      "description": "Places the drawer against the requested viewport edge.",
+      "default": "'right'",
+      "options": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+      ],
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Supplies the accessible dialog title.",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Supplies optional instructions or context.",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "description": "Supplies the button that opens the dialog.",
+      "required": false
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "description": "Adds a footer of dialog actions.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets visibility in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Sets initial visibility in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives requests to open or close the dialog.",
+      "required": false
+    },
+    {
+      "name": "dismissOutside",
+      "type": "boolean | undefined",
+      "description": "Closes the dialog when a pointer clicks the backdrop.",
+      "required": false
+    },
+    {
+      "name": "showClose",
+      "type": "boolean | undefined",
+      "description": "Shows the standard close button in the header.",
+      "required": false
+    },
+    {
+      "name": "initialFocusRef",
+      "type": "RefObject<HTMLElement | null> | undefined",
+      "description": "Focuses a specific element inside the dialog after opening.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Give the dialog a descriptive title. Keep focusable actions inside the dialog and support Escape dismissal."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Closed / Peek / Full"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/sheet.md",
+  "source": "export { Drawer as Sheet, type DrawerProps as SheetProps } from './drawer.js'\n",
+  "files": [
+    {
+      "path": "sheet.ts",
+      "type": "registry:file",
+      "content": "export { Drawer as Sheet, type DrawerProps as SheetProps } from './drawer.js'\n",
+      "integrity": "03d18af1d0ffc019fe23544e7415dda30910b408e42e68e03748213cb41ff1ca"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Sheet } from 'webxui/sheet'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Sheet title={\"Workspace details\"} trigger={\"Open sheet\"}>This panel preserves the surrounding workspace.</Sheet>\n  )\n}",
+      "source": "import { Sheet } from '@/components/ui/sheet'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Sheet title={\"Workspace details\"} trigger={\"Open sheet\"}>This panel preserves the surrounding workspace.</Sheet>\n  )\n}"
+    }
+  ]
+}

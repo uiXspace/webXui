@@ -1,0 +1,90 @@
+{
+  "name": "chat-panel",
+  "title": "Team Home & Messages",
+  "description": "Compose messages and switch between team channels.",
+  "exportName": "ChatPanel",
+  "category": "templates",
+  "type": "registry:page",
+  "tiers": [],
+  "exports": [
+    "ChatPanel"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "inline",
+    "input",
+    "message",
+    "stack",
+    "tabs",
+    "typography"
+  ],
+  "tags": [
+    "templates",
+    "chat",
+    "panel"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Team Home & Messages'",
+      "required": false
+    },
+    {
+      "name": "author",
+      "type": "string | undefined",
+      "default": "'You'",
+      "required": false
+    },
+    {
+      "name": "initialMessages",
+      "type": "readonly ChatMessage[] | undefined",
+      "default": "chat",
+      "required": false
+    },
+    {
+      "name": "channelOptions",
+      "type": "readonly { value: string; label: string; }[] | undefined",
+      "default": "channels",
+      "required": false
+    },
+    {
+      "name": "onSend",
+      "type": "((message: ChatMessage) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name.",
+    "Status changes are presented in a live region. Use short text that makes sense on its own."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/chat-panel.md",
+  "source": "import { useId, useState } from 'react'\nimport { Button } from './button.js'\nimport { Inline } from './inline.js'\nimport { Input } from './input.js'\nimport { Message } from './message.js'\nimport { Stack } from './stack.js'\nimport { Tabs } from './tabs.js'\nimport { Heading, Label } from './typography.js'\n\nexport interface ChatMessage {\n  id: string\n  channel: string\n  author: string\n  text: string\n}\nconst channels = [\n  { value: 'studio', label: 'Studio' },\n  { value: 'product', label: 'Product' },\n]\nconst chat = [\n  {\n    id: '1',\n    channel: 'studio',\n    author: 'Amara Reed',\n    text: 'The new palette is ready for review.',\n  },\n  {\n    id: '2',\n    channel: 'studio',\n    author: 'Sofia Park',\n    text: 'I will check the dark theme and the compact layout.',\n  },\n  {\n    id: '3',\n    channel: 'product',\n    author: 'Jules Silva',\n    text: 'The release checklist is ready in the workspace.',\n  },\n] satisfies ChatMessage[]\n\n/** A team message composer with selectable channels. */\nexport function ChatPanel({\n  title = 'Team Home & Messages',\n  author = 'You',\n  initialMessages = chat,\n  channelOptions = channels,\n  onSend,\n}: {\n  title?: string\n  author?: string\n  initialMessages?: readonly ChatMessage[]\n  channelOptions?: readonly { value: string; label: string }[]\n  onSend?: (message: ChatMessage) => void\n}) {\n  const id = useId()\n  const [items, setItems] = useState(initialMessages)\n  const [channel, setChannel] = useState(channelOptions[0]?.value ?? '')\n  const [draft, setDraft] = useState('')\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Heading level={2}>{title}</Heading>\n      <Tabs\n        variant=\"pill\"\n        label=\"Channels\"\n        items={channelOptions}\n        value={channel}\n        onValueChange={setChannel}\n      />\n      <Stack className=\"card-box\" gap=\"sm\" role=\"log\" aria-label=\"Messages\" aria-live=\"polite\">\n        {items\n          .filter((item) => item.channel === channel)\n          .map((item) => (\n            <Message\n              key={item.id}\n              author={item.author}\n              align={item.author === author ? 'end' : 'start'}\n            >\n              {item.text}\n            </Message>\n          ))}\n      </Stack>\n      <Stack\n        as=\"form\"\n        gap=\"xs\"\n        onSubmit={(event) => {\n          event.preventDefault()\n          if (!channel || !draft.trim()) return\n          const message = { id: `${id}-${items.length}`, author, text: draft.trim(), channel }\n          setItems((current) => [...current, message])\n          onSend?.(message)\n          setDraft('')\n        }}\n      >\n        <Label htmlFor={id}>Message</Label>\n        <Inline>\n          <Input\n            id={id}\n            value={draft}\n            onChange={(event) => setDraft(event.currentTarget.value)}\n            required\n          />\n          <Button type=\"submit\" disabled={!draft.trim()}>\n            Send\n          </Button>\n        </Inline>\n      </Stack>\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "chat-panel.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useState } from 'react'\nimport { Button } from './button.js'\nimport { Inline } from './inline.js'\nimport { Input } from './input.js'\nimport { Message } from './message.js'\nimport { Stack } from './stack.js'\nimport { Tabs } from './tabs.js'\nimport { Heading, Label } from './typography.js'\n\nexport interface ChatMessage {\n  id: string\n  channel: string\n  author: string\n  text: string\n}\nconst channels = [\n  { value: 'studio', label: 'Studio' },\n  { value: 'product', label: 'Product' },\n]\nconst chat = [\n  {\n    id: '1',\n    channel: 'studio',\n    author: 'Amara Reed',\n    text: 'The new palette is ready for review.',\n  },\n  {\n    id: '2',\n    channel: 'studio',\n    author: 'Sofia Park',\n    text: 'I will check the dark theme and the compact layout.',\n  },\n  {\n    id: '3',\n    channel: 'product',\n    author: 'Jules Silva',\n    text: 'The release checklist is ready in the workspace.',\n  },\n] satisfies ChatMessage[]\n\n/** A team message composer with selectable channels. */\nexport function ChatPanel({\n  title = 'Team Home & Messages',\n  author = 'You',\n  initialMessages = chat,\n  channelOptions = channels,\n  onSend,\n}: {\n  title?: string\n  author?: string\n  initialMessages?: readonly ChatMessage[]\n  channelOptions?: readonly { value: string; label: string }[]\n  onSend?: (message: ChatMessage) => void\n}) {\n  const id = useId()\n  const [items, setItems] = useState(initialMessages)\n  const [channel, setChannel] = useState(channelOptions[0]?.value ?? '')\n  const [draft, setDraft] = useState('')\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Heading level={2}>{title}</Heading>\n      <Tabs\n        variant=\"pill\"\n        label=\"Channels\"\n        items={channelOptions}\n        value={channel}\n        onValueChange={setChannel}\n      />\n      <Stack className=\"card-box\" gap=\"sm\" role=\"log\" aria-label=\"Messages\" aria-live=\"polite\">\n        {items\n          .filter((item) => item.channel === channel)\n          .map((item) => (\n            <Message\n              key={item.id}\n              author={item.author}\n              align={item.author === author ? 'end' : 'start'}\n            >\n              {item.text}\n            </Message>\n          ))}\n      </Stack>\n      <Stack\n        as=\"form\"\n        gap=\"xs\"\n        onSubmit={(event) => {\n          event.preventDefault()\n          if (!channel || !draft.trim()) return\n          const message = { id: `${id}-${items.length}`, author, text: draft.trim(), channel }\n          setItems((current) => [...current, message])\n          onSend?.(message)\n          setDraft('')\n        }}\n      >\n        <Label htmlFor={id}>Message</Label>\n        <Inline>\n          <Input\n            id={id}\n            value={draft}\n            onChange={(event) => setDraft(event.currentTarget.value)}\n            required\n          />\n          <Button type=\"submit\" disabled={!draft.trim()}>\n            Send\n          </Button>\n        </Inline>\n      </Stack>\n    </Stack>\n  )\n}\n",
+      "integrity": "8041d8cc0200cff44a3ac679812314cecbd2214df9b8fb3ca4d5b7ab52824551"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ChatPanel } from 'webxui/chat-panel'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ChatPanel />\n  )\n}",
+      "source": "import { ChatPanel } from '@/components/ui/chat-panel'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ChatPanel />\n  )\n}"
+    }
+  ]
+}

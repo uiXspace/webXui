@@ -1,0 +1,70 @@
+{
+  "name": "kv-list",
+  "title": "Key-Value Spec List",
+  "description": "Lay out key/value facts with aligned values and optional copy actions.",
+  "exportName": "KvList",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "4"
+  ],
+  "exports": [
+    "KvList"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "code-block"
+  ],
+  "tags": [
+    "data",
+    "kv",
+    "list"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "entries",
+      "type": "readonly KvEntry[] | undefined",
+      "default": "sample",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Specifications'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Build Summary"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/kv-list.md",
+  "source": "import type { ReactNode } from 'react'\nimport { CopyButton } from './code-block.js'\n\nexport interface KvEntry {\n  key: string\n  value: ReactNode\n  copyText?: string\n  total?: boolean\n}\n\nexport interface KvListProps {\n  entries?: readonly KvEntry[]\n  label?: string\n}\n\nconst sample = [\n  { key: 'Theme', value: 'Minimal mono', copyText: 'minimal-mono' },\n  { key: 'Surface', value: 'Flat tonal' },\n  { key: 'Radius', value: '12 px', copyText: '12px' },\n]\n\n/** Lay out key/value facts with aligned values and optional copy actions. */\nexport function KvList({ entries = sample, label = 'Specifications' }: KvListProps) {\n  return (\n    <dl className=\"kv-card xui-kv-card\" aria-label={label}>\n      {entries.map((entry) => (\n        <div key={entry.key} className={`kv-row${entry.total ? ' kv-total' : ''}`}>\n          <dt>{entry.key}</dt>\n          <dd>\n            {entry.value}\n            {entry.copyText !== undefined && (\n              <CopyButton value={entry.copyText} label={`Copy ${entry.key}`} />\n            )}\n          </dd>\n        </div>\n      ))}\n    </dl>\n  )\n}\n",
+  "files": [
+    {
+      "path": "kv-list.tsx",
+      "type": "registry:file",
+      "content": "import type { ReactNode } from 'react'\nimport { CopyButton } from './code-block.js'\n\nexport interface KvEntry {\n  key: string\n  value: ReactNode\n  copyText?: string\n  total?: boolean\n}\n\nexport interface KvListProps {\n  entries?: readonly KvEntry[]\n  label?: string\n}\n\nconst sample = [\n  { key: 'Theme', value: 'Minimal mono', copyText: 'minimal-mono' },\n  { key: 'Surface', value: 'Flat tonal' },\n  { key: 'Radius', value: '12 px', copyText: '12px' },\n]\n\n/** Lay out key/value facts with aligned values and optional copy actions. */\nexport function KvList({ entries = sample, label = 'Specifications' }: KvListProps) {\n  return (\n    <dl className=\"kv-card xui-kv-card\" aria-label={label}>\n      {entries.map((entry) => (\n        <div key={entry.key} className={`kv-row${entry.total ? ' kv-total' : ''}`}>\n          <dt>{entry.key}</dt>\n          <dd>\n            {entry.value}\n            {entry.copyText !== undefined && (\n              <CopyButton value={entry.copyText} label={`Copy ${entry.key}`} />\n            )}\n          </dd>\n        </div>\n      ))}\n    </dl>\n  )\n}\n",
+      "integrity": "0ce095c46c9447d6c913ae3f03ae9bf79867a4e586c10e127e693e5f351ecc86"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { KvList } from 'webxui/kv-list'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <KvList label={\"Specifications\"} />\n  )\n}",
+      "source": "import { KvList } from '@/components/ui/kv-list'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <KvList label={\"Specifications\"} />\n  )\n}"
+    }
+  ]
+}

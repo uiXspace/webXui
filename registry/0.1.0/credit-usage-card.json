@@ -1,0 +1,89 @@
+{
+  "name": "credit-usage-card",
+  "title": "Credit Usage Meter",
+  "description": "Show quota consumption in a sidebar-sized card with accurate readable totals.",
+  "exportName": "CreditUsageCard",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "CreditUsageCard"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "credit",
+    "usage",
+    "card"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--fs-caption",
+    "--s2",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "used",
+      "type": "number | undefined",
+      "default": "2840",
+      "required": false
+    },
+    {
+      "name": "total",
+      "type": "number | undefined",
+      "default": "10000",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Credits'",
+      "required": false
+    },
+    {
+      "name": "compact",
+      "type": "boolean | undefined",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "onUsageRequest",
+      "type": "(() => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Sidebar Credits Box"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/credit-usage-card.md",
+  "source": "export interface CreditUsageCardProps {\n  used?: number\n  total?: number\n  label?: string\n  compact?: boolean\n  onUsageRequest?: () => void\n}\n\n/** Show quota consumption in a sidebar-sized card with accurate readable totals. */\nexport function CreditUsageCard({\n  used = 2840,\n  total = 10000,\n  label = 'Credits',\n  compact = false,\n  onUsageRequest,\n}: CreditUsageCardProps) {\n  const percentage = total > 0 ? Math.max(0, Math.min(100, (used / total) * 100)) : 0\n  return (\n    <section className=\"cred-card xui-credit-usage\" aria-label={label}>\n      <header>\n        <strong>{label}</strong>\n        <span>\n          {used.toLocaleString()} / {total.toLocaleString()}\n        </span>\n      </header>\n      <div\n        className=\"cred-track\"\n        role=\"meter\"\n        aria-label={`${label} used`}\n        aria-valuemin={0}\n        aria-valuemax={100}\n        aria-valuenow={percentage}\n        aria-valuetext={`${used} of ${total}`}\n      >\n        <div className=\"cred-fill\" style={{ inlineSize: `${percentage}%` }} />\n      </div>\n      {!compact && (\n        <footer>\n          <span>{percentage.toFixed(1)}% used</span>\n          {onUsageRequest && (\n            <button type=\"button\" className=\"btn btn-sm\" onClick={onUsageRequest}>\n              Manage\n            </button>\n          )}\n        </footer>\n      )}\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "credit-usage-card.tsx",
+      "type": "registry:file",
+      "content": "export interface CreditUsageCardProps {\n  used?: number\n  total?: number\n  label?: string\n  compact?: boolean\n  onUsageRequest?: () => void\n}\n\n/** Show quota consumption in a sidebar-sized card with accurate readable totals. */\nexport function CreditUsageCard({\n  used = 2840,\n  total = 10000,\n  label = 'Credits',\n  compact = false,\n  onUsageRequest,\n}: CreditUsageCardProps) {\n  const percentage = total > 0 ? Math.max(0, Math.min(100, (used / total) * 100)) : 0\n  return (\n    <section className=\"cred-card xui-credit-usage\" aria-label={label}>\n      <header>\n        <strong>{label}</strong>\n        <span>\n          {used.toLocaleString()} / {total.toLocaleString()}\n        </span>\n      </header>\n      <div\n        className=\"cred-track\"\n        role=\"meter\"\n        aria-label={`${label} used`}\n        aria-valuemin={0}\n        aria-valuemax={100}\n        aria-valuenow={percentage}\n        aria-valuetext={`${used} of ${total}`}\n      >\n        <div className=\"cred-fill\" style={{ inlineSize: `${percentage}%` }} />\n      </div>\n      {!compact && (\n        <footer>\n          <span>{percentage.toFixed(1)}% used</span>\n          {onUsageRequest && (\n            <button type=\"button\" className=\"btn btn-sm\" onClick={onUsageRequest}>\n              Manage\n            </button>\n          )}\n        </footer>\n      )}\n    </section>\n  )\n}\n",
+      "integrity": "9530f32d5ae43658cb3477cede3f7be30498230ac30dadcf341e961a94034079"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { CreditUsageCard } from 'webxui/credit-usage-card'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <CreditUsageCard label={\"Credits\"} />\n  )\n}",
+      "source": "import { CreditUsageCard } from '@/components/ui/credit-usage-card'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <CreditUsageCard label={\"Credits\"} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "name": "item",
+  "title": "Item",
+  "description": "Align a media slot, content, and actions across one tonal row.",
+  "exportName": "Item",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Item"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "item"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--s2",
+    "--ui-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "trailing",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "With Trailing Action",
+    "With Steady Status"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/item.md",
+  "source": "import type { HTMLAttributes, ReactNode } from 'react'\n\nexport interface ItemProps extends HTMLAttributes<HTMLDivElement> {\n  leading?: ReactNode\n  trailing?: ReactNode\n}\n\n/** Align a media slot, content, and actions across one tonal row. */\nexport function Item({ leading, trailing, className, children, ...props }: ItemProps) {\n  return (\n    <div className={['item-row', className].filter(Boolean).join(' ')} {...props}>\n      {leading && <div className=\"item-media\">{leading}</div>}\n      <div className=\"xui-item-content\">{children}</div>\n      {trailing}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "item.tsx",
+      "type": "registry:file",
+      "content": "import type { HTMLAttributes, ReactNode } from 'react'\n\nexport interface ItemProps extends HTMLAttributes<HTMLDivElement> {\n  leading?: ReactNode\n  trailing?: ReactNode\n}\n\n/** Align a media slot, content, and actions across one tonal row. */\nexport function Item({ leading, trailing, className, children, ...props }: ItemProps) {\n  return (\n    <div className={['item-row', className].filter(Boolean).join(' ')} {...props}>\n      {leading && <div className=\"item-media\">{leading}</div>}\n      <div className=\"xui-item-content\">{children}</div>\n      {trailing}\n    </div>\n  )\n}\n",
+      "integrity": "bc4b140ece4386014bd1c507df00940ad0c534b8172acf5833c2db00f330a18d"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Item } from 'webxui/item'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Item>Item</Item>\n  )\n}",
+      "source": "import { Item } from '@/components/ui/item'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Item>Item</Item>\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "name": "refraction-stage",
+  "title": "Atmospheric Refraction Stage",
+  "description": "Float translucent content over a dotted atmosphere with drifting accent motes.",
+  "exportName": "RefractionStage",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "3",
+    "4"
+  ],
+  "exports": [
+    "RefractionStage"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "refraction",
+    "stage"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--card-r-outer",
+    "--m-blur",
+    "--m-canvas",
+    "--m-dot-col",
+    "--m-dot-grid",
+    "--m-glass-bg",
+    "--m-grain",
+    "--m-grain-svg",
+    "--m-sat",
+    "--m-shadow-card",
+    "--r-gap",
+    "--r-inner",
+    "--r-outer",
+    "--s2",
+    "--s5",
+    "--space-card",
+    "--ui-c1",
+    "--ui-c2",
+    "--ui-c3",
+    "--ui-shadow-card"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "'Frosted acrylic'",
+      "required": false
+    },
+    {
+      "name": "animated",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Refraction stage'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Glass Card over Motes"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/refraction-stage.md",
+  "source": "import type { ReactNode } from 'react'\n\nexport interface RefractionStageProps {\n  children?: ReactNode\n  animated?: boolean\n  label?: string\n}\n\n/** Float translucent content over a dotted atmosphere with drifting accent motes. */\nexport function RefractionStage({\n  children = 'Frosted acrylic',\n  animated = true,\n  label = 'Refraction stage',\n}: RefractionStageProps) {\n  return (\n    <section className=\"xui-refraction\" data-animated={animated} aria-label={label}>\n      <div className=\"xui-refraction-decor\" aria-hidden=\"true\">\n        <i />\n        <i />\n        <i />\n      </div>\n      <div className=\"xui-refraction-glass\">{children}</div>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "refraction-stage.tsx",
+      "type": "registry:file",
+      "content": "import type { ReactNode } from 'react'\n\nexport interface RefractionStageProps {\n  children?: ReactNode\n  animated?: boolean\n  label?: string\n}\n\n/** Float translucent content over a dotted atmosphere with drifting accent motes. */\nexport function RefractionStage({\n  children = 'Frosted acrylic',\n  animated = true,\n  label = 'Refraction stage',\n}: RefractionStageProps) {\n  return (\n    <section className=\"xui-refraction\" data-animated={animated} aria-label={label}>\n      <div className=\"xui-refraction-decor\" aria-hidden=\"true\">\n        <i />\n        <i />\n        <i />\n      </div>\n      <div className=\"xui-refraction-glass\">{children}</div>\n    </section>\n  )\n}\n",
+      "integrity": "eee11dde0c195cba37e9d5e507c4c1575bf33a4c6ccd58bf50713432cae8f3b6"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { RefractionStage } from 'webxui/refraction-stage'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <RefractionStage label={\"Refraction stage\"}>Atmospheric Refraction Stage</RefractionStage>\n  )\n}",
+      "source": "import { RefractionStage } from '@/components/ui/refraction-stage'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <RefractionStage label={\"Refraction stage\"}>Atmospheric Refraction Stage</RefractionStage>\n  )\n}"
+    }
+  ]
+}

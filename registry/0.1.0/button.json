@@ -1,0 +1,187 @@
+{
+  "name": "button",
+  "title": "Button",
+  "description": "Triggers an action. Set type to submit explicitly to submit a form.",
+  "exportName": "Button",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Button"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "actions",
+    "button"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--dur-snap",
+    "--ease-snap",
+    "--fs-body",
+    "--fs-label",
+    "--pill-r",
+    "--s4",
+    "--s5",
+    "--s6",
+    "--ui-acc",
+    "--ui-acc-hover",
+    "--ui-acc-ink",
+    "--ui-bad",
+    "--ui-bad-ink",
+    "--ui-bad-on",
+    "--ui-bad-soft",
+    "--ui-dis-bg",
+    "--ui-dis-ink",
+    "--ui-good-ink",
+    "--ui-good-soft",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri",
+    "--ui-pri-hover",
+    "--ui-pri-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-pri-text",
+    "--ui-shadow-btn"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "variant",
+      "type": "ButtonVariant | undefined",
+      "description": "Uses a semantic tone from the active theme.",
+      "default": "'primary'",
+      "options": [
+        "link",
+        "good",
+        "primary",
+        "accent",
+        "tertiary",
+        "quaternary",
+        "outline",
+        "secondary",
+        "soft",
+        "ghost",
+        "danger"
+      ],
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "ButtonSize | undefined",
+      "description": "Selects the button dimensions.",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs"
+      ],
+      "required": false
+    },
+    {
+      "name": "pill",
+      "type": "boolean | undefined",
+      "description": "Uses the pill radius regardless of the default shape.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"button\" | \"submit\" | \"reset\" | undefined",
+      "default": "'button'",
+      "options": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "A native button supports Enter and Space.",
+    "Provide an accessible name for icon-only actions.",
+    "Native disabled buttons are skipped during keyboard navigation."
+  ],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "link",
+        "good",
+        "primary",
+        "accent",
+        "tertiary",
+        "quaternary",
+        "outline",
+        "secondary",
+        "soft",
+        "ghost",
+        "danger"
+      ]
+    },
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "All Variants",
+    "Sizes & Pill",
+    "Save / Copy Tick"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/button.md",
+  "source": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\n\nexport type ButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'accent'\n  | 'tertiary'\n  | 'quaternary'\n  | 'soft'\n  | 'ghost'\n  | 'outline'\n  | 'link'\n  | 'danger'\n  | 'good'\nexport type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'\n\nexport interface ButtonProps extends ComponentPropsWithoutRef<'button'> {\n  /** Uses a semantic tone from the active theme. */\n  variant?: ButtonVariant\n  /** Selects the button dimensions. */\n  size?: ButtonSize\n  /** Uses the pill radius regardless of the default shape. */\n  pill?: boolean\n}\n\n/** Triggers an action. Set type to submit explicitly to submit a form. */\nexport const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(\n  { variant = 'primary', size = 'md', pill, type = 'button', className, ...props },\n  ref,\n) {\n  const classes = [\n    'btn',\n    'btn-' + variant,\n    size !== 'md' && 'btn-' + size,\n    pill && 'btn-pill',\n    className,\n  ].filter(Boolean)\n\n  return <button ref={ref} {...props} type={type} className={classes.join(' ')} />\n})\n",
+  "files": [
+    {
+      "path": "button.tsx",
+      "type": "registry:file",
+      "content": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\n\nexport type ButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'accent'\n  | 'tertiary'\n  | 'quaternary'\n  | 'soft'\n  | 'ghost'\n  | 'outline'\n  | 'link'\n  | 'danger'\n  | 'good'\nexport type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'\n\nexport interface ButtonProps extends ComponentPropsWithoutRef<'button'> {\n  /** Uses a semantic tone from the active theme. */\n  variant?: ButtonVariant\n  /** Selects the button dimensions. */\n  size?: ButtonSize\n  /** Uses the pill radius regardless of the default shape. */\n  pill?: boolean\n}\n\n/** Triggers an action. Set type to submit explicitly to submit a form. */\nexport const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(\n  { variant = 'primary', size = 'md', pill, type = 'button', className, ...props },\n  ref,\n) {\n  const classes = [\n    'btn',\n    'btn-' + variant,\n    size !== 'md' && 'btn-' + size,\n    pill && 'btn-pill',\n    className,\n  ].filter(Boolean)\n\n  return <button ref={ref} {...props} type={type} className={classes.join(' ')} />\n})\n",
+      "integrity": "e2730c8d5a275510bfc88a064242d9462aaf855e364963fd169d2cf4059daf44"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Button } from 'webxui/button'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Button\n      variant={\"primary\"}\n      size={\"md\"}\n      disabled={false}\n      pill={false}\n    >Save changes</Button>\n  )\n}",
+      "source": "import { Button } from '@/components/ui/button'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Button\n      variant={\"primary\"}\n      size={\"md\"}\n      disabled={false}\n      pill={false}\n    >Save changes</Button>\n  )\n}"
+    }
+  ]
+}

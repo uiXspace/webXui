@@ -1,0 +1,115 @@
+{
+  "name": "skeleton",
+  "title": "Skeleton",
+  "description": "Indicates where loading content will appear without announcing each shape.",
+  "exportName": "Skeleton",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Skeleton"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "overlays",
+    "skeleton"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--s2",
+    "--s4",
+    "--s5"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "variant",
+      "type": "\"circle\" | \"line\" | \"block\" | undefined",
+      "description": "Suggests the appearance of the loading content.",
+      "default": "'line'",
+      "options": [
+        "circle",
+        "line",
+        "block"
+      ],
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+      "description": "Chooses the visual density of the placeholder.",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "circle",
+        "line",
+        "block"
+      ]
+    },
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Skeleton ↔ Content",
+    "Horizontal Wipe Handoff"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/skeleton.md",
+  "source": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface SkeletonProps extends ComponentPropsWithoutRef<'span'> {\n  /** Suggests the appearance of the loading content. */\n  variant?: 'line' | 'block' | 'circle'\n  /** Chooses the visual density of the placeholder. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\n/** Indicates where loading content will appear without announcing each shape. */\nexport function Skeleton({ variant = 'line', size = 'md', className, ...props }: SkeletonProps) {\n  return (\n    <span\n      {...props}\n      aria-hidden=\"true\"\n      className={['skel', 'wx-skeleton', className].filter(Boolean).join(' ')}\n      data-variant={variant}\n      data-size={size}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "skeleton.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface SkeletonProps extends ComponentPropsWithoutRef<'span'> {\n  /** Suggests the appearance of the loading content. */\n  variant?: 'line' | 'block' | 'circle'\n  /** Chooses the visual density of the placeholder. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\n/** Indicates where loading content will appear without announcing each shape. */\nexport function Skeleton({ variant = 'line', size = 'md', className, ...props }: SkeletonProps) {\n  return (\n    <span\n      {...props}\n      aria-hidden=\"true\"\n      className={['skel', 'wx-skeleton', className].filter(Boolean).join(' ')}\n      data-variant={variant}\n      data-size={size}\n    />\n  )\n}\n",
+      "integrity": "4fd24cae05010046a654860fe6fcb942763e87fcc7fee5eff73f6517da7c2b5c"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Skeleton } from 'webxui/skeleton'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Skeleton variant={\"line\"} size={\"md\"}>Skeleton</Skeleton>\n  )\n}",
+      "source": "import { Skeleton } from '@/components/ui/skeleton'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Skeleton variant={\"line\"} size={\"md\"}>Skeleton</Skeleton>\n  )\n}"
+    }
+  ]
+}

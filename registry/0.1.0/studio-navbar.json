@@ -1,0 +1,138 @@
+{
+  "name": "studio-navbar",
+  "title": "Studio Command Header",
+  "description": "Arranges the studio brand, destinations, and frequent workspace actions in a compact header.",
+  "exportName": "StudioNavbar",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "3",
+    "4"
+  ],
+  "exports": [
+    "StudioNavbar"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "bottom-nav",
+    "button",
+    "icon-button"
+  ],
+  "tags": [
+    "navigation",
+    "studio",
+    "navbar"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-outer",
+    "--dur-glide",
+    "--ease-glide",
+    "--pill-r",
+    "--s2",
+    "--s3",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "brand",
+      "type": "ReactNode",
+      "description": "Renders the brand name or home link.",
+      "required": true
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "description": "Adds optional context next to the studio name.",
+      "required": false
+    },
+    {
+      "name": "navigation",
+      "type": "BottomNavProps",
+      "description": "Configures the studio navigation links and current view.",
+      "required": true
+    },
+    {
+      "name": "onSearch",
+      "type": "(() => void) | undefined",
+      "description": "Opens the studio search.",
+      "required": false
+    },
+    {
+      "name": "onThemeToggle",
+      "type": "(() => void) | undefined",
+      "description": "Switches the current theme.",
+      "required": false
+    },
+    {
+      "name": "onNotifications",
+      "type": "(() => void) | undefined",
+      "description": "Opens the notification inbox.",
+      "required": false
+    },
+    {
+      "name": "notificationCount",
+      "type": "number | undefined",
+      "description": "Announces the unread notification count.",
+      "default": "0",
+      "required": false
+    },
+    {
+      "name": "profile",
+      "type": "ReactNode",
+      "description": "Supplies an avatar or profile trigger.",
+      "required": false
+    },
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "description": "Supplies the main action, such as creating a project.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Full Studio Bar"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/studio-navbar.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { BottomNav, type BottomNavProps } from './bottom-nav.js'\nimport { Button } from './button.js'\nimport { IconButton } from './icon-button.js'\n\nexport interface StudioNavbarProps extends ComponentPropsWithoutRef<'header'> {\n  /** Renders the brand name or home link. */\n  brand: ReactNode\n  /** Adds optional context next to the studio name. */\n  subtitle?: ReactNode\n  /** Configures the studio navigation links and current view. */\n  navigation: BottomNavProps\n  /** Opens the studio search. */\n  onSearch?: () => void\n  /** Switches the current theme. */\n  onThemeToggle?: () => void\n  /** Opens the notification inbox. */\n  onNotifications?: () => void\n  /** Announces the unread notification count. */\n  notificationCount?: number\n  /** Supplies an avatar or profile trigger. */\n  profile?: ReactNode\n  /** Supplies the main action, such as creating a project. */\n  action?: ReactNode\n}\n\n/** Arranges the studio brand, destinations, and frequent workspace actions in a compact header. */\nexport function StudioNavbar({\n  brand,\n  subtitle,\n  navigation,\n  onSearch,\n  onThemeToggle,\n  onNotifications,\n  notificationCount = 0,\n  profile,\n  action,\n  children,\n  className,\n  ...props\n}: StudioNavbarProps) {\n  return (\n    <header {...props} className={['wx-studio-navbar', className].filter(Boolean).join(' ')}>\n      <div className=\"wx-studio-brand\">\n        <strong>{brand}</strong>\n        {subtitle != null && <small>{subtitle}</small>}\n      </div>\n      <BottomNav aria-label=\"Studio navigation\" {...navigation} />\n      <div className=\"wx-studio-actions\">\n        {onSearch && (\n          <Button variant=\"ghost\" size=\"sm\" onClick={onSearch}>\n            Search\n          </Button>\n        )}\n        {onThemeToggle && (\n          <IconButton aria-label=\"Switch theme\" size=\"sm\" pill onClick={onThemeToggle}>\n            ◐\n          </IconButton>\n        )}\n        {onNotifications && (\n          <IconButton\n            aria-label={`Notifications${notificationCount > 0 ? `, ${notificationCount} unread` : ''}`}\n            size=\"sm\"\n            onClick={onNotifications}\n          >\n            {notificationCount > 0 ? notificationCount : '○'}\n          </IconButton>\n        )}\n        {profile}\n        {action}\n        {children}\n      </div>\n    </header>\n  )\n}\n",
+  "files": [
+    {
+      "path": "studio-navbar.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { BottomNav, type BottomNavProps } from './bottom-nav.js'\nimport { Button } from './button.js'\nimport { IconButton } from './icon-button.js'\n\nexport interface StudioNavbarProps extends ComponentPropsWithoutRef<'header'> {\n  /** Renders the brand name or home link. */\n  brand: ReactNode\n  /** Adds optional context next to the studio name. */\n  subtitle?: ReactNode\n  /** Configures the studio navigation links and current view. */\n  navigation: BottomNavProps\n  /** Opens the studio search. */\n  onSearch?: () => void\n  /** Switches the current theme. */\n  onThemeToggle?: () => void\n  /** Opens the notification inbox. */\n  onNotifications?: () => void\n  /** Announces the unread notification count. */\n  notificationCount?: number\n  /** Supplies an avatar or profile trigger. */\n  profile?: ReactNode\n  /** Supplies the main action, such as creating a project. */\n  action?: ReactNode\n}\n\n/** Arranges the studio brand, destinations, and frequent workspace actions in a compact header. */\nexport function StudioNavbar({\n  brand,\n  subtitle,\n  navigation,\n  onSearch,\n  onThemeToggle,\n  onNotifications,\n  notificationCount = 0,\n  profile,\n  action,\n  children,\n  className,\n  ...props\n}: StudioNavbarProps) {\n  return (\n    <header {...props} className={['wx-studio-navbar', className].filter(Boolean).join(' ')}>\n      <div className=\"wx-studio-brand\">\n        <strong>{brand}</strong>\n        {subtitle != null && <small>{subtitle}</small>}\n      </div>\n      <BottomNav aria-label=\"Studio navigation\" {...navigation} />\n      <div className=\"wx-studio-actions\">\n        {onSearch && (\n          <Button variant=\"ghost\" size=\"sm\" onClick={onSearch}>\n            Search\n          </Button>\n        )}\n        {onThemeToggle && (\n          <IconButton aria-label=\"Switch theme\" size=\"sm\" pill onClick={onThemeToggle}>\n            ◐\n          </IconButton>\n        )}\n        {onNotifications && (\n          <IconButton\n            aria-label={`Notifications${notificationCount > 0 ? `, ${notificationCount} unread` : ''}`}\n            size=\"sm\"\n            onClick={onNotifications}\n          >\n            {notificationCount > 0 ? notificationCount : '○'}\n          </IconButton>\n        )}\n        {profile}\n        {action}\n        {children}\n      </div>\n    </header>\n  )\n}\n",
+      "integrity": "bdbfa9485b02f0ca1d78cfffe869eb1670d4b78199bb1a70a7dd78f965d67377"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { StudioNavbar } from 'webxui/studio-navbar'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <StudioNavbar brand={\"Studio\"} navigation={{\"items\":[{\"value\":\"overview\",\"label\":\"Overview\",\"icon\":\"⌂\"},{\"value\":\"activity\",\"label\":\"Activity\",\"icon\":\"◷\"},{\"value\":\"settings\",\"label\":\"Settings\",\"icon\":\"⚙\"}],\"defaultValue\":\"overview\"}} />\n  )\n}",
+      "source": "import { StudioNavbar } from '@/components/ui/studio-navbar'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <StudioNavbar brand={\"Studio\"} navigation={{\"items\":[{\"value\":\"overview\",\"label\":\"Overview\",\"icon\":\"⌂\"},{\"value\":\"activity\",\"label\":\"Activity\",\"icon\":\"◷\"},{\"value\":\"settings\",\"label\":\"Settings\",\"icon\":\"⚙\"}],\"defaultValue\":\"overview\"}} />\n  )\n}"
+    }
+  ]
+}

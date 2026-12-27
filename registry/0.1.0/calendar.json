@@ -1,0 +1,216 @@
+{
+  "name": "calendar",
+  "title": "Calendar",
+  "description": "Selects a single date or range in an accessible, keyboard-navigable calendar grid.",
+  "exportName": "Calendar",
+  "category": "dates",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Calendar"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "icon-button"
+  ],
+  "tags": [
+    "dates",
+    "calendar"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--ease-glide",
+    "--fs-caption",
+    "--fs-label",
+    "--s2",
+    "--s3",
+    "--s4",
+    "--s5",
+    "--select-chevron",
+    "--ui-acc-soft",
+    "--ui-acc-soft-ink",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-pri-text",
+    "--ui-shadow-card",
+    "--ui-subtle"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "month",
+      "type": "Date | undefined",
+      "description": "Sets the displayed month in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultMonth",
+      "type": "Date | undefined",
+      "description": "Sets the initial month when no controlled month is provided.",
+      "required": false
+    },
+    {
+      "name": "onMonthChange",
+      "type": "((month: Date) => void) | undefined",
+      "description": "Receives the first day of a newly visible month.",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "((date: Date) => boolean) | undefined",
+      "description": "Disables selection for any date matching the predicate.",
+      "required": false
+    },
+    {
+      "name": "min",
+      "type": "Date | undefined",
+      "description": "Disallows dates before this day.",
+      "required": false
+    },
+    {
+      "name": "max",
+      "type": "Date | undefined",
+      "description": "Disallows dates after this day.",
+      "required": false
+    },
+    {
+      "name": "locale",
+      "type": "string | undefined",
+      "description": "Controls the calendar labels, weekday headings, and formatted selection.",
+      "required": false
+    },
+    {
+      "name": "weekStartsOn",
+      "type": "0 | 1 | 6 | 2 | 3 | 4 | 5 | undefined",
+      "description": "Chooses the first column of the week, with Sunday represented by 0.",
+      "default": "0",
+      "options": [
+        0,
+        1,
+        6,
+        2,
+        3,
+        4,
+        5
+      ],
+      "required": false
+    },
+    {
+      "name": "hideFooter",
+      "type": "boolean | undefined",
+      "description": "Hides the selection readout and Today/Clear actions.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "mode",
+      "type": "\"single\" | \"range\" | undefined",
+      "options": [
+        "single",
+        "range"
+      ],
+      "required": false
+    },
+    {
+      "name": "selected",
+      "type": "Date | DateRange | null | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultSelected",
+      "type": "Date | DateRange | null | undefined",
+      "required": false
+    },
+    {
+      "name": "onSelect",
+      "type": "((date: Date | null) => void) | ((range: DateRange | null) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "presets",
+      "type": "readonly CalendarRangePreset[] | undefined",
+      "description": "Provides shortcuts to commonly selected ranges.",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "The date grid uses a roving tab stop.",
+    "Use arrow keys to move by day or week, Home and End to move within a week, and Page Up or Page Down to move by month.",
+    "Select a date with Enter or Space. Disabled dates cannot be selected."
+  ],
+  "variants": [
+    {
+      "property": "mode",
+      "options": [
+        "single",
+        "range"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Date Range",
+    "Single Date",
+    "With Quick Presets"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/calendar.md",
+  "source": "import {\n  useEffect,\n  useId,\n  useMemo,\n  useRef,\n  useState,\n  type ComponentPropsWithoutRef,\n  type KeyboardEvent,\n} from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\nimport { IconButton } from './icon-button.js'\n\nexport interface DateRange {\n  from: Date\n  to?: Date\n}\n\nexport interface CalendarRangePreset {\n  /** Gives the shortcut a visible and accessible name. */\n  label: string\n  /** Sets both dates, navigating to the first month in the range. */\n  range: Required<DateRange>\n}\n\ninterface CalendarOptions extends Omit<ComponentPropsWithoutRef<'div'>, 'onSelect'> {\n  /** Sets the displayed month in controlled mode. */\n  month?: Date\n  /** Sets the initial month when no controlled month is provided. */\n  defaultMonth?: Date\n  /** Receives the first day of a newly visible month. */\n  onMonthChange?: (month: Date) => void\n  /** Disables selection for any date matching the predicate. */\n  disabled?: (date: Date) => boolean\n  /** Disallows dates before this day. */\n  min?: Date\n  /** Disallows dates after this day. */\n  max?: Date\n  /** Controls the calendar labels, weekday headings, and formatted selection. */\n  locale?: string\n  /** Chooses the first column of the week, with Sunday represented by 0. */\n  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6\n  /** Hides the selection readout and Today/Clear actions. */\n  hideFooter?: boolean\n}\n\ntype SingleSelection = {\n  mode?: 'single'\n  selected?: Date | null\n  defaultSelected?: Date | null\n  onSelect?: (date: Date | null) => void\n  presets?: never\n}\n\ntype RangeSelection = {\n  mode: 'range'\n  selected?: DateRange | null\n  defaultSelected?: DateRange | null\n  onSelect?: (range: DateRange | null) => void\n  /** Provides shortcuts to commonly selected ranges. */\n  presets?: readonly CalendarRangePreset[]\n}\n\nexport type CalendarProps = CalendarOptions & (SingleSelection | RangeSelection)\n\nfunction dateAt(year: number, month: number, day = 1) {\n  const date = new Date(0)\n  date.setFullYear(year, month, day)\n  date.setHours(0, 0, 0, 0)\n  return date\n}\n\nfunction addDays(date: Date, offset: number) {\n  return dateAt(date.getFullYear(), date.getMonth(), date.getDate() + offset)\n}\n\nfunction addMonths(date: Date, offset: number) {\n  const year = date.getFullYear()\n  const month = date.getMonth() + offset\n  const lastDay = dateAt(year, month + 1, 0).getDate()\n  return dateAt(year, month, Math.min(lastDay, date.getDate()))\n}\n\nfunction dateKey(date: Date) {\n  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`\n}\n\nfunction sameDay(a: Date, b: Date) {\n  return dateKey(a) === dateKey(b)\n}\n\nfunction sameMonth(a: Date, b: Date) {\n  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()\n}\n\n/** Selects a single date or range in an accessible, keyboard-navigable calendar grid. */\nexport function Calendar({\n  mode,\n  selected,\n  defaultSelected,\n  onSelect,\n  month,\n  defaultMonth,\n  onMonthChange,\n  disabled,\n  min,\n  max,\n  locale,\n  weekStartsOn = 0,\n  hideFooter = false,\n  presets,\n  className,\n  ...props\n}: CalendarProps) {\n  const id = useId()\n  const grid = useRef<HTMLDivElement>(null)\n  const focusNextPaint = useRef(false)\n  const [today] = useState(() => addDays(new Date(), 0))\n  const initialSelection = selected ?? defaultSelected\n  const firstDate = initialSelection instanceof Date ? initialSelection : initialSelection?.from\n  const requestedDate = defaultMonth ?? firstDate ?? today\n  const initialDate =\n    min && requestedDate < min ? min : max && requestedDate > max ? max : requestedDate\n  const [visible, setVisible] = useControllable(month, initialDate, onMonthChange)\n  const [selection, setSelection] = useControllable<Date | DateRange | null>(\n    selected,\n    defaultSelected ?? null,\n  )\n  const [focus, setFocus] = useState<Date | undefined>(undefined)\n  const [hover, setHover] = useState<Date | undefined>(undefined)\n  const year = visible.getFullYear()\n  const monthIndex = visible.getMonth()\n  const first = dateAt(year, monthIndex)\n  const leading = (first.getDay() - weekStartsOn + 7) % 7\n  const days = Array.from({ length: 42 }, (_, index) => addDays(first, index - leading))\n  const range = selection && !(selection instanceof Date) ? orderRange(selection) : null\n  const chosenDate = selection instanceof Date ? selection : range?.from\n  const focusedDate =\n    [focus, chosenDate, today].find(\n      (date): date is Date => date != null && sameMonth(date, first),\n    ) ?? first\n  const focusKey = dateKey(focusedDate)\n  const minDay = min && addDays(min, 0)\n  const maxDay = max && addDays(max, 0)\n  const previousMonth = dateAt(year, monthIndex - 1)\n  const nextMonth = dateAt(year, monthIndex + 1)\n  const firstYear = Math.min(year, min?.getFullYear() ?? today.getFullYear() - 100)\n  const lastYear = Math.max(year, max?.getFullYear() ?? today.getFullYear() + 100)\n  const format = useMemo(\n    () => ({\n      month: new Intl.DateTimeFormat(locale, { month: 'short' }),\n      monthYear: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),\n      monthFull: new Intl.DateTimeFormat(locale, { month: 'long' }),\n      weekday: new Intl.DateTimeFormat(locale, { weekday: 'short' }),\n      weekdayFull: new Intl.DateTimeFormat(locale, { weekday: 'long' }),\n      day: new Intl.DateTimeFormat(locale, { dateStyle: 'full' }),\n      selection: new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }),\n    }),\n    [locale],\n  )\n\n  useEffect(() => {\n    if (!focusNextPaint.current) return\n    focusNextPaint.current = false\n    const target = [\n      ...(grid.current?.querySelectorAll<HTMLButtonElement>('[data-cal-date]') ?? []),\n    ].find((button) => button.dataset.calDate === focusKey)\n    target?.focus()\n  }, [focusKey, year, monthIndex])\n\n  function unavailable(date: Date) {\n    return Boolean((minDay && date < minDay) || (maxDay && date > maxDay) || disabled?.(date))\n  }\n\n  function inBounds(date: Date) {\n    return (\n      (!minDay || dateAt(date.getFullYear(), date.getMonth() + 1, 0) >= minDay) &&\n      (!maxDay || date <= maxDay)\n    )\n  }\n\n  function navigate(date: Date, restoreFocus = false) {\n    if (minDay && date < minDay) date = minDay\n    if (maxDay && date > maxDay) date = maxDay\n    if (!sameDay(date, focusedDate)) focusNextPaint.current = restoreFocus\n    setFocus(date)\n    setHover(undefined)\n    if (!sameMonth(date, first)) setVisible(dateAt(date.getFullYear(), date.getMonth()))\n  }\n\n  function selectDate(date: Date) {\n    if (unavailable(date)) return\n    if (mode !== 'range') {\n      setSelection(date)\n      onSelect?.(date)\n    } else {\n      const updated =\n        !range || range.to ? { from: date } : orderRange({ from: range.from, to: date })\n      setSelection(updated)\n      onSelect?.(updated)\n    }\n    navigate(date, !sameMonth(date, first))\n  }\n\n  function keyboard(event: KeyboardEvent<HTMLButtonElement>, date: Date) {\n    const direction = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1\n    const weekday = (date.getDay() - weekStartsOn + 7) % 7\n    let nextDate: Date\n    switch (event.key) {\n      case 'ArrowLeft':\n        nextDate = addDays(date, -direction)\n        break\n      case 'ArrowRight':\n        nextDate = addDays(date, direction)\n        break\n      case 'ArrowUp':\n        nextDate = addDays(date, -7)\n        break\n      case 'ArrowDown':\n        nextDate = addDays(date, 7)\n        break\n      case 'Home':\n        nextDate = addDays(date, -weekday)\n        break\n      case 'End':\n        nextDate = addDays(date, 6 - weekday)\n        break\n      case 'PageUp':\n        nextDate = addMonths(date, event.shiftKey ? -12 : -1)\n        break\n      case 'PageDown':\n        nextDate = addMonths(date, event.shiftKey ? 12 : 1)\n        break\n      default:\n        return\n    }\n    event.preventDefault()\n    navigate(nextDate, true)\n  }\n\n  const monthLabel = format.monthYear.format(first)\n  const readout = !chosenDate\n    ? 'No date selected'\n    : range?.to\n      ? format.selection.formatRange(range.from, range.to)\n      : `${format.selection.format(chosenDate)}${range ? ' – …' : ''}`\n\n  return (\n    <div {...props} className={['cal-widget', 'wx-calendar', className].filter(Boolean).join(' ')}>\n      {mode === 'range' && !!presets?.length && (\n        <div className=\"wx-calendar-presets\" role=\"group\" aria-label=\"Date range presets\">\n          {presets.map((preset) => {\n            const start = addDays(preset.range.from, 0)\n            const end = addDays(preset.range.to, 0)\n            const next = orderRange({ from: start, to: end })\n            const active =\n              !!range?.to && sameDay(range.from, next.from) && sameDay(range.to, next.to)\n            return (\n              <Button\n                key={preset.label}\n                variant=\"soft\"\n                size=\"xs\"\n                aria-pressed={active}\n                disabled={unavailable(start) || unavailable(end)}\n                onClick={() => {\n                  setSelection(next)\n                  onSelect?.(next)\n                  navigate(next.from)\n                }}\n              >\n                {preset.label}\n              </Button>\n            )\n          })}\n        </div>\n      )}\n      <div className=\"cal-head\">\n        <IconButton\n          size=\"xs\"\n          aria-label=\"Previous month\"\n          disabled={!inBounds(previousMonth)}\n          onClick={() => navigate(previousMonth)}\n        >\n          ‹\n        </IconButton>\n        <div className=\"cal-title-pickers\">\n          <select\n            className=\"cal-mini-sel\"\n            aria-label=\"Month\"\n            value={monthIndex}\n            onChange={(event) => navigate(dateAt(year, Number(event.target.value)))}\n          >\n            {Array.from({ length: 12 }, (_, index) => {\n              const date = dateAt(year, index)\n              return (\n                <option\n                  key={index}\n                  value={index}\n                  disabled={!inBounds(date)}\n                  aria-label={format.monthFull.format(date)}\n                >\n                  {format.month.format(date)}\n                </option>\n              )\n            })}\n          </select>\n          <select\n            className=\"cal-mini-sel\"\n            aria-label=\"Year\"\n            value={year}\n            onChange={(event) => navigate(dateAt(Number(event.target.value), monthIndex))}\n          >\n            {Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index).map(\n              (value) => (\n                <option key={value} value={value}>\n                  {value}\n                </option>\n              ),\n            )}\n          </select>\n        </div>\n        <IconButton\n          size=\"xs\"\n          aria-label=\"Next month\"\n          disabled={!inBounds(nextMonth)}\n          onClick={() => navigate(nextMonth)}\n        >\n          ›\n        </IconButton>\n      </div>\n      <div id={id} className=\"wx-calendar-month\" aria-live=\"polite\">\n        {monthLabel}\n      </div>\n      <div\n        role=\"grid\"\n        aria-labelledby={id}\n        aria-multiselectable={mode === 'range' ? true : undefined}\n        ref={grid}\n        className=\"wx-calendar-grid\"\n        onPointerLeave={() => setHover(undefined)}\n      >\n        <div role=\"row\" className=\"cal-dow-row\">\n          {days.slice(0, 7).map((date) => (\n            <span\n              key={dateKey(date)}\n              role=\"columnheader\"\n              className=\"cal-dow\"\n              aria-label={format.weekdayFull.format(date)}\n            >\n              {format.weekday.format(date)}\n            </span>\n          ))}\n        </div>\n        {Array.from({ length: 6 }, (_, week) => (\n          <div role=\"row\" className=\"wx-calendar-week\" key={week}>\n            {days.slice(week * 7, week * 7 + 7).map((date) => {\n              const isStart = Boolean(chosenDate && sameDay(date, chosenDate))\n              const isEnd = Boolean(range?.to && sameDay(date, range.to))\n              const isBetween = Boolean(range?.to && date > range.from && date < range.to)\n              const inPreview = Boolean(\n                range &&\n                !range.to &&\n                hover &&\n                date > (hover < range.from ? hover : range.from) &&\n                date <= (hover < range.from ? range.from : hover),\n              )\n              const blocked = unavailable(date)\n              const isToday = sameDay(date, today)\n              const classes = [\n                'cal-day',\n                !sameMonth(date, first) && 'is-outside',\n                isToday && 'is-today',\n                (isStart || isEnd) && 'is-selected',\n                range && isStart && 'is-range-start',\n                isEnd && 'is-range-end',\n                isBetween && 'in-range',\n                inPreview && 'in-preview',\n              ]\n              return (\n                <div\n                  role=\"gridcell\"\n                  key={dateKey(date)}\n                  aria-selected={isStart || isEnd || isBetween}\n                  aria-disabled={blocked || undefined}\n                >\n                  <button\n                    type=\"button\"\n                    className={classes.filter(Boolean).join(' ')}\n                    data-cal-date={dateKey(date)}\n                    aria-label={format.day.format(date)}\n                    aria-current={isToday ? 'date' : undefined}\n                    aria-disabled={blocked || undefined}\n                    data-wx-autofocus={sameDay(date, focusedDate) ? '' : undefined}\n                    tabIndex={sameDay(date, focusedDate) ? 0 : -1}\n                    onPointerEnter={() => !blocked && setHover(date)}\n                    onClick={() => selectDate(date)}\n                    onKeyDown={(event) => keyboard(event, date)}\n                  >\n                    {date.getDate()}\n                  </button>\n                </div>\n              )\n            })}\n          </div>\n        ))}\n      </div>\n      {!hideFooter && (\n        <div className=\"cal-foot\">\n          <output className=\"cal-readout\">{readout}</output>\n          <div className=\"cal-foot-btns\">\n            <Button\n              size=\"xs\"\n              variant=\"secondary\"\n              onClick={() => navigate(today)}\n              disabled={!inBounds(today)}\n            >\n              Today\n            </Button>\n            <Button\n              size=\"xs\"\n              variant=\"ghost\"\n              onClick={() => {\n                setSelection(null)\n                onSelect?.(null)\n                setHover(undefined)\n              }}\n              disabled={!selection}\n            >\n              Clear\n            </Button>\n          </div>\n        </div>\n      )}\n    </div>\n  )\n}\n\nfunction orderRange(range: Required<DateRange>): Required<DateRange>\nfunction orderRange(range: DateRange): DateRange\nfunction orderRange({ from, to }: DateRange): DateRange {\n  return to && to < from ? { from: to, to: from } : { from, to }\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "calendar.tsx",
+      "type": "registry:file",
+      "content": "import {\n  useEffect,\n  useId,\n  useMemo,\n  useRef,\n  useState,\n  type ComponentPropsWithoutRef,\n  type KeyboardEvent,\n} from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\nimport { IconButton } from './icon-button.js'\n\nexport interface DateRange {\n  from: Date\n  to?: Date\n}\n\nexport interface CalendarRangePreset {\n  /** Gives the shortcut a visible and accessible name. */\n  label: string\n  /** Sets both dates, navigating to the first month in the range. */\n  range: Required<DateRange>\n}\n\ninterface CalendarOptions extends Omit<ComponentPropsWithoutRef<'div'>, 'onSelect'> {\n  /** Sets the displayed month in controlled mode. */\n  month?: Date\n  /** Sets the initial month when no controlled month is provided. */\n  defaultMonth?: Date\n  /** Receives the first day of a newly visible month. */\n  onMonthChange?: (month: Date) => void\n  /** Disables selection for any date matching the predicate. */\n  disabled?: (date: Date) => boolean\n  /** Disallows dates before this day. */\n  min?: Date\n  /** Disallows dates after this day. */\n  max?: Date\n  /** Controls the calendar labels, weekday headings, and formatted selection. */\n  locale?: string\n  /** Chooses the first column of the week, with Sunday represented by 0. */\n  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6\n  /** Hides the selection readout and Today/Clear actions. */\n  hideFooter?: boolean\n}\n\ntype SingleSelection = {\n  mode?: 'single'\n  selected?: Date | null\n  defaultSelected?: Date | null\n  onSelect?: (date: Date | null) => void\n  presets?: never\n}\n\ntype RangeSelection = {\n  mode: 'range'\n  selected?: DateRange | null\n  defaultSelected?: DateRange | null\n  onSelect?: (range: DateRange | null) => void\n  /** Provides shortcuts to commonly selected ranges. */\n  presets?: readonly CalendarRangePreset[]\n}\n\nexport type CalendarProps = CalendarOptions & (SingleSelection | RangeSelection)\n\nfunction dateAt(year: number, month: number, day = 1) {\n  const date = new Date(0)\n  date.setFullYear(year, month, day)\n  date.setHours(0, 0, 0, 0)\n  return date\n}\n\nfunction addDays(date: Date, offset: number) {\n  return dateAt(date.getFullYear(), date.getMonth(), date.getDate() + offset)\n}\n\nfunction addMonths(date: Date, offset: number) {\n  const year = date.getFullYear()\n  const month = date.getMonth() + offset\n  const lastDay = dateAt(year, month + 1, 0).getDate()\n  return dateAt(year, month, Math.min(lastDay, date.getDate()))\n}\n\nfunction dateKey(date: Date) {\n  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`\n}\n\nfunction sameDay(a: Date, b: Date) {\n  return dateKey(a) === dateKey(b)\n}\n\nfunction sameMonth(a: Date, b: Date) {\n  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()\n}\n\n/** Selects a single date or range in an accessible, keyboard-navigable calendar grid. */\nexport function Calendar({\n  mode,\n  selected,\n  defaultSelected,\n  onSelect,\n  month,\n  defaultMonth,\n  onMonthChange,\n  disabled,\n  min,\n  max,\n  locale,\n  weekStartsOn = 0,\n  hideFooter = false,\n  presets,\n  className,\n  ...props\n}: CalendarProps) {\n  const id = useId()\n  const grid = useRef<HTMLDivElement>(null)\n  const focusNextPaint = useRef(false)\n  const [today] = useState(() => addDays(new Date(), 0))\n  const initialSelection = selected ?? defaultSelected\n  const firstDate = initialSelection instanceof Date ? initialSelection : initialSelection?.from\n  const requestedDate = defaultMonth ?? firstDate ?? today\n  const initialDate =\n    min && requestedDate < min ? min : max && requestedDate > max ? max : requestedDate\n  const [visible, setVisible] = useControllable(month, initialDate, onMonthChange)\n  const [selection, setSelection] = useControllable<Date | DateRange | null>(\n    selected,\n    defaultSelected ?? null,\n  )\n  const [focus, setFocus] = useState<Date | undefined>(undefined)\n  const [hover, setHover] = useState<Date | undefined>(undefined)\n  const year = visible.getFullYear()\n  const monthIndex = visible.getMonth()\n  const first = dateAt(year, monthIndex)\n  const leading = (first.getDay() - weekStartsOn + 7) % 7\n  const days = Array.from({ length: 42 }, (_, index) => addDays(first, index - leading))\n  const range = selection && !(selection instanceof Date) ? orderRange(selection) : null\n  const chosenDate = selection instanceof Date ? selection : range?.from\n  const focusedDate =\n    [focus, chosenDate, today].find(\n      (date): date is Date => date != null && sameMonth(date, first),\n    ) ?? first\n  const focusKey = dateKey(focusedDate)\n  const minDay = min && addDays(min, 0)\n  const maxDay = max && addDays(max, 0)\n  const previousMonth = dateAt(year, monthIndex - 1)\n  const nextMonth = dateAt(year, monthIndex + 1)\n  const firstYear = Math.min(year, min?.getFullYear() ?? today.getFullYear() - 100)\n  const lastYear = Math.max(year, max?.getFullYear() ?? today.getFullYear() + 100)\n  const format = useMemo(\n    () => ({\n      month: new Intl.DateTimeFormat(locale, { month: 'short' }),\n      monthYear: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),\n      monthFull: new Intl.DateTimeFormat(locale, { month: 'long' }),\n      weekday: new Intl.DateTimeFormat(locale, { weekday: 'short' }),\n      weekdayFull: new Intl.DateTimeFormat(locale, { weekday: 'long' }),\n      day: new Intl.DateTimeFormat(locale, { dateStyle: 'full' }),\n      selection: new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }),\n    }),\n    [locale],\n  )\n\n  useEffect(() => {\n    if (!focusNextPaint.current) return\n    focusNextPaint.current = false\n    const target = [\n      ...(grid.current?.querySelectorAll<HTMLButtonElement>('[data-cal-date]') ?? []),\n    ].find((button) => button.dataset.calDate === focusKey)\n    target?.focus()\n  }, [focusKey, year, monthIndex])\n\n  function unavailable(date: Date) {\n    return Boolean((minDay && date < minDay) || (maxDay && date > maxDay) || disabled?.(date))\n  }\n\n  function inBounds(date: Date) {\n    return (\n      (!minDay || dateAt(date.getFullYear(), date.getMonth() + 1, 0) >= minDay) &&\n      (!maxDay || date <= maxDay)\n    )\n  }\n\n  function navigate(date: Date, restoreFocus = false) {\n    if (minDay && date < minDay) date = minDay\n    if (maxDay && date > maxDay) date = maxDay\n    if (!sameDay(date, focusedDate)) focusNextPaint.current = restoreFocus\n    setFocus(date)\n    setHover(undefined)\n    if (!sameMonth(date, first)) setVisible(dateAt(date.getFullYear(), date.getMonth()))\n  }\n\n  function selectDate(date: Date) {\n    if (unavailable(date)) return\n    if (mode !== 'range') {\n      setSelection(date)\n      onSelect?.(date)\n    } else {\n      const updated =\n        !range || range.to ? { from: date } : orderRange({ from: range.from, to: date })\n      setSelection(updated)\n      onSelect?.(updated)\n    }\n    navigate(date, !sameMonth(date, first))\n  }\n\n  function keyboard(event: KeyboardEvent<HTMLButtonElement>, date: Date) {\n    const direction = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1\n    const weekday = (date.getDay() - weekStartsOn + 7) % 7\n    let nextDate: Date\n    switch (event.key) {\n      case 'ArrowLeft':\n        nextDate = addDays(date, -direction)\n        break\n      case 'ArrowRight':\n        nextDate = addDays(date, direction)\n        break\n      case 'ArrowUp':\n        nextDate = addDays(date, -7)\n        break\n      case 'ArrowDown':\n        nextDate = addDays(date, 7)\n        break\n      case 'Home':\n        nextDate = addDays(date, -weekday)\n        break\n      case 'End':\n        nextDate = addDays(date, 6 - weekday)\n        break\n      case 'PageUp':\n        nextDate = addMonths(date, event.shiftKey ? -12 : -1)\n        break\n      case 'PageDown':\n        nextDate = addMonths(date, event.shiftKey ? 12 : 1)\n        break\n      default:\n        return\n    }\n    event.preventDefault()\n    navigate(nextDate, true)\n  }\n\n  const monthLabel = format.monthYear.format(first)\n  const readout = !chosenDate\n    ? 'No date selected'\n    : range?.to\n      ? format.selection.formatRange(range.from, range.to)\n      : `${format.selection.format(chosenDate)}${range ? ' – …' : ''}`\n\n  return (\n    <div {...props} className={['cal-widget', 'wx-calendar', className].filter(Boolean).join(' ')}>\n      {mode === 'range' && !!presets?.length && (\n        <div className=\"wx-calendar-presets\" role=\"group\" aria-label=\"Date range presets\">\n          {presets.map((preset) => {\n            const start = addDays(preset.range.from, 0)\n            const end = addDays(preset.range.to, 0)\n            const next = orderRange({ from: start, to: end })\n            const active =\n              !!range?.to && sameDay(range.from, next.from) && sameDay(range.to, next.to)\n            return (\n              <Button\n                key={preset.label}\n                variant=\"soft\"\n                size=\"xs\"\n                aria-pressed={active}\n                disabled={unavailable(start) || unavailable(end)}\n                onClick={() => {\n                  setSelection(next)\n                  onSelect?.(next)\n                  navigate(next.from)\n                }}\n              >\n                {preset.label}\n              </Button>\n            )\n          })}\n        </div>\n      )}\n      <div className=\"cal-head\">\n        <IconButton\n          size=\"xs\"\n          aria-label=\"Previous month\"\n          disabled={!inBounds(previousMonth)}\n          onClick={() => navigate(previousMonth)}\n        >\n          ‹\n        </IconButton>\n        <div className=\"cal-title-pickers\">\n          <select\n            className=\"cal-mini-sel\"\n            aria-label=\"Month\"\n            value={monthIndex}\n            onChange={(event) => navigate(dateAt(year, Number(event.target.value)))}\n          >\n            {Array.from({ length: 12 }, (_, index) => {\n              const date = dateAt(year, index)\n              return (\n                <option\n                  key={index}\n                  value={index}\n                  disabled={!inBounds(date)}\n                  aria-label={format.monthFull.format(date)}\n                >\n                  {format.month.format(date)}\n                </option>\n              )\n            })}\n          </select>\n          <select\n            className=\"cal-mini-sel\"\n            aria-label=\"Year\"\n            value={year}\n            onChange={(event) => navigate(dateAt(Number(event.target.value), monthIndex))}\n          >\n            {Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index).map(\n              (value) => (\n                <option key={value} value={value}>\n                  {value}\n                </option>\n              ),\n            )}\n          </select>\n        </div>\n        <IconButton\n          size=\"xs\"\n          aria-label=\"Next month\"\n          disabled={!inBounds(nextMonth)}\n          onClick={() => navigate(nextMonth)}\n        >\n          ›\n        </IconButton>\n      </div>\n      <div id={id} className=\"wx-calendar-month\" aria-live=\"polite\">\n        {monthLabel}\n      </div>\n      <div\n        role=\"grid\"\n        aria-labelledby={id}\n        aria-multiselectable={mode === 'range' ? true : undefined}\n        ref={grid}\n        className=\"wx-calendar-grid\"\n        onPointerLeave={() => setHover(undefined)}\n      >\n        <div role=\"row\" className=\"cal-dow-row\">\n          {days.slice(0, 7).map((date) => (\n            <span\n              key={dateKey(date)}\n              role=\"columnheader\"\n              className=\"cal-dow\"\n              aria-label={format.weekdayFull.format(date)}\n            >\n              {format.weekday.format(date)}\n            </span>\n          ))}\n        </div>\n        {Array.from({ length: 6 }, (_, week) => (\n          <div role=\"row\" className=\"wx-calendar-week\" key={week}>\n            {days.slice(week * 7, week * 7 + 7).map((date) => {\n              const isStart = Boolean(chosenDate && sameDay(date, chosenDate))\n              const isEnd = Boolean(range?.to && sameDay(date, range.to))\n              const isBetween = Boolean(range?.to && date > range.from && date < range.to)\n              const inPreview = Boolean(\n                range &&\n                !range.to &&\n                hover &&\n                date > (hover < range.from ? hover : range.from) &&\n                date <= (hover < range.from ? range.from : hover),\n              )\n              const blocked = unavailable(date)\n              const isToday = sameDay(date, today)\n              const classes = [\n                'cal-day',\n                !sameMonth(date, first) && 'is-outside',\n                isToday && 'is-today',\n                (isStart || isEnd) && 'is-selected',\n                range && isStart && 'is-range-start',\n                isEnd && 'is-range-end',\n                isBetween && 'in-range',\n                inPreview && 'in-preview',\n              ]\n              return (\n                <div\n                  role=\"gridcell\"\n                  key={dateKey(date)}\n                  aria-selected={isStart || isEnd || isBetween}\n                  aria-disabled={blocked || undefined}\n                >\n                  <button\n                    type=\"button\"\n                    className={classes.filter(Boolean).join(' ')}\n                    data-cal-date={dateKey(date)}\n                    aria-label={format.day.format(date)}\n                    aria-current={isToday ? 'date' : undefined}\n                    aria-disabled={blocked || undefined}\n                    data-wx-autofocus={sameDay(date, focusedDate) ? '' : undefined}\n                    tabIndex={sameDay(date, focusedDate) ? 0 : -1}\n                    onPointerEnter={() => !blocked && setHover(date)}\n                    onClick={() => selectDate(date)}\n                    onKeyDown={(event) => keyboard(event, date)}\n                  >\n                    {date.getDate()}\n                  </button>\n                </div>\n              )\n            })}\n          </div>\n        ))}\n      </div>\n      {!hideFooter && (\n        <div className=\"cal-foot\">\n          <output className=\"cal-readout\">{readout}</output>\n          <div className=\"cal-foot-btns\">\n            <Button\n              size=\"xs\"\n              variant=\"secondary\"\n              onClick={() => navigate(today)}\n              disabled={!inBounds(today)}\n            >\n              Today\n            </Button>\n            <Button\n              size=\"xs\"\n              variant=\"ghost\"\n              onClick={() => {\n                setSelection(null)\n                onSelect?.(null)\n                setHover(undefined)\n              }}\n              disabled={!selection}\n            >\n              Clear\n            </Button>\n          </div>\n        </div>\n      )}\n    </div>\n  )\n}\n\nfunction orderRange(range: Required<DateRange>): Required<DateRange>\nfunction orderRange(range: DateRange): DateRange\nfunction orderRange({ from, to }: DateRange): DateRange {\n  return to && to < from ? { from: to, to: from } : { from, to }\n}\n",
+      "integrity": "68a5fba4cd6a05a2cb3909e10ea5264127c5371811141f9a658fb00de3cfc8cb"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Calendar } from 'webxui/calendar'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Calendar\n      defaultMonth={new Date(2026, 11, 1)}\n      mode={\"single\"}\n      hideFooter={false}\n      defaultSelected={new Date(2026, 11, 19)}\n    />\n  )\n}",
+      "source": "import { Calendar } from '@/components/ui/calendar'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Calendar\n      defaultMonth={new Date(2026, 11, 1)}\n      mode={\"single\"}\n      hideFooter={false}\n      defaultSelected={new Date(2026, 11, 19)}\n    />\n  )\n}"
+    },
+    {
+      "title": "Range selection",
+      "npm": "import { Calendar } from 'webxui/calendar'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Calendar\n      defaultMonth={new Date(2026, 11, 1)}\n      mode={\"range\"}\n      hideFooter={false}\n      defaultSelected={{ from: new Date(2026, 11, 19), to: new Date(2026, 11, 24) }}\n      presets={[{ label: 'Studio week', range: { from: new Date(2026, 11, 19), to: new Date(2026, 11, 24) } }]}\n    />\n  )\n}",
+      "source": "import { Calendar } from '@/components/ui/calendar'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Calendar\n      defaultMonth={new Date(2026, 11, 1)}\n      mode={\"range\"}\n      hideFooter={false}\n      defaultSelected={{ from: new Date(2026, 11, 19), to: new Date(2026, 11, 24) }}\n      presets={[{ label: 'Studio week', range: { from: new Date(2026, 11, 19), to: new Date(2026, 11, 24) } }]}\n    />\n  )\n}"
+    }
+  ]
+}

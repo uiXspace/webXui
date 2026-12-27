@@ -1,0 +1,76 @@
+{
+  "name": "spacer",
+  "title": "Spacer",
+  "description": "Adds deliberate spacing inside a flex layout or fills its remaining space.",
+  "exportName": "Spacer",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Spacer"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "box"
+  ],
+  "tags": [
+    "primitives",
+    "spacer"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "size",
+      "type": "\"fill\" | Space | undefined",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "fill",
+        "xs",
+        "none",
+        "xl"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "fill",
+        "xs",
+        "none",
+        "xl"
+      ]
+    }
+  ],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/spacer.md",
+  "source": "import type { Space } from './box.js'\n\n/** Adds deliberate spacing inside a flex layout or fills its remaining space. */\nexport function Spacer({ size = 'md' }: { size?: Space | 'fill' }) {\n  return <span aria-hidden=\"true\" className=\"wx-spacer\" data-gap={size} />\n}\n",
+  "files": [
+    {
+      "path": "spacer.tsx",
+      "type": "registry:file",
+      "content": "import type { Space } from './box.js'\n\n/** Adds deliberate spacing inside a flex layout or fills its remaining space. */\nexport function Spacer({ size = 'md' }: { size?: Space | 'fill' }) {\n  return <span aria-hidden=\"true\" className=\"wx-spacer\" data-gap={size} />\n}\n",
+      "integrity": "b488ab94ddf8cd9f1827edfd63a35fbe754b6ad526112965bac8ee6901ef1aa1"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Spacer } from 'webxui/spacer'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Spacer size={\"md\"} />\n  )\n}",
+      "source": "import { Spacer } from '@/components/ui/spacer'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Spacer size={\"md\"} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "name": "stagger-stack",
+  "title": "Staggered Blur Stack",
+  "description": "Reveal a list of rows in order using blur and vertical settle.",
+  "exportName": "StaggerStack",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "3"
+  ],
+  "exports": [
+    "StaggerStack"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "stagger",
+    "stack"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--s2",
+    "--xui-stagger-delay"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly ReactNode[] | undefined",
+      "default": "defaults",
+      "required": false
+    },
+    {
+      "name": "delay",
+      "type": "number | undefined",
+      "default": "80",
+      "required": false
+    },
+    {
+      "name": "replay",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Replay Stagger"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/stagger-stack.md",
+  "source": "import { useState, type CSSProperties, type ReactNode } from 'react'\n\nexport interface StaggerStackProps {\n  items?: readonly ReactNode[]\n  delay?: number\n  replay?: boolean\n}\n\nconst defaults = ['New feature ready', 'Review approved', 'Release started']\n\n/** Reveal a list of rows in order using blur and vertical settle. */\nexport function StaggerStack({ items = defaults, delay = 80, replay = true }: StaggerStackProps) {\n  const [iteration, setIteration] = useState(0)\n  return (\n    <div className=\"xui-stagger-stack\">\n      <ul key={iteration}>\n        {items.map((item, index) => (\n          <li\n            key={index}\n            style={{ '--xui-stagger-delay': `${Math.max(0, delay) * index}ms` } as CSSProperties}\n          >\n            {item}\n          </li>\n        ))}\n      </ul>\n      {replay && (\n        <button\n          type=\"button\"\n          className=\"btn btn-sm\"\n          onClick={() => setIteration((value) => value + 1)}\n        >\n          Replay\n        </button>\n      )}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "stagger-stack.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type CSSProperties, type ReactNode } from 'react'\n\nexport interface StaggerStackProps {\n  items?: readonly ReactNode[]\n  delay?: number\n  replay?: boolean\n}\n\nconst defaults = ['New feature ready', 'Review approved', 'Release started']\n\n/** Reveal a list of rows in order using blur and vertical settle. */\nexport function StaggerStack({ items = defaults, delay = 80, replay = true }: StaggerStackProps) {\n  const [iteration, setIteration] = useState(0)\n  return (\n    <div className=\"xui-stagger-stack\">\n      <ul key={iteration}>\n        {items.map((item, index) => (\n          <li\n            key={index}\n            style={{ '--xui-stagger-delay': `${Math.max(0, delay) * index}ms` } as CSSProperties}\n          >\n            {item}\n          </li>\n        ))}\n      </ul>\n      {replay && (\n        <button\n          type=\"button\"\n          className=\"btn btn-sm\"\n          onClick={() => setIteration((value) => value + 1)}\n        >\n          Replay\n        </button>\n      )}\n    </div>\n  )\n}\n",
+      "integrity": "54e78d905477a183a8b4a0987bb3391b394961f49d299ecc4b8fff9a765cd91c"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { StaggerStack } from 'webxui/stagger-stack'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <StaggerStack />\n  )\n}",
+      "source": "import { StaggerStack } from '@/components/ui/stagger-stack'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <StaggerStack />\n  )\n}"
+    }
+  ]
+}

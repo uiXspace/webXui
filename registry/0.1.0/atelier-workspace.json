@@ -1,0 +1,77 @@
+{
+  "name": "atelier-workspace",
+  "title": "Atelier Workspace",
+  "description": "Editorial workspace with projects, metrics and a usage summary.",
+  "exportName": "AtelierWorkspace",
+  "category": "templates",
+  "type": "registry:page",
+  "tiers": [],
+  "exports": [
+    "AtelierWorkspace"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "activity-summary",
+    "grid",
+    "metric-card",
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "templates",
+    "atelier",
+    "workspace"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "studio",
+      "type": "string | undefined",
+      "default": "'Atelier'",
+      "required": false
+    },
+    {
+      "name": "projects",
+      "type": "number | undefined",
+      "default": "12",
+      "required": false
+    },
+    {
+      "name": "tasks",
+      "type": "number | undefined",
+      "default": "36",
+      "required": false
+    },
+    {
+      "name": "creditsUsed",
+      "type": "number | undefined",
+      "default": "72",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/atelier-workspace.md",
+  "source": "import { ActivitySummary } from './activity-summary.js'\nimport { Grid } from './grid.js'\nimport { MetricCard } from './metric-card.js'\nimport { Stack } from './stack.js'\nimport { Heading, Text } from './typography.js'\n\n/** Editorial workspace overview with shared metric and activity blocks. */\nexport function AtelierWorkspace({\n  studio = 'Atelier',\n  projects = 12,\n  tasks = 36,\n  creditsUsed = 72,\n}: {\n  studio?: string\n  projects?: number\n  tasks?: number\n  creditsUsed?: number\n}) {\n  const credits = Math.min(100, Math.max(0, creditsUsed))\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Heading level={2} size=\"large\">\n        {studio} workspace\n      </Heading>\n      <Grid columns={3}>\n        <MetricCard label=\"Open projects\" value={projects} />\n        <MetricCard label=\"Tasks completed\" value={tasks} />\n        <MetricCard label=\"Credits used\" value={`${credits}%`} />\n      </Grid>\n      <Grid columns={2}>\n        <ActivitySummary title=\"Studio activity\" />\n        <Stack as=\"section\" className=\"card-box\">\n          <Heading level={3}>Credits</Heading>\n          <meter aria-label=\"Percentage of credits used\" min={0} max={100} value={credits} />\n          <Text tone=\"muted\">{100 - credits}% remaining this period</Text>\n        </Stack>\n      </Grid>\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "atelier-workspace.tsx",
+      "type": "registry:file",
+      "content": "import { ActivitySummary } from './activity-summary.js'\nimport { Grid } from './grid.js'\nimport { MetricCard } from './metric-card.js'\nimport { Stack } from './stack.js'\nimport { Heading, Text } from './typography.js'\n\n/** Editorial workspace overview with shared metric and activity blocks. */\nexport function AtelierWorkspace({\n  studio = 'Atelier',\n  projects = 12,\n  tasks = 36,\n  creditsUsed = 72,\n}: {\n  studio?: string\n  projects?: number\n  tasks?: number\n  creditsUsed?: number\n}) {\n  const credits = Math.min(100, Math.max(0, creditsUsed))\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Heading level={2} size=\"large\">\n        {studio} workspace\n      </Heading>\n      <Grid columns={3}>\n        <MetricCard label=\"Open projects\" value={projects} />\n        <MetricCard label=\"Tasks completed\" value={tasks} />\n        <MetricCard label=\"Credits used\" value={`${credits}%`} />\n      </Grid>\n      <Grid columns={2}>\n        <ActivitySummary title=\"Studio activity\" />\n        <Stack as=\"section\" className=\"card-box\">\n          <Heading level={3}>Credits</Heading>\n          <meter aria-label=\"Percentage of credits used\" min={0} max={100} value={credits} />\n          <Text tone=\"muted\">{100 - credits}% remaining this period</Text>\n        </Stack>\n      </Grid>\n    </Stack>\n  )\n}\n",
+      "integrity": "199297e4ea31240341185b000f0e827807a6ffe9f2c1271dab33692a6d17edfb"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { AtelierWorkspace } from 'webxui/atelier-workspace'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <AtelierWorkspace />\n  )\n}",
+      "source": "import { AtelierWorkspace } from '@/components/ui/atelier-workspace'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <AtelierWorkspace />\n  )\n}"
+    }
+  ]
+}

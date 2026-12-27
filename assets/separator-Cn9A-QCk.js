@@ -1,0 +1,1 @@
+import{j as e}from"./react-Aws0h8An.js";function i({orientation:r="horizontal",decorative:a=!1,className:o,...t}){return e.jsx("hr",{...t,className:["wx-separator",o].filter(Boolean).join(" "),"data-orientation":r,role:a?"presentation":"separator","aria-orientation":a?void 0:r})}export{i as Separator};

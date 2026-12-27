@@ -1,0 +1,70 @@
+{
+  "name": "funnel-chart",
+  "title": "Funnel Analytics",
+  "description": "Compare stage-by-stage volume, first-stage share, and previous-stage retention.",
+  "exportName": "FunnelChart",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "2"
+  ],
+  "exports": [
+    "FunnelChart"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "funnel",
+    "chart"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--ease-glide",
+    "--s4"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "stages",
+      "type": "readonly FunnelStage[] | undefined",
+      "default": "funnel",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Release funnel'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "QA Release Funnel",
+    "Product Funnel"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/funnel-chart.md",
+  "source": "export interface FunnelStage {\n  label: string\n  count: number\n  color?: string\n}\n\nexport interface FunnelChartProps {\n  stages?: readonly FunnelStage[]\n  label?: string\n}\n\nconst funnel = [\n  { label: 'Started', count: 1240 },\n  { label: 'Validated', count: 985 },\n  { label: 'Reviewed', count: 720 },\n  { label: 'Released', count: 481 },\n]\n\n/** Compare stage-by-stage volume, first-stage share, and previous-stage retention. */\nexport function FunnelChart({ stages = funnel, label = 'Release funnel' }: FunnelChartProps) {\n  const maximum = Math.max(1, ...stages.map((stage) => stage.count))\n  const first = stages[0]?.count ?? 0\n  return (\n    <ol className=\"funnel-list xui-funnel-chart\" aria-label={label}>\n      {stages.map((stage, index) => {\n        const previous = stages[index - 1]?.count ?? first\n        const share = first > 0 ? Math.round((stage.count / first) * 100) : 0\n        const retention = previous > 0 ? Math.round((stage.count / previous) * 100) : 0\n        return (\n          <li key={index} className=\"funnel-row\">\n            <strong>{stage.label}</strong>\n            <div className=\"funnel-bar-track\" aria-label={`${share}% of first stage`}>\n              <div\n                className=\"funnel-bar-fill\"\n                style={{\n                  width: `${(Math.max(0, stage.count) / maximum) * 100}%`,\n                  backgroundColor: stage.color ?? `var(--ui-c${(index % 5) + 1})`,\n                }}\n              />\n            </div>\n            <span title={`${retention}% retained`}>\n              {stage.count.toLocaleString()} · {retention}%\n            </span>\n          </li>\n        )\n      })}\n    </ol>\n  )\n}\n",
+  "files": [
+    {
+      "path": "funnel-chart.tsx",
+      "type": "registry:file",
+      "content": "export interface FunnelStage {\n  label: string\n  count: number\n  color?: string\n}\n\nexport interface FunnelChartProps {\n  stages?: readonly FunnelStage[]\n  label?: string\n}\n\nconst funnel = [\n  { label: 'Started', count: 1240 },\n  { label: 'Validated', count: 985 },\n  { label: 'Reviewed', count: 720 },\n  { label: 'Released', count: 481 },\n]\n\n/** Compare stage-by-stage volume, first-stage share, and previous-stage retention. */\nexport function FunnelChart({ stages = funnel, label = 'Release funnel' }: FunnelChartProps) {\n  const maximum = Math.max(1, ...stages.map((stage) => stage.count))\n  const first = stages[0]?.count ?? 0\n  return (\n    <ol className=\"funnel-list xui-funnel-chart\" aria-label={label}>\n      {stages.map((stage, index) => {\n        const previous = stages[index - 1]?.count ?? first\n        const share = first > 0 ? Math.round((stage.count / first) * 100) : 0\n        const retention = previous > 0 ? Math.round((stage.count / previous) * 100) : 0\n        return (\n          <li key={index} className=\"funnel-row\">\n            <strong>{stage.label}</strong>\n            <div className=\"funnel-bar-track\" aria-label={`${share}% of first stage`}>\n              <div\n                className=\"funnel-bar-fill\"\n                style={{\n                  width: `${(Math.max(0, stage.count) / maximum) * 100}%`,\n                  backgroundColor: stage.color ?? `var(--ui-c${(index % 5) + 1})`,\n                }}\n              />\n            </div>\n            <span title={`${retention}% retained`}>\n              {stage.count.toLocaleString()} · {retention}%\n            </span>\n          </li>\n        )\n      })}\n    </ol>\n  )\n}\n",
+      "integrity": "84b8f9ddfe6c48d636bc6e835d94e79fda5cdabdfb325e543805c979935b854e"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { FunnelChart } from 'webxui/funnel-chart'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <FunnelChart label={\"Release funnel\"} />\n  )\n}",
+      "source": "import { FunnelChart } from '@/components/ui/funnel-chart'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <FunnelChart label={\"Release funnel\"} />\n  )\n}"
+    }
+  ]
+}

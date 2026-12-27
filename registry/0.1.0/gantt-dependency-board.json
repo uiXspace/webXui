@@ -1,0 +1,96 @@
+{
+  "name": "gantt-dependency-board",
+  "title": "Resource Gantt & Dependencies",
+  "description": "Schedule sessions with keyboard or drag, cascading dependent shifts and offering undo.",
+  "exportName": "GanttDependencyBoard",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "shiftGanttTask",
+    "GanttDependencyBoard"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "navigation",
+    "gantt",
+    "dependency",
+    "board"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--ease-glide",
+    "--s2",
+    "--s3",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "tasks",
+      "type": "readonly GanttTask[] | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultTasks",
+      "type": "readonly GanttTask[] | undefined",
+      "default": "defaultSchedule",
+      "required": false
+    },
+    {
+      "name": "onTasksChange",
+      "type": "((tasks: readonly GanttTask[]) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "days",
+      "type": "readonly string[] | undefined",
+      "default": "defaultDays",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Dependency board'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "For graphics that communicate data, include a readable label or text summary."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Cascading Dependencies"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/gantt-dependency-board.md",
+  "source": "import { useState, type PointerEvent } from 'react'\n\nexport interface GanttTask {\n  id: string\n  label: string\n  lane: string\n  start: number\n  duration: number\n  follows?: readonly string[]\n}\n\nexport interface GanttDependencyBoardProps {\n  tasks?: readonly GanttTask[]\n  defaultTasks?: readonly GanttTask[]\n  onTasksChange?: (tasks: readonly GanttTask[]) => void\n  days?: readonly string[]\n  label?: string\n}\n\nconst defaultDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']\nconst defaultSchedule: GanttTask[] = [\n  { id: 'research', label: 'Discovery', lane: 'Design', start: 0, duration: 1.4 },\n  {\n    id: 'design',\n    label: 'Prototype',\n    lane: 'Design',\n    start: 2,\n    duration: 1.4,\n    follows: ['research'],\n  },\n  {\n    id: 'build',\n    label: 'Build',\n    lane: 'Engineering',\n    start: 3.5,\n    duration: 1.5,\n    follows: ['design'],\n  },\n  { id: 'review', label: 'Review', lane: 'QA', start: 5, duration: 1, follows: ['build'] },\n]\n\n/** Move a task and cascade its shift to every dependent task, once per task. */\nexport function shiftGanttTask(\n  tasks: readonly GanttTask[],\n  taskId: string,\n  requestedDelta: number,\n  limit: number,\n) {\n  const task = tasks.find((task) => task.id === taskId)\n  if (!task || !Number.isFinite(requestedDelta)) return tasks\n  const moving = new Set([taskId])\n  const queue = [taskId]\n  for (let index = 0; index < queue.length; index++) {\n    for (const candidate of tasks) {\n      if (!moving.has(candidate.id) && candidate.follows?.includes(queue[index])) {\n        moving.add(candidate.id)\n        queue.push(candidate.id)\n      }\n    }\n  }\n  const members = tasks.filter((task) => moving.has(task.id))\n  const earliest = Math.min(...members.map((task) => task.start))\n  const latest = Math.max(...members.map((task) => task.start + task.duration))\n  const delta =\n    requestedDelta < 0\n      ? Math.max(-Math.max(0, earliest), requestedDelta)\n      : Math.min(Math.max(0, limit - latest), requestedDelta)\n  return delta === 0\n    ? tasks\n    : tasks.map((task) => (moving.has(task.id) ? { ...task, start: task.start + delta } : task))\n}\n\ninterface Drag {\n  id: string\n  fromX: number\n  delta: number\n  pixelsPerDay: number\n}\n\n/** Schedule sessions with keyboard or drag, cascading dependent shifts and offering undo. */\nexport function GanttDependencyBoard({\n  tasks,\n  defaultTasks = defaultSchedule,\n  onTasksChange,\n  days = defaultDays,\n  label = 'Dependency board',\n}: GanttDependencyBoardProps) {\n  const [local, setTasks] = useState(defaultTasks)\n  const [previous, setPrevious] = useState<readonly GanttTask[]>()\n  const [drag, setDrag] = useState<Drag>()\n  const source = tasks ?? local\n  const width = 720\n  const rowHeight = 64\n  const dayCount = Math.max(1, days.length)\n  const columnWidth = width / dayCount\n  const lanes = [...new Set(source.map((task) => task.lane))]\n  const rendered = drag ? shiftGanttTask(source, drag.id, drag.delta, dayCount) : source\n  function update(id: string, delta: number) {\n    const shifted = shiftGanttTask(source, id, delta, dayCount)\n    if (shifted === source) return\n    setPrevious(source)\n    setTasks(shifted)\n    onTasksChange?.(shifted)\n  }\n  function begin(event: PointerEvent<HTMLButtonElement>, id: string) {\n    if (event.button !== 0) return\n    const board = event.currentTarget.closest('svg')\n    const boardWidth = board?.getBoundingClientRect().width\n    if (!boardWidth) return\n    event.currentTarget.setPointerCapture?.(event.pointerId)\n    setDrag({ id, pixelsPerDay: boardWidth / dayCount, fromX: event.clientX, delta: 0 })\n  }\n  return (\n    <section className=\"xui-gantt\" aria-label={label}>\n      <div className=\"xui-gantt-scroll\" tabIndex={0} aria-label=\"Schedule\">\n        <svg\n          viewBox={`0 0 ${width} ${Math.max(1, lanes.length) * rowHeight + 42}`}\n          role=\"group\"\n          aria-label={label}\n        >\n          {days.map((day, index) => (\n            <g key={index} aria-hidden=\"true\">\n              <line\n                x1={index * columnWidth}\n                x2={index * columnWidth}\n                y1={34}\n                y2={lanes.length * rowHeight + 34}\n                stroke=\"var(--s4)\"\n              />\n              <text\n                x={(index + 0.5) * columnWidth}\n                y={18}\n                textAnchor=\"middle\"\n                fill=\"var(--ui-muted)\"\n                fontSize={13}\n              >\n                {day}\n              </text>\n            </g>\n          ))}\n          {lanes.map((lane, index) => (\n            <g key={lane} aria-hidden=\"true\">\n              <line\n                x1={0}\n                x2={width}\n                y1={34 + index * rowHeight}\n                y2={34 + index * rowHeight}\n                stroke=\"var(--s4)\"\n              />\n              <text x={3} y={49 + index * rowHeight} fill=\"var(--ui-muted)\" fontSize={11}>\n                {lane}\n              </text>\n            </g>\n          ))}\n          {rendered.flatMap((task) =>\n            (task.follows ?? []).map((id) => {\n              const previous = rendered.find((candidate) => candidate.id === id)\n              if (!previous) return null\n              const x1 = (previous.start + previous.duration) * columnWidth\n              const y1 = 76 + lanes.indexOf(previous.lane) * rowHeight\n              const x2 = task.start * columnWidth\n              const y2 = 76 + lanes.indexOf(task.lane) * rowHeight\n              const middle = (x1 + x2) / 2\n              return (\n                <path\n                  key={`${id}:${task.id}`}\n                  d={`M${x1},${y1} C${middle},${y1} ${middle},${y2} ${x2},${y2}`}\n                  stroke=\"var(--ui-muted)\"\n                  strokeWidth={2}\n                  fill=\"none\"\n                  aria-hidden=\"true\"\n                />\n              )\n            }),\n          )}\n          {rendered.map((task) => (\n            <foreignObject\n              key={task.id}\n              x={task.start * columnWidth}\n              y={59 + lanes.indexOf(task.lane) * rowHeight}\n              width={Math.max(1, task.duration * columnWidth)}\n              height={35}\n            >\n              <button\n                className=\"xui-gantt-task\"\n                type=\"button\"\n                title={task.label}\n                aria-label={`${task.label}, ${task.lane}, day ${task.start + 1}. Use arrow keys to move.`}\n                onKeyDown={(event) => {\n                  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {\n                    event.preventDefault()\n                    update(task.id, event.key === 'ArrowRight' ? 0.5 : -0.5)\n                  }\n                }}\n                onPointerDown={(event) => begin(event, task.id)}\n                onPointerMove={(event) => {\n                  if (drag?.id !== task.id) return\n                  setDrag({\n                    ...drag,\n                    delta: Math.round(((event.clientX - drag.fromX) / drag.pixelsPerDay) * 2) / 2,\n                  })\n                }}\n                onPointerUp={(event) => {\n                  if (drag?.id !== task.id) return\n                  const delta =\n                    Math.round(((event.clientX - drag.fromX) / drag.pixelsPerDay) * 2) / 2\n                  update(task.id, delta)\n                  setDrag(undefined)\n                }}\n                onPointerCancel={() => setDrag(undefined)}\n              >\n                {task.label}\n              </button>\n            </foreignObject>\n          ))}\n        </svg>\n      </div>\n      {previous && (\n        <button\n          className=\"btn btn-sm\"\n          type=\"button\"\n          onClick={() => {\n            setTasks(previous)\n            onTasksChange?.(previous)\n            setPrevious(undefined)\n          }}\n        >\n          Undo schedule change\n        </button>\n      )}\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "gantt-dependency-board.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type PointerEvent } from 'react'\n\nexport interface GanttTask {\n  id: string\n  label: string\n  lane: string\n  start: number\n  duration: number\n  follows?: readonly string[]\n}\n\nexport interface GanttDependencyBoardProps {\n  tasks?: readonly GanttTask[]\n  defaultTasks?: readonly GanttTask[]\n  onTasksChange?: (tasks: readonly GanttTask[]) => void\n  days?: readonly string[]\n  label?: string\n}\n\nconst defaultDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']\nconst defaultSchedule: GanttTask[] = [\n  { id: 'research', label: 'Discovery', lane: 'Design', start: 0, duration: 1.4 },\n  {\n    id: 'design',\n    label: 'Prototype',\n    lane: 'Design',\n    start: 2,\n    duration: 1.4,\n    follows: ['research'],\n  },\n  {\n    id: 'build',\n    label: 'Build',\n    lane: 'Engineering',\n    start: 3.5,\n    duration: 1.5,\n    follows: ['design'],\n  },\n  { id: 'review', label: 'Review', lane: 'QA', start: 5, duration: 1, follows: ['build'] },\n]\n\n/** Move a task and cascade its shift to every dependent task, once per task. */\nexport function shiftGanttTask(\n  tasks: readonly GanttTask[],\n  taskId: string,\n  requestedDelta: number,\n  limit: number,\n) {\n  const task = tasks.find((task) => task.id === taskId)\n  if (!task || !Number.isFinite(requestedDelta)) return tasks\n  const moving = new Set([taskId])\n  const queue = [taskId]\n  for (let index = 0; index < queue.length; index++) {\n    for (const candidate of tasks) {\n      if (!moving.has(candidate.id) && candidate.follows?.includes(queue[index])) {\n        moving.add(candidate.id)\n        queue.push(candidate.id)\n      }\n    }\n  }\n  const members = tasks.filter((task) => moving.has(task.id))\n  const earliest = Math.min(...members.map((task) => task.start))\n  const latest = Math.max(...members.map((task) => task.start + task.duration))\n  const delta =\n    requestedDelta < 0\n      ? Math.max(-Math.max(0, earliest), requestedDelta)\n      : Math.min(Math.max(0, limit - latest), requestedDelta)\n  return delta === 0\n    ? tasks\n    : tasks.map((task) => (moving.has(task.id) ? { ...task, start: task.start + delta } : task))\n}\n\ninterface Drag {\n  id: string\n  fromX: number\n  delta: number\n  pixelsPerDay: number\n}\n\n/** Schedule sessions with keyboard or drag, cascading dependent shifts and offering undo. */\nexport function GanttDependencyBoard({\n  tasks,\n  defaultTasks = defaultSchedule,\n  onTasksChange,\n  days = defaultDays,\n  label = 'Dependency board',\n}: GanttDependencyBoardProps) {\n  const [local, setTasks] = useState(defaultTasks)\n  const [previous, setPrevious] = useState<readonly GanttTask[]>()\n  const [drag, setDrag] = useState<Drag>()\n  const source = tasks ?? local\n  const width = 720\n  const rowHeight = 64\n  const dayCount = Math.max(1, days.length)\n  const columnWidth = width / dayCount\n  const lanes = [...new Set(source.map((task) => task.lane))]\n  const rendered = drag ? shiftGanttTask(source, drag.id, drag.delta, dayCount) : source\n  function update(id: string, delta: number) {\n    const shifted = shiftGanttTask(source, id, delta, dayCount)\n    if (shifted === source) return\n    setPrevious(source)\n    setTasks(shifted)\n    onTasksChange?.(shifted)\n  }\n  function begin(event: PointerEvent<HTMLButtonElement>, id: string) {\n    if (event.button !== 0) return\n    const board = event.currentTarget.closest('svg')\n    const boardWidth = board?.getBoundingClientRect().width\n    if (!boardWidth) return\n    event.currentTarget.setPointerCapture?.(event.pointerId)\n    setDrag({ id, pixelsPerDay: boardWidth / dayCount, fromX: event.clientX, delta: 0 })\n  }\n  return (\n    <section className=\"xui-gantt\" aria-label={label}>\n      <div className=\"xui-gantt-scroll\" tabIndex={0} aria-label=\"Schedule\">\n        <svg\n          viewBox={`0 0 ${width} ${Math.max(1, lanes.length) * rowHeight + 42}`}\n          role=\"group\"\n          aria-label={label}\n        >\n          {days.map((day, index) => (\n            <g key={index} aria-hidden=\"true\">\n              <line\n                x1={index * columnWidth}\n                x2={index * columnWidth}\n                y1={34}\n                y2={lanes.length * rowHeight + 34}\n                stroke=\"var(--s4)\"\n              />\n              <text\n                x={(index + 0.5) * columnWidth}\n                y={18}\n                textAnchor=\"middle\"\n                fill=\"var(--ui-muted)\"\n                fontSize={13}\n              >\n                {day}\n              </text>\n            </g>\n          ))}\n          {lanes.map((lane, index) => (\n            <g key={lane} aria-hidden=\"true\">\n              <line\n                x1={0}\n                x2={width}\n                y1={34 + index * rowHeight}\n                y2={34 + index * rowHeight}\n                stroke=\"var(--s4)\"\n              />\n              <text x={3} y={49 + index * rowHeight} fill=\"var(--ui-muted)\" fontSize={11}>\n                {lane}\n              </text>\n            </g>\n          ))}\n          {rendered.flatMap((task) =>\n            (task.follows ?? []).map((id) => {\n              const previous = rendered.find((candidate) => candidate.id === id)\n              if (!previous) return null\n              const x1 = (previous.start + previous.duration) * columnWidth\n              const y1 = 76 + lanes.indexOf(previous.lane) * rowHeight\n              const x2 = task.start * columnWidth\n              const y2 = 76 + lanes.indexOf(task.lane) * rowHeight\n              const middle = (x1 + x2) / 2\n              return (\n                <path\n                  key={`${id}:${task.id}`}\n                  d={`M${x1},${y1} C${middle},${y1} ${middle},${y2} ${x2},${y2}`}\n                  stroke=\"var(--ui-muted)\"\n                  strokeWidth={2}\n                  fill=\"none\"\n                  aria-hidden=\"true\"\n                />\n              )\n            }),\n          )}\n          {rendered.map((task) => (\n            <foreignObject\n              key={task.id}\n              x={task.start * columnWidth}\n              y={59 + lanes.indexOf(task.lane) * rowHeight}\n              width={Math.max(1, task.duration * columnWidth)}\n              height={35}\n            >\n              <button\n                className=\"xui-gantt-task\"\n                type=\"button\"\n                title={task.label}\n                aria-label={`${task.label}, ${task.lane}, day ${task.start + 1}. Use arrow keys to move.`}\n                onKeyDown={(event) => {\n                  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {\n                    event.preventDefault()\n                    update(task.id, event.key === 'ArrowRight' ? 0.5 : -0.5)\n                  }\n                }}\n                onPointerDown={(event) => begin(event, task.id)}\n                onPointerMove={(event) => {\n                  if (drag?.id !== task.id) return\n                  setDrag({\n                    ...drag,\n                    delta: Math.round(((event.clientX - drag.fromX) / drag.pixelsPerDay) * 2) / 2,\n                  })\n                }}\n                onPointerUp={(event) => {\n                  if (drag?.id !== task.id) return\n                  const delta =\n                    Math.round(((event.clientX - drag.fromX) / drag.pixelsPerDay) * 2) / 2\n                  update(task.id, delta)\n                  setDrag(undefined)\n                }}\n                onPointerCancel={() => setDrag(undefined)}\n              >\n                {task.label}\n              </button>\n            </foreignObject>\n          ))}\n        </svg>\n      </div>\n      {previous && (\n        <button\n          className=\"btn btn-sm\"\n          type=\"button\"\n          onClick={() => {\n            setTasks(previous)\n            onTasksChange?.(previous)\n            setPrevious(undefined)\n          }}\n        >\n          Undo schedule change\n        </button>\n      )}\n    </section>\n  )\n}\n",
+      "integrity": "16f3aee4e50de090b7d2425a91aaaeb5f5c1d07bb28cbe16bd97721b170a2e21"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { GanttDependencyBoard } from 'webxui/gantt-dependency-board'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <GanttDependencyBoard label={\"Dependency board\"} />\n  )\n}",
+      "source": "import { GanttDependencyBoard } from '@/components/ui/gantt-dependency-board'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <GanttDependencyBoard label={\"Dependency board\"} />\n  )\n}"
+    }
+  ]
+}

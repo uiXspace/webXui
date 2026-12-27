@@ -1,0 +1,90 @@
+{
+  "name": "pricing-card",
+  "title": "Pricing Card",
+  "description": "Present the details and action for a pricing plan.",
+  "exportName": "PricingCard",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "PricingCard"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "blocks",
+    "pricing",
+    "card"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "name",
+      "type": "string | undefined",
+      "default": "'Studio'",
+      "required": false
+    },
+    {
+      "name": "price",
+      "type": "ReactNode",
+      "default": "'$24'",
+      "required": false
+    },
+    {
+      "name": "interval",
+      "type": "string | undefined",
+      "default": "'per month'",
+      "required": false
+    },
+    {
+      "name": "features",
+      "type": "readonly string[] | undefined",
+      "default": "['Unlimited projects', 'Shared theme packs', 'Workspace templates']",
+      "required": false
+    },
+    {
+      "name": "action",
+      "type": "string | undefined",
+      "default": "'Choose plan'",
+      "required": false
+    },
+    {
+      "name": "onChoose",
+      "type": "(() => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/pricing-card.md",
+  "source": "import type { ReactNode } from 'react'\nimport { Button } from './button.js'\nimport { Stack } from './stack.js'\nimport { Text, Heading } from './typography.js'\n\n/** A pricing plan block with a named primary action. */\nexport function PricingCard({\n  name = 'Studio',\n  price = '$24',\n  interval = 'per month',\n  features = ['Unlimited projects', 'Shared theme packs', 'Workspace templates'],\n  action = 'Choose plan',\n  onChoose,\n}: {\n  name?: string\n  price?: ReactNode\n  interval?: string\n  features?: readonly string[]\n  action?: string\n  onChoose?: () => void\n}) {\n  return (\n    <Stack as=\"article\" className=\"card-box\" gap=\"md\">\n      <Heading level={3}>{name}</Heading>\n      <Text as=\"p\">\n        <Text as=\"strong\" className=\"kpi-val\">\n          {price}\n        </Text>{' '}\n        {interval}\n      </Text>\n      <Stack as=\"ul\" gap=\"xs\">\n        {features.map((feature) => (\n          <Text as=\"li\" key={feature}>\n            {feature}\n          </Text>\n        ))}\n      </Stack>\n      {onChoose && <Button onClick={onChoose}>{action}</Button>}\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "pricing-card.tsx",
+      "type": "registry:file",
+      "content": "import type { ReactNode } from 'react'\nimport { Button } from './button.js'\nimport { Stack } from './stack.js'\nimport { Text, Heading } from './typography.js'\n\n/** A pricing plan block with a named primary action. */\nexport function PricingCard({\n  name = 'Studio',\n  price = '$24',\n  interval = 'per month',\n  features = ['Unlimited projects', 'Shared theme packs', 'Workspace templates'],\n  action = 'Choose plan',\n  onChoose,\n}: {\n  name?: string\n  price?: ReactNode\n  interval?: string\n  features?: readonly string[]\n  action?: string\n  onChoose?: () => void\n}) {\n  return (\n    <Stack as=\"article\" className=\"card-box\" gap=\"md\">\n      <Heading level={3}>{name}</Heading>\n      <Text as=\"p\">\n        <Text as=\"strong\" className=\"kpi-val\">\n          {price}\n        </Text>{' '}\n        {interval}\n      </Text>\n      <Stack as=\"ul\" gap=\"xs\">\n        {features.map((feature) => (\n          <Text as=\"li\" key={feature}>\n            {feature}\n          </Text>\n        ))}\n      </Stack>\n      {onChoose && <Button onClick={onChoose}>{action}</Button>}\n    </Stack>\n  )\n}\n",
+      "integrity": "de4b303620c6130429c6c91640e74b686b868df447c1f7d502e27d7a07c7b157"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { PricingCard } from 'webxui/pricing-card'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <PricingCard />\n  )\n}",
+      "source": "import { PricingCard } from '@/components/ui/pricing-card'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <PricingCard />\n  )\n}"
+    }
+  ]
+}

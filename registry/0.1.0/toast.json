@@ -1,0 +1,105 @@
+{
+  "name": "toast",
+  "title": "Toast",
+  "description": "Displays a short live notification with a progress bar and manual dismissal.",
+  "exportName": "Toast",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "4"
+  ],
+  "exports": [
+    "Toast",
+    "ToastProvider",
+    "useToast"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "icon-button"
+  ],
+  "tags": [
+    "overlays",
+    "toast"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--fs-body",
+    "--s2",
+    "--ui-bad",
+    "--ui-good",
+    "--ui-info",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-shadow-float",
+    "--ui-warn"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "onDismiss",
+      "type": "() => void",
+      "description": "Receives a timeout or a user dismissal.",
+      "required": true
+    },
+    {
+      "name": "message",
+      "type": "ReactNode",
+      "description": "Supplies the feedback text or markup.",
+      "required": true
+    },
+    {
+      "name": "tone",
+      "type": "\"default\" | \"info\" | \"good\" | \"warn\" | \"bad\" | undefined",
+      "description": "Chooses the feedback tone.",
+      "default": "'default'",
+      "options": [
+        "default",
+        "info",
+        "good",
+        "warn",
+        "bad"
+      ],
+      "required": false
+    },
+    {
+      "name": "duration",
+      "type": "number | undefined",
+      "description": "Sets the timeout in milliseconds. Zero keeps the toast open.",
+      "default": "4000",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Undo Action"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/toast.md",
+  "source": "import {\n  createContext,\n  useCallback,\n  useContext,\n  useEffect,\n  useMemo,\n  useRef,\n  useState,\n  type CSSProperties,\n  type ReactNode,\n} from 'react'\nimport { IconButton } from './icon-button.js'\n\nexport interface ToastMessage {\n  /** Supplies the feedback text or markup. */\n  message: ReactNode\n  /** Chooses the feedback tone. */\n  tone?: 'default' | 'good' | 'warn' | 'bad' | 'info'\n  /** Sets the timeout in milliseconds. Zero keeps the toast open. */\n  duration?: number\n}\n\nexport interface ToastProps extends ToastMessage {\n  /** Receives a timeout or a user dismissal. */\n  onDismiss: () => void\n}\n\n/** Displays a short live notification with a progress bar and manual dismissal. */\nexport function Toast({ message, tone = 'default', duration = 4000, onDismiss }: ToastProps) {\n  const [paused, setPaused] = useState(false)\n  const dismiss = useRef(onDismiss)\n  const remaining = useRef(duration)\n\n  useEffect(() => {\n    dismiss.current = onDismiss\n  }, [onDismiss])\n\n  useEffect(() => {\n    remaining.current = duration\n  }, [duration])\n\n  useEffect(() => {\n    if (paused || duration <= 0) return\n    const start = Date.now()\n    const timer = window.setTimeout(() => dismiss.current(), Math.max(0, remaining.current))\n    return () => {\n      window.clearTimeout(timer)\n      remaining.current -= Date.now() - start\n    }\n  }, [paused, duration])\n\n  return (\n    <article\n      className={`toast is-in t-${tone}`}\n      data-pause={paused || undefined}\n      data-persistent={duration <= 0 || undefined}\n      style={{ '--toast-dur': `${duration}ms` } as CSSProperties}\n      onPointerEnter={() => setPaused(true)}\n      onPointerLeave={(event) => setPaused(event.currentTarget.contains(document.activeElement))}\n      onFocus={() => setPaused(true)}\n      onBlur={(event) => {\n        if (!event.currentTarget.contains(event.relatedTarget))\n          setPaused(event.currentTarget.matches(':hover'))\n      }}\n    >\n      <span role={tone === 'bad' ? 'alert' : 'status'}>{message}</span>\n      <IconButton size=\"xs\" aria-label=\"Dismiss notification\" onClick={onDismiss}>\n        ×\n      </IconButton>\n    </article>\n  )\n}\n\ninterface Toasts {\n  notify: (toast: ToastMessage) => number\n  dismiss: (id: number) => void\n}\n\nconst ToastContext = createContext<Toasts | null>(null)\n\n/** Collects notifications into a single viewport shared by its descendant components. */\nexport function ToastProvider({ children }: { children: ReactNode }) {\n  const nextId = useRef(0)\n  const [toasts, setToasts] = useState<Array<ToastMessage & { id: number }>>([])\n  const dismiss = useCallback(\n    (id: number) => setToasts((items) => items.filter((toast) => toast.id !== id)),\n    [],\n  )\n  const notify = useCallback((toast: ToastMessage) => {\n    nextId.current += 1\n    const id = nextId.current\n    setToasts((items) => [...items, { ...toast, id }])\n    return id\n  }, [])\n  const actions = useMemo(() => ({ dismiss, notify }), [dismiss, notify])\n  return (\n    <ToastContext.Provider value={actions}>\n      {children}\n      <section className=\"toast-viewport\" aria-label=\"Notifications\">\n        {toasts.map(({ id, ...toast }) => (\n          <Toast {...toast} key={id} onDismiss={() => dismiss(id)} />\n        ))}\n      </section>\n    </ToastContext.Provider>\n  )\n}\n\n/** Provides notification creation and dismissal for a descendant of ToastProvider. */\nexport function useToast() {\n  const toast = useContext(ToastContext)\n  if (!toast) throw new Error('useToast requires a ToastProvider.')\n  return toast\n}\n",
+  "files": [
+    {
+      "path": "toast.tsx",
+      "type": "registry:file",
+      "content": "import {\n  createContext,\n  useCallback,\n  useContext,\n  useEffect,\n  useMemo,\n  useRef,\n  useState,\n  type CSSProperties,\n  type ReactNode,\n} from 'react'\nimport { IconButton } from './icon-button.js'\n\nexport interface ToastMessage {\n  /** Supplies the feedback text or markup. */\n  message: ReactNode\n  /** Chooses the feedback tone. */\n  tone?: 'default' | 'good' | 'warn' | 'bad' | 'info'\n  /** Sets the timeout in milliseconds. Zero keeps the toast open. */\n  duration?: number\n}\n\nexport interface ToastProps extends ToastMessage {\n  /** Receives a timeout or a user dismissal. */\n  onDismiss: () => void\n}\n\n/** Displays a short live notification with a progress bar and manual dismissal. */\nexport function Toast({ message, tone = 'default', duration = 4000, onDismiss }: ToastProps) {\n  const [paused, setPaused] = useState(false)\n  const dismiss = useRef(onDismiss)\n  const remaining = useRef(duration)\n\n  useEffect(() => {\n    dismiss.current = onDismiss\n  }, [onDismiss])\n\n  useEffect(() => {\n    remaining.current = duration\n  }, [duration])\n\n  useEffect(() => {\n    if (paused || duration <= 0) return\n    const start = Date.now()\n    const timer = window.setTimeout(() => dismiss.current(), Math.max(0, remaining.current))\n    return () => {\n      window.clearTimeout(timer)\n      remaining.current -= Date.now() - start\n    }\n  }, [paused, duration])\n\n  return (\n    <article\n      className={`toast is-in t-${tone}`}\n      data-pause={paused || undefined}\n      data-persistent={duration <= 0 || undefined}\n      style={{ '--toast-dur': `${duration}ms` } as CSSProperties}\n      onPointerEnter={() => setPaused(true)}\n      onPointerLeave={(event) => setPaused(event.currentTarget.contains(document.activeElement))}\n      onFocus={() => setPaused(true)}\n      onBlur={(event) => {\n        if (!event.currentTarget.contains(event.relatedTarget))\n          setPaused(event.currentTarget.matches(':hover'))\n      }}\n    >\n      <span role={tone === 'bad' ? 'alert' : 'status'}>{message}</span>\n      <IconButton size=\"xs\" aria-label=\"Dismiss notification\" onClick={onDismiss}>\n        ×\n      </IconButton>\n    </article>\n  )\n}\n\ninterface Toasts {\n  notify: (toast: ToastMessage) => number\n  dismiss: (id: number) => void\n}\n\nconst ToastContext = createContext<Toasts | null>(null)\n\n/** Collects notifications into a single viewport shared by its descendant components. */\nexport function ToastProvider({ children }: { children: ReactNode }) {\n  const nextId = useRef(0)\n  const [toasts, setToasts] = useState<Array<ToastMessage & { id: number }>>([])\n  const dismiss = useCallback(\n    (id: number) => setToasts((items) => items.filter((toast) => toast.id !== id)),\n    [],\n  )\n  const notify = useCallback((toast: ToastMessage) => {\n    nextId.current += 1\n    const id = nextId.current\n    setToasts((items) => [...items, { ...toast, id }])\n    return id\n  }, [])\n  const actions = useMemo(() => ({ dismiss, notify }), [dismiss, notify])\n  return (\n    <ToastContext.Provider value={actions}>\n      {children}\n      <section className=\"toast-viewport\" aria-label=\"Notifications\">\n        {toasts.map(({ id, ...toast }) => (\n          <Toast {...toast} key={id} onDismiss={() => dismiss(id)} />\n        ))}\n      </section>\n    </ToastContext.Provider>\n  )\n}\n\n/** Provides notification creation and dismissal for a descendant of ToastProvider. */\nexport function useToast() {\n  const toast = useContext(ToastContext)\n  if (!toast) throw new Error('useToast requires a ToastProvider.')\n  return toast\n}\n",
+      "integrity": "81da13e1e8115bbfccec06e892f400971d964ff61a8b0e67410f9498f35e1d4d"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { useState } from 'react'\nimport { Toast } from 'webxui/toast'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  const [visible, setVisible] = useState(true)\n  return (\n    visible && <Toast\n      message={\"Changes saved\"}\n      duration={4000}\n      onDismiss={() => setVisible(false)}\n      tone={\"default\"}\n    />\n  )\n}",
+      "source": "import { useState } from 'react'\nimport { Toast } from '@/components/ui/toast'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  const [visible, setVisible] = useState(true)\n  return (\n    visible && <Toast\n      message={\"Changes saved\"}\n      duration={4000}\n      onDismiss={() => setVisible(false)}\n      tone={\"default\"}\n    />\n  )\n}"
+    }
+  ]
+}

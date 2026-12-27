@@ -1,0 +1,119 @@
+{
+  "name": "avatar",
+  "title": "Avatar",
+  "description": "Shows an avatar image and replaces unsuccessful loads with labeled initials or custom content.",
+  "exportName": "Avatar",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Avatar"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "avatar"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--av-ring",
+    "--fs-caption",
+    "--fs-label",
+    "--s3",
+    "--s5",
+    "--s6",
+    "--ui-bad",
+    "--ui-good",
+    "--ui-ink",
+    "--ui-warn"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "src",
+      "type": "string | undefined",
+      "description": "Specifies the URL for the avatar image.",
+      "required": false
+    },
+    {
+      "name": "alt",
+      "type": "string",
+      "description": "Supplies the person's name or a description of the avatar.",
+      "required": true
+    },
+    {
+      "name": "fallback",
+      "type": "ReactNode",
+      "description": "Supplies visible content if the image is unavailable.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+      "description": "Chooses the visual dimensions.",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Solo + Steady Online",
+    "Clean Stack (No Clip)",
+    "Status Profile Row"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/avatar.md",
+  "source": "import { useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'\n\nexport interface AvatarProps extends ComponentPropsWithoutRef<'span'> {\n  /** Specifies the URL for the avatar image. */\n  src?: string\n  /** Supplies the person's name or a description of the avatar. */\n  alt: string\n  /** Supplies visible content if the image is unavailable. */\n  fallback?: ReactNode\n  /** Chooses the visual dimensions. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\nfunction initials(name: string) {\n  return name\n    .trim()\n    .split(/\\s+/)\n    .slice(0, 2)\n    .map((word) => Array.from(word)[0] ?? '')\n    .join('')\n    .toUpperCase()\n}\n\n/** Shows an avatar image and replaces unsuccessful loads with labeled initials or custom content. */\nexport function Avatar({ src, alt, fallback, size = 'md', className, ...props }: AvatarProps) {\n  const [failed, setFailed] = useState<string>()\n  const useImage = Boolean(src && src !== failed)\n  return (\n    <span\n      {...props}\n      role={alt ? 'img' : undefined}\n      aria-label={alt || undefined}\n      aria-hidden={alt ? undefined : true}\n      className={['wx-avatar', className].filter(Boolean).join(' ')}\n      data-size={size}\n    >\n      {useImage ? (\n        <img src={src} alt=\"\" onError={() => setFailed(src)} />\n      ) : (\n        <span aria-hidden=\"true\">{fallback ?? initials(alt)}</span>\n      )}\n    </span>\n  )\n}\n",
+  "files": [
+    {
+      "path": "avatar.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'\n\nexport interface AvatarProps extends ComponentPropsWithoutRef<'span'> {\n  /** Specifies the URL for the avatar image. */\n  src?: string\n  /** Supplies the person's name or a description of the avatar. */\n  alt: string\n  /** Supplies visible content if the image is unavailable. */\n  fallback?: ReactNode\n  /** Chooses the visual dimensions. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\nfunction initials(name: string) {\n  return name\n    .trim()\n    .split(/\\s+/)\n    .slice(0, 2)\n    .map((word) => Array.from(word)[0] ?? '')\n    .join('')\n    .toUpperCase()\n}\n\n/** Shows an avatar image and replaces unsuccessful loads with labeled initials or custom content. */\nexport function Avatar({ src, alt, fallback, size = 'md', className, ...props }: AvatarProps) {\n  const [failed, setFailed] = useState<string>()\n  const useImage = Boolean(src && src !== failed)\n  return (\n    <span\n      {...props}\n      role={alt ? 'img' : undefined}\n      aria-label={alt || undefined}\n      aria-hidden={alt ? undefined : true}\n      className={['wx-avatar', className].filter(Boolean).join(' ')}\n      data-size={size}\n    >\n      {useImage ? (\n        <img src={src} alt=\"\" onError={() => setFailed(src)} />\n      ) : (\n        <span aria-hidden=\"true\">{fallback ?? initials(alt)}</span>\n      )}\n    </span>\n  )\n}\n",
+      "integrity": "3bff141dbb4cb12f018d5d66a350fcfbf3cb33942a63376f5cf474d8088f4034"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Avatar } from 'webxui/avatar'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Avatar alt={\"Sofia Park\"} size={\"md\"} />\n  )\n}",
+      "source": "import { Avatar } from '@/components/ui/avatar'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Avatar alt={\"Sofia Park\"} size={\"md\"} />\n  )\n}"
+    }
+  ]
+}

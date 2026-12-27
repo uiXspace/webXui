@@ -1,0 +1,80 @@
+{
+  "name": "micro-loader-matrix",
+  "title": "Micro-Animation Loader Matrix",
+  "description": "Display a set of compact progress indicators with a shared loading announcement.",
+  "exportName": "MicroLoaderMatrix",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "MicroLoaderMatrix"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "tags": [
+    "overlays",
+    "micro",
+    "loader",
+    "matrix"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--pill-r",
+    "--s2",
+    "--s4",
+    "--s5",
+    "--ui-ink",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "variants",
+      "type": "readonly MicroLoaderVariant[] | undefined",
+      "default": "variantsSample",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Loading'",
+      "required": false
+    },
+    {
+      "name": "active",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Orbit, Wave, Ripple, Signal"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/micro-loader-matrix.md",
+  "source": "export type MicroLoaderVariant = 'orbit' | 'wave' | 'ripple' | 'signal'\n\nexport interface MicroLoaderMatrixProps {\n  variants?: readonly MicroLoaderVariant[]\n  label?: string\n  active?: boolean\n}\n\nconst variantsSample: readonly MicroLoaderVariant[] = ['orbit', 'wave', 'ripple', 'signal']\n\n/** Display a set of compact progress indicators with a shared loading announcement. */\nexport function MicroLoaderMatrix({\n  variants = variantsSample,\n  label = 'Loading',\n  active = true,\n}: MicroLoaderMatrixProps) {\n  return (\n    <div\n      className=\"xui-micro-loaders\"\n      role=\"status\"\n      aria-label={active ? label : 'Idle'}\n      data-active={active}\n    >\n      {variants.map((variant, index) => (\n        <div className=\"xui-micro-tile\" key={`${variant}-${index}`} aria-hidden=\"true\">\n          <div className={`xui-micro-${variant}`}>\n            <i />\n            <i />\n            <i />\n          </div>\n          <span>{variant}</span>\n        </div>\n      ))}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "micro-loader-matrix.tsx",
+      "type": "registry:file",
+      "content": "export type MicroLoaderVariant = 'orbit' | 'wave' | 'ripple' | 'signal'\n\nexport interface MicroLoaderMatrixProps {\n  variants?: readonly MicroLoaderVariant[]\n  label?: string\n  active?: boolean\n}\n\nconst variantsSample: readonly MicroLoaderVariant[] = ['orbit', 'wave', 'ripple', 'signal']\n\n/** Display a set of compact progress indicators with a shared loading announcement. */\nexport function MicroLoaderMatrix({\n  variants = variantsSample,\n  label = 'Loading',\n  active = true,\n}: MicroLoaderMatrixProps) {\n  return (\n    <div\n      className=\"xui-micro-loaders\"\n      role=\"status\"\n      aria-label={active ? label : 'Idle'}\n      data-active={active}\n    >\n      {variants.map((variant, index) => (\n        <div className=\"xui-micro-tile\" key={`${variant}-${index}`} aria-hidden=\"true\">\n          <div className={`xui-micro-${variant}`}>\n            <i />\n            <i />\n            <i />\n          </div>\n          <span>{variant}</span>\n        </div>\n      ))}\n    </div>\n  )\n}\n",
+      "integrity": "471681dbeafc6b6d284256b07ce251b87632e8369e2f577d7b72ac8777da170f"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { MicroLoaderMatrix } from 'webxui/micro-loader-matrix'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <MicroLoaderMatrix label={\"Loading\"} />\n  )\n}",
+      "source": "import { MicroLoaderMatrix } from '@/components/ui/micro-loader-matrix'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <MicroLoaderMatrix label={\"Loading\"} />\n  )\n}"
+    }
+  ]
+}

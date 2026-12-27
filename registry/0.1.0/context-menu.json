@@ -1,0 +1,106 @@
+{
+  "name": "context-menu",
+  "title": "Context Menu",
+  "description": "Opens contextual actions on right-click, Shift+F10, or the context-menu key.",
+  "exportName": "ContextMenu",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "ContextMenu"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "menu-list",
+    "popover"
+  ],
+  "tags": [
+    "overlays",
+    "context",
+    "menu"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--ease-glide",
+    "--fs-label",
+    "--s2",
+    "--s5",
+    "--ui-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly MenuItem[]",
+      "description": "Supplies actions relevant to the wrapped content.",
+      "required": true
+    },
+    {
+      "name": "onSelect",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the chosen action.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "description": "Supplies an accessible menu name.",
+      "default": "'Context actions'",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Right-Click / Tap"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/context-menu.md",
+  "source": "import { useRef, useState, type ComponentPropsWithoutRef } from 'react'\nimport { MenuList, type MenuItem } from './menu-list.js'\nimport { Popover } from './popover.js'\n\nexport interface ContextMenuProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onSelect'> {\n  /** Supplies actions relevant to the wrapped content. */\n  items: readonly MenuItem[]\n  /** Receives the chosen action. */\n  onSelect?: (value: string) => void\n  /** Supplies an accessible menu name. */\n  label?: string\n}\n\n/** Opens contextual actions on right-click, Shift+F10, or the context-menu key. */\nexport function ContextMenu({\n  items,\n  onSelect,\n  label = 'Context actions',\n  children,\n  onContextMenu,\n  onKeyDown,\n  ...props\n}: ContextMenuProps) {\n  const area = useRef<HTMLDivElement>(null)\n  const [position, setPosition] = useState<{ x: number; y: number }>()\n  return (\n    <div\n      {...props}\n      tabIndex={props.tabIndex ?? 0}\n      ref={area}\n      onContextMenu={(event) => {\n        onContextMenu?.(event)\n        if (event.defaultPrevented) return\n        event.preventDefault()\n        setPosition({ x: event.clientX, y: event.clientY })\n      }}\n      onKeyDown={(event) => {\n        onKeyDown?.(event)\n        if (\n          event.defaultPrevented ||\n          (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey))\n        )\n          return\n        event.preventDefault()\n        const bounds = event.currentTarget.getBoundingClientRect()\n        setPosition({ x: bounds.left, y: bounds.bottom })\n      }}\n    >\n      {children}\n      <Popover\n        position={position}\n        open={position !== undefined}\n        role=\"menu\"\n        aria-label={label}\n        onOpenChange={(open) => !open && setPosition(undefined)}\n        onKeyDown={(event) => {\n          if (event.key === 'Escape') area.current?.focus()\n        }}\n      >\n        <MenuList\n          items={items}\n          onSelect={(value) => {\n            setPosition(undefined)\n            area.current?.focus()\n            onSelect?.(value)\n          }}\n        />\n      </Popover>\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "context-menu.tsx",
+      "type": "registry:file",
+      "content": "import { useRef, useState, type ComponentPropsWithoutRef } from 'react'\nimport { MenuList, type MenuItem } from './menu-list.js'\nimport { Popover } from './popover.js'\n\nexport interface ContextMenuProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onSelect'> {\n  /** Supplies actions relevant to the wrapped content. */\n  items: readonly MenuItem[]\n  /** Receives the chosen action. */\n  onSelect?: (value: string) => void\n  /** Supplies an accessible menu name. */\n  label?: string\n}\n\n/** Opens contextual actions on right-click, Shift+F10, or the context-menu key. */\nexport function ContextMenu({\n  items,\n  onSelect,\n  label = 'Context actions',\n  children,\n  onContextMenu,\n  onKeyDown,\n  ...props\n}: ContextMenuProps) {\n  const area = useRef<HTMLDivElement>(null)\n  const [position, setPosition] = useState<{ x: number; y: number }>()\n  return (\n    <div\n      {...props}\n      tabIndex={props.tabIndex ?? 0}\n      ref={area}\n      onContextMenu={(event) => {\n        onContextMenu?.(event)\n        if (event.defaultPrevented) return\n        event.preventDefault()\n        setPosition({ x: event.clientX, y: event.clientY })\n      }}\n      onKeyDown={(event) => {\n        onKeyDown?.(event)\n        if (\n          event.defaultPrevented ||\n          (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey))\n        )\n          return\n        event.preventDefault()\n        const bounds = event.currentTarget.getBoundingClientRect()\n        setPosition({ x: bounds.left, y: bounds.bottom })\n      }}\n    >\n      {children}\n      <Popover\n        position={position}\n        open={position !== undefined}\n        role=\"menu\"\n        aria-label={label}\n        onOpenChange={(open) => !open && setPosition(undefined)}\n        onKeyDown={(event) => {\n          if (event.key === 'Escape') area.current?.focus()\n        }}\n      >\n        <MenuList\n          items={items}\n          onSelect={(value) => {\n            setPosition(undefined)\n            area.current?.focus()\n            onSelect?.(value)\n          }}\n        />\n      </Popover>\n    </div>\n  )\n}\n",
+      "integrity": "ea215efaf9344ee0de94e69a03d28ba57cf417b2e2efcec70ad595e20cb76e6b"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ContextMenu } from 'webxui/context-menu'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ContextMenu items={[{\"value\":\"edit\",\"label\":\"Edit project\"},{\"value\":\"duplicate\",\"label\":\"Duplicate\",\"shortcut\":\"⌘D\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]} label={\"Context actions\"}>Right-click or press Shift+F10</ContextMenu>\n  )\n}",
+      "source": "import { ContextMenu } from '@/components/ui/context-menu'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ContextMenu items={[{\"value\":\"edit\",\"label\":\"Edit project\"},{\"value\":\"duplicate\",\"label\":\"Duplicate\",\"shortcut\":\"⌘D\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]} label={\"Context actions\"}>Right-click or press Shift+F10</ContextMenu>\n  )\n}"
+    }
+  ]
+}

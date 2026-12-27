@@ -1,0 +1,91 @@
+{
+  "name": "origin-menu",
+  "title": "Origin-Aware Click Menu",
+  "description": "Open a positioned menu animated from the pointer or keyboard trigger location.",
+  "exportName": "OriginMenu",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "OriginMenu"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "menu-list",
+    "popover"
+  ],
+  "tags": [
+    "overlays",
+    "origin",
+    "menu"
+  ],
+  "utilities": [
+    "utilities/use-reduced-motion.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ease-spring"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly MenuItem[] | undefined",
+      "default": "defaults",
+      "required": false
+    },
+    {
+      "name": "onSelect",
+      "type": "((value: string) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Open contextual actions'",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Click Anywhere",
+    "Corner-Origin Dropdown"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/origin-menu.md",
+  "source": "import { useEffect, useRef, useState, type ReactNode } from 'react'\nimport { MenuList, type MenuItem } from './menu-list.js'\nimport { Popover } from './popover.js'\nimport { useReducedMotion } from '../utilities/use-reduced-motion.js'\n\nexport interface OriginMenuProps {\n  items?: readonly MenuItem[]\n  onSelect?: (value: string) => void\n  label?: string\n  children?: ReactNode\n}\n\nconst defaults = [\n  { value: 'copy', label: 'Copy link' },\n  { value: 'details', label: 'View details' },\n  { value: 'share', label: 'Share' },\n]\n\n/** Open a positioned menu animated from the pointer or keyboard trigger location. */\nexport function OriginMenu({\n  items = defaults,\n  onSelect,\n  label = 'Open contextual actions',\n  children,\n}: OriginMenuProps) {\n  const [position, setPosition] = useState<{ x: number; y: number }>()\n  const origin = useRef<HTMLButtonElement>(null)\n  const content = useRef<HTMLDivElement>(null)\n  const reduced = useReducedMotion()\n  useEffect(() => {\n    if (!position || reduced) return\n    const animation = requestAnimationFrame(() => {\n      const element = content.current\n      const parent = element?.getBoundingClientRect()\n      if (!parent) return\n      const transformOrigin = `${position.x - parent.left}px ${position.y - parent.top}px`\n      element?.animate?.(\n        [\n          { transform: 'scale(.78)', transformOrigin },\n          { transform: 'scale(1)', transformOrigin },\n        ],\n        { duration: 230, easing: 'cubic-bezier(.22,1,.36,1)' },\n      )\n    })\n    return () => cancelAnimationFrame(animation)\n  }, [position, reduced])\n  function close() {\n    setPosition(undefined)\n    origin.current?.focus()\n  }\n  return (\n    <>\n      <button\n        ref={origin}\n        type=\"button\"\n        className=\"btn\"\n        aria-label={label}\n        aria-haspopup=\"menu\"\n        aria-expanded={Boolean(position)}\n        onClick={(event) => {\n          if (position) {\n            close()\n            return\n          }\n          const box = event.currentTarget.getBoundingClientRect()\n          setPosition(\n            event.detail ? { x: event.clientX, y: event.clientY } : { x: box.left, y: box.bottom },\n          )\n        }}\n      >\n        {children ?? label}\n      </button>\n      <Popover\n        position={position}\n        open={Boolean(position)}\n        role=\"menu\"\n        aria-label={label}\n        onOpenChange={(open) => {\n          if (!open) setPosition(undefined)\n        }}\n        onKeyDown={(event) => {\n          if (event.key === 'Escape') close()\n        }}\n      >\n        <div ref={content}>\n          <MenuList\n            items={items}\n            onSelect={(item) => {\n              close()\n              onSelect?.(item)\n            }}\n          />\n        </div>\n      </Popover>\n    </>\n  )\n}\n",
+  "files": [
+    {
+      "path": "utilities/use-reduced-motion.ts",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\n\n/** Follow the operating-system and document-level motion settings. */\nexport function useReducedMotion() {\n  const [reduced, setReduced] = useState(false)\n  useEffect(() => {\n    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')\n    const html = document.documentElement\n    function update() {\n      setReduced(\n        Boolean(\n          query?.matches ||\n          html.classList.contains('reduce-motion') ||\n          html.dataset.motion === 'none',\n        ),\n      )\n    }\n    update()\n    const observer =\n      typeof MutationObserver === 'function' ? new MutationObserver(update) : undefined\n    observer?.observe(html, { attributeFilter: ['class', 'data-motion'] })\n    query?.addEventListener('change', update)\n    return () => {\n      observer?.disconnect()\n      query?.removeEventListener('change', update)\n    }\n  }, [])\n  return reduced\n}\n",
+      "integrity": "1d7bafa18a3a72435762db2a9be1ca912e875edb3460f78dbcd250b196e60284"
+    },
+    {
+      "path": "origin-menu.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useRef, useState, type ReactNode } from 'react'\nimport { MenuList, type MenuItem } from './menu-list.js'\nimport { Popover } from './popover.js'\nimport { useReducedMotion } from './utilities/use-reduced-motion.js'\n\nexport interface OriginMenuProps {\n  items?: readonly MenuItem[]\n  onSelect?: (value: string) => void\n  label?: string\n  children?: ReactNode\n}\n\nconst defaults = [\n  { value: 'copy', label: 'Copy link' },\n  { value: 'details', label: 'View details' },\n  { value: 'share', label: 'Share' },\n]\n\n/** Open a positioned menu animated from the pointer or keyboard trigger location. */\nexport function OriginMenu({\n  items = defaults,\n  onSelect,\n  label = 'Open contextual actions',\n  children,\n}: OriginMenuProps) {\n  const [position, setPosition] = useState<{ x: number; y: number }>()\n  const origin = useRef<HTMLButtonElement>(null)\n  const content = useRef<HTMLDivElement>(null)\n  const reduced = useReducedMotion()\n  useEffect(() => {\n    if (!position || reduced) return\n    const animation = requestAnimationFrame(() => {\n      const element = content.current\n      const parent = element?.getBoundingClientRect()\n      if (!parent) return\n      const transformOrigin = `${position.x - parent.left}px ${position.y - parent.top}px`\n      element?.animate?.(\n        [\n          { transform: 'scale(.78)', transformOrigin },\n          { transform: 'scale(1)', transformOrigin },\n        ],\n        { duration: 230, easing: 'cubic-bezier(.22,1,.36,1)' },\n      )\n    })\n    return () => cancelAnimationFrame(animation)\n  }, [position, reduced])\n  function close() {\n    setPosition(undefined)\n    origin.current?.focus()\n  }\n  return (\n    <>\n      <button\n        ref={origin}\n        type=\"button\"\n        className=\"btn\"\n        aria-label={label}\n        aria-haspopup=\"menu\"\n        aria-expanded={Boolean(position)}\n        onClick={(event) => {\n          if (position) {\n            close()\n            return\n          }\n          const box = event.currentTarget.getBoundingClientRect()\n          setPosition(\n            event.detail ? { x: event.clientX, y: event.clientY } : { x: box.left, y: box.bottom },\n          )\n        }}\n      >\n        {children ?? label}\n      </button>\n      <Popover\n        position={position}\n        open={Boolean(position)}\n        role=\"menu\"\n        aria-label={label}\n        onOpenChange={(open) => {\n          if (!open) setPosition(undefined)\n        }}\n        onKeyDown={(event) => {\n          if (event.key === 'Escape') close()\n        }}\n      >\n        <div ref={content}>\n          <MenuList\n            items={items}\n            onSelect={(item) => {\n              close()\n              onSelect?.(item)\n            }}\n          />\n        </div>\n      </Popover>\n    </>\n  )\n}\n",
+      "integrity": "efd8b646cc312fa18479cee70c853cb50f659f94024c43aeb500d1ad31b39e0d"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { OriginMenu } from 'webxui/origin-menu'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <OriginMenu label={\"Open contextual actions\"}>Origin-Aware Click Menu</OriginMenu>\n  )\n}",
+      "source": "import { OriginMenu } from '@/components/ui/origin-menu'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <OriginMenu label={\"Open contextual actions\"}>Origin-Aware Click Menu</OriginMenu>\n  )\n}"
+    }
+  ]
+}

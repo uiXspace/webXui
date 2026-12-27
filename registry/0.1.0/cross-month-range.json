@@ -1,0 +1,63 @@
+{
+  "name": "cross-month-range",
+  "title": "Cross-month date range",
+  "description": "Select and display a date range that can extend across months.",
+  "exportName": "CrossMonthRange",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "CrossMonthRange"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "calendar",
+    "card",
+    "inline"
+  ],
+  "tags": [
+    "blocks",
+    "cross",
+    "month",
+    "range"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "initial",
+      "type": "DateRange | undefined",
+      "default": "{ from: new Date(2026, 11, 28), to: new Date(2027, 0, 5) }",
+      "required": false
+    },
+    {
+      "name": "onSelect",
+      "type": "((range: DateRange | null) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/cross-month-range.md",
+  "source": "import { Calendar, type DateRange } from './calendar.js'\nimport { Card } from './card.js'\nimport { Inline } from './inline.js'\n\n/** Select and display a date range that can extend across months. */\nexport function CrossMonthRange({\n  initial = { from: new Date(2026, 11, 28), to: new Date(2027, 0, 5) },\n  onSelect,\n}: {\n  initial?: DateRange\n  onSelect?: (range: DateRange | null) => void\n}) {\n  return (\n    <Card title=\"Cross-month date range\">\n      <Inline justify=\"center\">\n        <Calendar mode=\"range\" defaultSelected={initial} onSelect={onSelect} />\n      </Inline>\n    </Card>\n  )\n}\n",
+  "files": [
+    {
+      "path": "cross-month-range.tsx",
+      "type": "registry:file",
+      "content": "import { Calendar, type DateRange } from './calendar.js'\nimport { Card } from './card.js'\nimport { Inline } from './inline.js'\n\n/** Select and display a date range that can extend across months. */\nexport function CrossMonthRange({\n  initial = { from: new Date(2026, 11, 28), to: new Date(2027, 0, 5) },\n  onSelect,\n}: {\n  initial?: DateRange\n  onSelect?: (range: DateRange | null) => void\n}) {\n  return (\n    <Card title=\"Cross-month date range\">\n      <Inline justify=\"center\">\n        <Calendar mode=\"range\" defaultSelected={initial} onSelect={onSelect} />\n      </Inline>\n    </Card>\n  )\n}\n",
+      "integrity": "ddde69367e3a2050dc29c2025cd9ad25a340c5ba3e1385b17dabe007b19418a3"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { CrossMonthRange } from 'webxui/cross-month-range'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <CrossMonthRange />\n  )\n}",
+      "source": "import { CrossMonthRange } from '@/components/ui/cross-month-range'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <CrossMonthRange />\n  )\n}"
+    }
+  ]
+}

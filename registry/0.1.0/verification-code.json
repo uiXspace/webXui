@@ -1,0 +1,75 @@
+{
+  "name": "verification-code",
+  "title": "Two-factor verification code",
+  "description": "Enter a one-time verification code and hand the completed digits to the consumer.",
+  "exportName": "VerificationCode",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "VerificationCode"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "card",
+    "input-otp",
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "blocks",
+    "verification",
+    "code"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "length",
+      "type": "6 | 4 | 5 | 7 | 8 | undefined",
+      "default": "6",
+      "options": [
+        6,
+        4,
+        5,
+        7,
+        8
+      ],
+      "required": false
+    },
+    {
+      "name": "onSubmit",
+      "type": "((code: string) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/verification-code.md",
+  "source": "import { useId, useState } from 'react'\nimport { Button } from './button.js'\nimport { Card } from './card.js'\nimport { InputOtp, type InputOtpProps } from './input-otp.js'\nimport { Stack } from './stack.js'\nimport { Label, Text } from './typography.js'\n\n/** Enter a one-time verification code and hand the completed digits to the consumer. */\nexport function VerificationCode({\n  length = 6,\n  onSubmit,\n}: {\n  length?: InputOtpProps['length']\n  onSubmit?: (code: string) => void\n}) {\n  const id = useId()\n  const [code, setCode] = useState('')\n  const [submitted, setSubmitted] = useState(false)\n  return (\n    <Card title=\"Two-factor verification code\">\n      <Stack\n        as=\"form\"\n        gap=\"sm\"\n        onSubmit={(event) => {\n          event.preventDefault()\n          if (code.length !== length) return\n          onSubmit?.(code)\n          setSubmitted(true)\n        }}\n      >\n        <Label htmlFor={id}>Verification code</Label>\n        <InputOtp\n          id={id}\n          length={length}\n          value={code}\n          onValueChange={(value) => {\n            setCode(value)\n            setSubmitted(false)\n          }}\n        />\n        <Button type=\"submit\" disabled={code.length !== length}>\n          Continue\n        </Button>\n        {submitted && <Text role=\"status\">Code submitted.</Text>}\n      </Stack>\n    </Card>\n  )\n}\n",
+  "files": [
+    {
+      "path": "verification-code.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useState } from 'react'\nimport { Button } from './button.js'\nimport { Card } from './card.js'\nimport { InputOtp, type InputOtpProps } from './input-otp.js'\nimport { Stack } from './stack.js'\nimport { Label, Text } from './typography.js'\n\n/** Enter a one-time verification code and hand the completed digits to the consumer. */\nexport function VerificationCode({\n  length = 6,\n  onSubmit,\n}: {\n  length?: InputOtpProps['length']\n  onSubmit?: (code: string) => void\n}) {\n  const id = useId()\n  const [code, setCode] = useState('')\n  const [submitted, setSubmitted] = useState(false)\n  return (\n    <Card title=\"Two-factor verification code\">\n      <Stack\n        as=\"form\"\n        gap=\"sm\"\n        onSubmit={(event) => {\n          event.preventDefault()\n          if (code.length !== length) return\n          onSubmit?.(code)\n          setSubmitted(true)\n        }}\n      >\n        <Label htmlFor={id}>Verification code</Label>\n        <InputOtp\n          id={id}\n          length={length}\n          value={code}\n          onValueChange={(value) => {\n            setCode(value)\n            setSubmitted(false)\n          }}\n        />\n        <Button type=\"submit\" disabled={code.length !== length}>\n          Continue\n        </Button>\n        {submitted && <Text role=\"status\">Code submitted.</Text>}\n      </Stack>\n    </Card>\n  )\n}\n",
+      "integrity": "27550062b0dfd9bf2722c75a18a23b729005be2b39a03691e2a8a1b81606b9d4"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { VerificationCode } from 'webxui/verification-code'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <VerificationCode />\n  )\n}",
+      "source": "import { VerificationCode } from '@/components/ui/verification-code'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <VerificationCode />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "name": "tabs",
+  "title": "Tabs",
+  "description": "Displays one active panel and supports arrow, Home, and End navigation.",
+  "exportName": "Tabs",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3"
+  ],
+  "exports": [
+    "Tabs"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "navigation",
+    "tabs"
+  ],
+  "utilities": [
+    "core-indicator.ts",
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--fs-body",
+    "--fs-label",
+    "--s2",
+    "--ui-dis-ink",
+    "--ui-muted",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-pri-text"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly TabItem[]",
+      "description": "Defines the selectable tabs and their associated panels.",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "description": "Sets the active tab in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "description": "Sets the initial tab in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the new tab value.",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"pill\" | \"underline\" | undefined",
+      "description": "Chooses the pill or underline appearance; the theme is used when omitted.",
+      "options": [
+        "pill",
+        "underline"
+      ],
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "description": "Gives the tab list an accessible label.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Arrow keys and Home or End move between tabs.",
+    "Each panel is associated with its tab. Disabled tabs are skipped."
+  ],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "pill",
+        "underline"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Underline Ink",
+    "Segmented Pills"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/tabs.md",
+  "source": "import {\n  useId,\n  useRef,\n  type ComponentPropsWithoutRef,\n  type KeyboardEvent,\n  type ReactNode,\n} from 'react'\nimport { useMovingIndicator } from './core-indicator.js'\nimport { useControllable } from './core-state.js'\n\nexport interface TabItem {\n  value: string\n  label: ReactNode\n  content?: ReactNode\n  disabled?: boolean\n}\n\nexport interface TabsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {\n  /** Defines the selectable tabs and their associated panels. */\n  items: readonly TabItem[]\n  /** Sets the active tab in controlled mode. */\n  value?: string\n  /** Sets the initial tab in uncontrolled mode. */\n  defaultValue?: string\n  /** Receives the new tab value. */\n  onValueChange?: (value: string) => void\n  /** Chooses the pill or underline appearance; the theme is used when omitted. */\n  variant?: 'underline' | 'pill'\n  /** Gives the tab list an accessible label. */\n  label?: string\n}\n\n/** Displays one active panel and supports arrow, Home, and End navigation. */\nexport function Tabs({\n  items,\n  value,\n  defaultValue,\n  onValueChange,\n  variant,\n  label,\n  className,\n  ...props\n}: TabsProps) {\n  const id = useId()\n  const list = useRef<HTMLDivElement>(null)\n  const [active, setActive] = useControllable(\n    value,\n    defaultValue ?? items.find((item) => !item.disabled)?.value ?? '',\n    onValueChange,\n  )\n  const index = items.findIndex((item) => item.value === active && !item.disabled)\n  const activeIndex = index >= 0 ? index : items.findIndex((item) => !item.disabled)\n  const tabId = (index: number) => `${id}-tab-${index}`\n  const panelId = (index: number) => `${id}-panel-${index}`\n\n  const indicator = useMovingIndicator(\n    list,\n    '[aria-selected=\"true\"]',\n    items[activeIndex]?.value ?? '',\n    items.length,\n  )\n\n  function navigate(event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) {\n    const available = items\n      .map((item, index) => ({ item, index }))\n      .filter(({ item }) => !item.disabled)\n    const current = available.findIndex(({ index }) => index === currentIndex)\n    const direction = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1\n    const focusPosition = {\n      Home: 0,\n      End: available.length - 1,\n      ArrowRight: (current + direction + available.length) % available.length,\n      ArrowLeft: (current - direction + available.length) % available.length,\n    }[event.key]\n    if (focusPosition === undefined) return\n    const target = available[focusPosition]\n    if (!target) return\n    event.preventDefault()\n    setActive(target.item.value)\n    list.current?.querySelectorAll<HTMLButtonElement>('[role=\"tab\"]')[target.index]?.focus()\n  }\n\n  const pill = variant === 'pill'\n  return (\n    <div {...props} className={['wx-tabs', className].filter(Boolean).join(' ')}>\n      <div\n        ref={list}\n        className={pill ? 'seg-group' : 'u-tabs'}\n        role=\"tablist\"\n        aria-label={label ?? props['aria-label'] ?? 'Tabs'}\n        data-tab-variant={variant}\n      >\n        <span\n          aria-hidden=\"true\"\n          className={pill ? 'seg-thumb' : 'u-ink'}\n          style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width }}\n        />\n        {items.map((item, index) => {\n          const selected = index === activeIndex\n          return (\n            <button\n              key={item.value}\n              id={tabId(index)}\n              type=\"button\"\n              role=\"tab\"\n              className={`${pill ? 'seg-btn' : 'u-tab'}${selected ? ' active' : ''}`}\n              disabled={item.disabled}\n              aria-selected={selected}\n              aria-controls={item.content !== undefined ? panelId(index) : undefined}\n              tabIndex={selected ? 0 : -1}\n              onClick={() => setActive(item.value)}\n              onKeyDown={(event) => navigate(event, index)}\n            >\n              {item.label}\n            </button>\n          )\n        })}\n      </div>\n      {items.map(\n        (item, index) =>\n          item.content !== undefined && (\n            <div\n              key={item.value}\n              id={panelId(index)}\n              role=\"tabpanel\"\n              className={index === activeIndex ? 'tab-panel-fixed panel-in' : 'tab-panel-fixed'}\n              aria-labelledby={tabId(index)}\n              tabIndex={0}\n              hidden={index !== activeIndex}\n            >\n              {item.content}\n            </div>\n          ),\n      )}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-indicator.ts",
+      "type": "registry:file",
+      "content": "import { useEffect, useState, type RefObject } from 'react'\n\nconst initial = { left: 0, top: 0, width: 0, height: 0 }\n\n/** Measures the current item for animated nav and tab indicators. */\nexport function useMovingIndicator(\n  track: RefObject<HTMLElement | null>,\n  selector: string,\n  activeKey: string,\n  count: number,\n) {\n  const [position, setPosition] = useState(initial)\n\n  useEffect(() => {\n    const root = track.current\n    const current = root?.querySelector<HTMLElement>(selector)\n    if (!root || !current) {\n      setPosition(initial)\n      return\n    }\n\n    function measure() {\n      if (!current || !root) return\n      const item = current.getBoundingClientRect()\n      const bounds = root.getBoundingClientRect()\n      const scaleX = root.offsetWidth && bounds.width ? bounds.width / root.offsetWidth : 1\n      const scaleY = root.offsetHeight && bounds.height ? bounds.height / root.offsetHeight : 1\n      const directlyPositioned = current.offsetParent === root\n      const next = {\n        left: directlyPositioned\n          ? current.offsetLeft\n          : (item.left - bounds.left) / scaleX + root.scrollLeft - root.clientLeft,\n        top: directlyPositioned\n          ? current.offsetTop\n          : (item.top - bounds.top) / scaleY + root.scrollTop - root.clientTop,\n        width: directlyPositioned ? current.offsetWidth : item.width / scaleX,\n        height: directlyPositioned ? current.offsetHeight : item.height / scaleY,\n      }\n      setPosition((previous) =>\n        previous.left === next.left &&\n        previous.top === next.top &&\n        previous.width === next.width &&\n        previous.height === next.height\n          ? previous\n          : next,\n      )\n    }\n\n    measure()\n    if (typeof ResizeObserver === 'undefined') return\n    const resize = new ResizeObserver(measure)\n    resize.observe(root)\n    for (const item of root.children) resize.observe(item)\n    return () => resize.disconnect()\n  }, [track, selector, activeKey, count])\n\n  return position\n}\n",
+      "integrity": "7c192627ede57f61e38042398a91bba59b48d7042a379a537ecafe6f50282acb"
+    },
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "tabs.tsx",
+      "type": "registry:file",
+      "content": "import {\n  useId,\n  useRef,\n  type ComponentPropsWithoutRef,\n  type KeyboardEvent,\n  type ReactNode,\n} from 'react'\nimport { useMovingIndicator } from './core-indicator.js'\nimport { useControllable } from './core-state.js'\n\nexport interface TabItem {\n  value: string\n  label: ReactNode\n  content?: ReactNode\n  disabled?: boolean\n}\n\nexport interface TabsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {\n  /** Defines the selectable tabs and their associated panels. */\n  items: readonly TabItem[]\n  /** Sets the active tab in controlled mode. */\n  value?: string\n  /** Sets the initial tab in uncontrolled mode. */\n  defaultValue?: string\n  /** Receives the new tab value. */\n  onValueChange?: (value: string) => void\n  /** Chooses the pill or underline appearance; the theme is used when omitted. */\n  variant?: 'underline' | 'pill'\n  /** Gives the tab list an accessible label. */\n  label?: string\n}\n\n/** Displays one active panel and supports arrow, Home, and End navigation. */\nexport function Tabs({\n  items,\n  value,\n  defaultValue,\n  onValueChange,\n  variant,\n  label,\n  className,\n  ...props\n}: TabsProps) {\n  const id = useId()\n  const list = useRef<HTMLDivElement>(null)\n  const [active, setActive] = useControllable(\n    value,\n    defaultValue ?? items.find((item) => !item.disabled)?.value ?? '',\n    onValueChange,\n  )\n  const index = items.findIndex((item) => item.value === active && !item.disabled)\n  const activeIndex = index >= 0 ? index : items.findIndex((item) => !item.disabled)\n  const tabId = (index: number) => `${id}-tab-${index}`\n  const panelId = (index: number) => `${id}-panel-${index}`\n\n  const indicator = useMovingIndicator(\n    list,\n    '[aria-selected=\"true\"]',\n    items[activeIndex]?.value ?? '',\n    items.length,\n  )\n\n  function navigate(event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) {\n    const available = items\n      .map((item, index) => ({ item, index }))\n      .filter(({ item }) => !item.disabled)\n    const current = available.findIndex(({ index }) => index === currentIndex)\n    const direction = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1\n    const focusPosition = {\n      Home: 0,\n      End: available.length - 1,\n      ArrowRight: (current + direction + available.length) % available.length,\n      ArrowLeft: (current - direction + available.length) % available.length,\n    }[event.key]\n    if (focusPosition === undefined) return\n    const target = available[focusPosition]\n    if (!target) return\n    event.preventDefault()\n    setActive(target.item.value)\n    list.current?.querySelectorAll<HTMLButtonElement>('[role=\"tab\"]')[target.index]?.focus()\n  }\n\n  const pill = variant === 'pill'\n  return (\n    <div {...props} className={['wx-tabs', className].filter(Boolean).join(' ')}>\n      <div\n        ref={list}\n        className={pill ? 'seg-group' : 'u-tabs'}\n        role=\"tablist\"\n        aria-label={label ?? props['aria-label'] ?? 'Tabs'}\n        data-tab-variant={variant}\n      >\n        <span\n          aria-hidden=\"true\"\n          className={pill ? 'seg-thumb' : 'u-ink'}\n          style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width }}\n        />\n        {items.map((item, index) => {\n          const selected = index === activeIndex\n          return (\n            <button\n              key={item.value}\n              id={tabId(index)}\n              type=\"button\"\n              role=\"tab\"\n              className={`${pill ? 'seg-btn' : 'u-tab'}${selected ? ' active' : ''}`}\n              disabled={item.disabled}\n              aria-selected={selected}\n              aria-controls={item.content !== undefined ? panelId(index) : undefined}\n              tabIndex={selected ? 0 : -1}\n              onClick={() => setActive(item.value)}\n              onKeyDown={(event) => navigate(event, index)}\n            >\n              {item.label}\n            </button>\n          )\n        })}\n      </div>\n      {items.map(\n        (item, index) =>\n          item.content !== undefined && (\n            <div\n              key={item.value}\n              id={panelId(index)}\n              role=\"tabpanel\"\n              className={index === activeIndex ? 'tab-panel-fixed panel-in' : 'tab-panel-fixed'}\n              aria-labelledby={tabId(index)}\n              tabIndex={0}\n              hidden={index !== activeIndex}\n            >\n              {item.content}\n            </div>\n          ),\n      )}\n    </div>\n  )\n}\n",
+      "integrity": "1e786c5b174f46e53c2b6301cee2c953cf9b15343f4d7ea5cde35540c8843ec9"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Tabs } from 'webxui/tabs'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Tabs\n      items={[{\"value\":\"overview\",\"label\":\"Overview\",\"content\":\"Overview content\"},{\"value\":\"activity\",\"label\":\"Activity\",\"content\":\"Recent activity\"}]}\n      defaultValue={\"overview\"}\n      label={\"Example views\"}\n      variant={\"underline\"}\n    />\n  )\n}",
+      "source": "import { Tabs } from '@/components/ui/tabs'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Tabs\n      items={[{\"value\":\"overview\",\"label\":\"Overview\",\"content\":\"Overview content\"},{\"value\":\"activity\",\"label\":\"Activity\",\"content\":\"Recent activity\"}]}\n      defaultValue={\"overview\"}\n      label={\"Example views\"}\n      variant={\"underline\"}\n    />\n  )\n}"
+    }
+  ]
+}

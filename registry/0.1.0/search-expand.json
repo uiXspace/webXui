@@ -1,0 +1,113 @@
+{
+  "name": "search-expand",
+  "title": "Expanding Pill Search",
+  "description": "Expand a compact search into a labeled input with live results and Escape-to-close.",
+  "exportName": "SearchExpand",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "SearchExpand"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "icon-button",
+    "inline",
+    "input",
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "forms",
+    "search",
+    "expand"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ease-glide",
+    "--s4"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Search'",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "results",
+      "type": "readonly string[] | undefined",
+      "default": "samples",
+      "required": false
+    },
+    {
+      "name": "onChoose",
+      "type": "((result: string) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "direction",
+      "type": "\"left\" | \"right\" | undefined",
+      "default": "'right'",
+      "options": [
+        "left",
+        "right"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Expand Right",
+    "Expand Left (Topbar)",
+    "With Live Results"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/search-expand.md",
+  "source": "import { useEffect, useId, useRef, useState } from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\nimport { IconButton } from './icon-button.js'\nimport { Inline } from './inline.js'\nimport { Input } from './input.js'\nimport { Stack } from './stack.js'\nimport { Text } from './typography.js'\n\nconst samples = ['Calendar', 'Charts', 'Command palette', 'Dialog', 'Theme packs']\n\n/** Expand a compact search into a labeled input with live results and Escape-to-close. */\nexport function SearchExpand({\n  label = 'Search',\n  value,\n  onValueChange,\n  results = samples,\n  onChoose,\n  direction = 'right',\n}: {\n  label?: string\n  value?: string\n  onValueChange?: (value: string) => void\n  results?: readonly string[]\n  onChoose?: (result: string) => void\n  direction?: 'right' | 'left'\n}) {\n  const id = useId()\n  const trigger = useRef<HTMLButtonElement>(null)\n  const input = useRef<HTMLInputElement>(null)\n  const [open, setOpen] = useState(false)\n  const [query, setQuery] = useControllable(value, '', onValueChange)\n  const matches = query.trim()\n    ? results.filter((item) => item.toLowerCase().includes(query.trim().toLowerCase()))\n    : []\n  useEffect(() => {\n    if (open) input.current?.focus()\n  }, [open])\n\n  return (\n    <Stack\n      className=\"wx-search-expand\"\n      data-direction={direction}\n      onKeyDown={(event) => {\n        if (event.key === 'Escape' && open) {\n          event.stopPropagation()\n          setOpen(false)\n          trigger.current?.focus()\n        }\n      }}\n    >\n      <Inline role=\"search\" gap={open ? 'xs' : 'none'}>\n        <IconButton\n          ref={trigger}\n          aria-label={label}\n          aria-expanded={open}\n          aria-controls={open ? id : undefined}\n          onClick={() => setOpen(!open)}\n        >\n          ⌕\n        </IconButton>\n        {open && (\n          <Inline id={id} gap=\"xs\">\n            <Input\n              ref={input}\n              type=\"search\"\n              aria-label={label + ' query'}\n              value={query}\n              placeholder={label + '…'}\n              onChange={(event) => setQuery(event.currentTarget.value)}\n            />\n            {query && (\n              <Button\n                variant=\"ghost\"\n                size=\"xs\"\n                onClick={() => {\n                  setQuery('')\n                  input.current?.focus()\n                }}\n              >\n                Clear\n              </Button>\n            )}\n          </Inline>\n        )}\n      </Inline>\n      {open && query.trim() && (\n        <Stack as=\"ul\" gap=\"xs\" className=\"wx-search-results\" aria-label=\"Results\">\n          {matches.length ? (\n            matches.map((result) => (\n              <li key={result}>\n                <Button\n                  variant=\"ghost\"\n                  onClick={() => {\n                    setQuery(result)\n                    setOpen(false)\n                    trigger.current?.focus()\n                    onChoose?.(result)\n                  }}\n                >\n                  {result}\n                </Button>\n              </li>\n            ))\n          ) : (\n            <Text as=\"li\">No matching results.</Text>\n          )}\n        </Stack>\n      )}\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "search-expand.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useId, useRef, useState } from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\nimport { IconButton } from './icon-button.js'\nimport { Inline } from './inline.js'\nimport { Input } from './input.js'\nimport { Stack } from './stack.js'\nimport { Text } from './typography.js'\n\nconst samples = ['Calendar', 'Charts', 'Command palette', 'Dialog', 'Theme packs']\n\n/** Expand a compact search into a labeled input with live results and Escape-to-close. */\nexport function SearchExpand({\n  label = 'Search',\n  value,\n  onValueChange,\n  results = samples,\n  onChoose,\n  direction = 'right',\n}: {\n  label?: string\n  value?: string\n  onValueChange?: (value: string) => void\n  results?: readonly string[]\n  onChoose?: (result: string) => void\n  direction?: 'right' | 'left'\n}) {\n  const id = useId()\n  const trigger = useRef<HTMLButtonElement>(null)\n  const input = useRef<HTMLInputElement>(null)\n  const [open, setOpen] = useState(false)\n  const [query, setQuery] = useControllable(value, '', onValueChange)\n  const matches = query.trim()\n    ? results.filter((item) => item.toLowerCase().includes(query.trim().toLowerCase()))\n    : []\n  useEffect(() => {\n    if (open) input.current?.focus()\n  }, [open])\n\n  return (\n    <Stack\n      className=\"wx-search-expand\"\n      data-direction={direction}\n      onKeyDown={(event) => {\n        if (event.key === 'Escape' && open) {\n          event.stopPropagation()\n          setOpen(false)\n          trigger.current?.focus()\n        }\n      }}\n    >\n      <Inline role=\"search\" gap={open ? 'xs' : 'none'}>\n        <IconButton\n          ref={trigger}\n          aria-label={label}\n          aria-expanded={open}\n          aria-controls={open ? id : undefined}\n          onClick={() => setOpen(!open)}\n        >\n          ⌕\n        </IconButton>\n        {open && (\n          <Inline id={id} gap=\"xs\">\n            <Input\n              ref={input}\n              type=\"search\"\n              aria-label={label + ' query'}\n              value={query}\n              placeholder={label + '…'}\n              onChange={(event) => setQuery(event.currentTarget.value)}\n            />\n            {query && (\n              <Button\n                variant=\"ghost\"\n                size=\"xs\"\n                onClick={() => {\n                  setQuery('')\n                  input.current?.focus()\n                }}\n              >\n                Clear\n              </Button>\n            )}\n          </Inline>\n        )}\n      </Inline>\n      {open && query.trim() && (\n        <Stack as=\"ul\" gap=\"xs\" className=\"wx-search-results\" aria-label=\"Results\">\n          {matches.length ? (\n            matches.map((result) => (\n              <li key={result}>\n                <Button\n                  variant=\"ghost\"\n                  onClick={() => {\n                    setQuery(result)\n                    setOpen(false)\n                    trigger.current?.focus()\n                    onChoose?.(result)\n                  }}\n                >\n                  {result}\n                </Button>\n              </li>\n            ))\n          ) : (\n            <Text as=\"li\">No matching results.</Text>\n          )}\n        </Stack>\n      )}\n    </Stack>\n  )\n}\n",
+      "integrity": "c000f7e5207d423a337874c08bff168606a78899dbb09441dfb313ed9d59d50d"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { SearchExpand } from 'webxui/search-expand'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <SearchExpand label={\"Search\"} />\n  )\n}",
+      "source": "import { SearchExpand } from '@/components/ui/search-expand'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <SearchExpand label={\"Search\"} />\n  )\n}"
+    }
+  ]
+}

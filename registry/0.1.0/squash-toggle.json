@@ -1,0 +1,103 @@
+{
+  "name": "squash-toggle",
+  "title": "Hold-Stretch Squash Toggle",
+  "description": "A switch with the reference's held and released squish interaction.",
+  "exportName": "SquashToggle",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "3"
+  ],
+  "exports": [
+    "SquashToggle"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "switch"
+  ],
+  "tags": [
+    "forms",
+    "squash",
+    "toggle"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Adds a visible label to the switch.",
+      "default": "'Squash switch'",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+      "description": "Chooses a switch track size.",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Click & Hold Stretch"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/squash-toggle.md",
+  "source": "import { Switch, type SwitchProps } from './switch.js'\n\n/** A switch with the reference's held and released squish interaction. */\nexport function SquashToggle({ className, label = 'Squash switch', ...props }: SwitchProps) {\n  return (\n    <Switch\n      {...props}\n      label={label}\n      className={['wx-squash-toggle', className].filter(Boolean).join(' ')}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "squash-toggle.tsx",
+      "type": "registry:file",
+      "content": "import { Switch, type SwitchProps } from './switch.js'\n\n/** A switch with the reference's held and released squish interaction. */\nexport function SquashToggle({ className, label = 'Squash switch', ...props }: SwitchProps) {\n  return (\n    <Switch\n      {...props}\n      label={label}\n      className={['wx-squash-toggle', className].filter(Boolean).join(' ')}\n    />\n  )\n}\n",
+      "integrity": "cd93bd9d66e23a988d4355c954efbaea79b341824179dcf1c67d2b2f225f76a3"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { SquashToggle } from 'webxui/squash-toggle'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <SquashToggle\n      label={\"Enable squash switch\"}\n      defaultChecked={false}\n      disabled={false}\n    />\n  )\n}",
+      "source": "import { SquashToggle } from '@/components/ui/squash-toggle'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <SquashToggle\n      label={\"Enable squash switch\"}\n      defaultChecked={false}\n      disabled={false}\n    />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "name": "container",
+  "title": "Container",
+  "description": "Centers and pads a content area within the viewport.",
+  "exportName": "Container",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Container"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "box"
+  ],
+  "tags": [
+    "primitives",
+    "container"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "as",
+      "type": "T | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"normal\" | \"wide\" | \"narrow\" | \"full\" | undefined",
+      "description": "Constrains the available content width.",
+      "default": "'normal'",
+      "options": [
+        "normal",
+        "wide",
+        "narrow",
+        "full"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "size",
+      "options": [
+        "normal",
+        "wide",
+        "narrow",
+        "full"
+      ]
+    }
+  ],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/container.md",
+  "source": "import type { ElementType } from 'react'\nimport type { BoxProps } from './box.js'\n\nexport type ContainerProps<T extends ElementType = 'div'> = BoxProps<T> & {\n  /** Constrains the available content width. */\n  size?: 'narrow' | 'normal' | 'wide' | 'full'\n}\n\n/** Centers and pads a content area within the viewport. */\nexport function Container<T extends ElementType = 'div'>({\n  as,\n  size = 'normal',\n  className,\n  ...props\n}: ContainerProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return (\n    <Element\n      {...props}\n      className={['wx-container', className].filter(Boolean).join(' ')}\n      data-size={size}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "container.tsx",
+      "type": "registry:file",
+      "content": "import type { ElementType } from 'react'\nimport type { BoxProps } from './box.js'\n\nexport type ContainerProps<T extends ElementType = 'div'> = BoxProps<T> & {\n  /** Constrains the available content width. */\n  size?: 'narrow' | 'normal' | 'wide' | 'full'\n}\n\n/** Centers and pads a content area within the viewport. */\nexport function Container<T extends ElementType = 'div'>({\n  as,\n  size = 'normal',\n  className,\n  ...props\n}: ContainerProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return (\n    <Element\n      {...props}\n      className={['wx-container', className].filter(Boolean).join(' ')}\n      data-size={size}\n    />\n  )\n}\n",
+      "integrity": "4af077543ad3df74474ff5f0cf4d1b44db2484a0113a1c0edf326e1733c0fbe0"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Container } from 'webxui/container'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Container size={\"normal\"}>Container content</Container>\n  )\n}",
+      "source": "import { Container } from '@/components/ui/container'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Container size={\"normal\"}>Container content</Container>\n  )\n}"
+    }
+  ]
+}

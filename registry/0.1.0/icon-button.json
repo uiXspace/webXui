@@ -1,0 +1,153 @@
+{
+  "name": "icon-button",
+  "title": "Icon Button",
+  "description": "Renders a square button for an icon-only action.",
+  "exportName": "IconButton",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "IconButton"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button"
+  ],
+  "tags": [
+    "primitives",
+    "icon",
+    "button"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "aria-label",
+      "type": "string",
+      "description": "Describes the action for users who cannot see the icon.",
+      "required": true
+    },
+    {
+      "name": "variant",
+      "type": "ButtonVariant | undefined",
+      "description": "Uses a semantic tone from the active theme.",
+      "default": "'ghost'",
+      "options": [
+        "link",
+        "good",
+        "primary",
+        "accent",
+        "tertiary",
+        "quaternary",
+        "outline",
+        "secondary",
+        "soft",
+        "ghost",
+        "danger"
+      ],
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "ButtonSize | undefined",
+      "description": "Selects the button dimensions.",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs"
+      ],
+      "required": false
+    },
+    {
+      "name": "pill",
+      "type": "boolean | undefined",
+      "description": "Uses the pill radius regardless of the default shape.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"button\" | \"submit\" | \"reset\" | undefined",
+      "options": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "link",
+        "good",
+        "primary",
+        "accent",
+        "tertiary",
+        "quaternary",
+        "outline",
+        "secondary",
+        "soft",
+        "ghost",
+        "danger"
+      ]
+    },
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs"
+      ]
+    }
+  ],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/icon-button.md",
+  "source": "import { forwardRef } from 'react'\nimport { Button, type ButtonProps } from './button.js'\n\nexport interface IconButtonProps extends ButtonProps {\n  /** Describes the action for users who cannot see the icon. */\n  'aria-label': string\n}\n\n/** Renders a square button for an icon-only action. */\nexport const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(\n  { variant = 'ghost', className, ...props },\n  ref,\n) {\n  return (\n    <Button\n      ref={ref}\n      {...props}\n      variant={variant}\n      className={['btn-icon', className].filter(Boolean).join(' ')}\n    />\n  )\n})\n",
+  "files": [
+    {
+      "path": "icon-button.tsx",
+      "type": "registry:file",
+      "content": "import { forwardRef } from 'react'\nimport { Button, type ButtonProps } from './button.js'\n\nexport interface IconButtonProps extends ButtonProps {\n  /** Describes the action for users who cannot see the icon. */\n  'aria-label': string\n}\n\n/** Renders a square button for an icon-only action. */\nexport const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(\n  { variant = 'ghost', className, ...props },\n  ref,\n) {\n  return (\n    <Button\n      ref={ref}\n      {...props}\n      variant={variant}\n      className={['btn-icon', className].filter(Boolean).join(' ')}\n    />\n  )\n})\n",
+      "integrity": "8eba4193fb8f7ccce5eeae653a25bebe8e0f3951ad113c08b0774e36c08b7304"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { IconButton } from 'webxui/icon-button'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <IconButton\n      aria-label={\"Add item\"}\n      size={\"md\"}\n      disabled={false}\n    >+</IconButton>\n  )\n}",
+      "source": "import { IconButton } from '@/components/ui/icon-button'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <IconButton\n      aria-label={\"Add item\"}\n      size={\"md\"}\n      disabled={false}\n    >+</IconButton>\n  )\n}"
+    }
+  ]
+}

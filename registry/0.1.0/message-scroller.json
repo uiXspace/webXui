@@ -1,0 +1,109 @@
+{
+  "name": "message-scroller",
+  "title": "Message Scroller",
+  "description": "A contained chat log that follows new messages while its reader is at the bottom.",
+  "exportName": "MessageScroller",
+  "category": "ai",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "4"
+  ],
+  "exports": [
+    "MessageScroller"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "ai",
+    "message",
+    "scroller"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--ease-glide",
+    "--fs-body",
+    "--fs-caption",
+    "--s1",
+    "--s3",
+    "--s4",
+    "--ui-bad-ink",
+    "--ui-bad-soft",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-subtle"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Conversation'",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"tall\" | \"regular\" | undefined",
+      "default": "'regular'",
+      "options": [
+        "tall",
+        "regular"
+      ],
+      "required": false
+    },
+    {
+      "name": "followLatest",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [
+    {
+      "property": "size",
+      "options": [
+        "tall",
+        "regular"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Streaming Thread"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/message-scroller.md",
+  "source": "import { useEffect, useRef, useState, type ReactNode } from 'react'\n\nexport interface MessageScrollerProps {\n  children?: ReactNode\n  label?: string\n  size?: 'regular' | 'tall'\n  followLatest?: boolean\n}\n\n/** A contained chat log that follows new messages while its reader is at the bottom. */\nexport function MessageScroller({\n  children,\n  label = 'Conversation',\n  size = 'regular',\n  followLatest = true,\n}: MessageScrollerProps) {\n  const log = useRef<HTMLDivElement>(null)\n  const nearBottom = useRef(true)\n  const [showJump, setShowJump] = useState(false)\n\n  function measure() {\n    const scroller = log.current\n    if (!scroller) return\n    nearBottom.current = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= 28\n    setShowJump(!nearBottom.current)\n  }\n\n  function jump() {\n    const scroller = log.current\n    if (!scroller) return\n    scroller.scrollTop = scroller.scrollHeight\n    nearBottom.current = true\n    setShowJump(false)\n  }\n\n  useEffect(() => {\n    const scroller = log.current\n    if (!scroller || typeof ResizeObserver !== 'function') return\n    const observer = new ResizeObserver(measure)\n    observer.observe(scroller)\n    return () => observer.disconnect()\n  }, [])\n\n  useEffect(() => {\n    if (followLatest && nearBottom.current) jump()\n    else measure()\n  }, [children, followLatest])\n\n  return (\n    <div className=\"msg-scroller-wrap\">\n      <div\n        ref={log}\n        className={`msg-scroller${size === 'tall' ? ' tall' : ''}`}\n        role=\"log\"\n        aria-label={label}\n        tabIndex={0}\n        onScroll={measure}\n      >\n        {children}\n      </div>\n      {showJump && (\n        <button\n          type=\"button\"\n          className=\"jump-latest-pill show\"\n          aria-label=\"Jump to latest message\"\n          onClick={jump}\n        >\n          ↓\n        </button>\n      )}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "message-scroller.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useRef, useState, type ReactNode } from 'react'\n\nexport interface MessageScrollerProps {\n  children?: ReactNode\n  label?: string\n  size?: 'regular' | 'tall'\n  followLatest?: boolean\n}\n\n/** A contained chat log that follows new messages while its reader is at the bottom. */\nexport function MessageScroller({\n  children,\n  label = 'Conversation',\n  size = 'regular',\n  followLatest = true,\n}: MessageScrollerProps) {\n  const log = useRef<HTMLDivElement>(null)\n  const nearBottom = useRef(true)\n  const [showJump, setShowJump] = useState(false)\n\n  function measure() {\n    const scroller = log.current\n    if (!scroller) return\n    nearBottom.current = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= 28\n    setShowJump(!nearBottom.current)\n  }\n\n  function jump() {\n    const scroller = log.current\n    if (!scroller) return\n    scroller.scrollTop = scroller.scrollHeight\n    nearBottom.current = true\n    setShowJump(false)\n  }\n\n  useEffect(() => {\n    const scroller = log.current\n    if (!scroller || typeof ResizeObserver !== 'function') return\n    const observer = new ResizeObserver(measure)\n    observer.observe(scroller)\n    return () => observer.disconnect()\n  }, [])\n\n  useEffect(() => {\n    if (followLatest && nearBottom.current) jump()\n    else measure()\n  }, [children, followLatest])\n\n  return (\n    <div className=\"msg-scroller-wrap\">\n      <div\n        ref={log}\n        className={`msg-scroller${size === 'tall' ? ' tall' : ''}`}\n        role=\"log\"\n        aria-label={label}\n        tabIndex={0}\n        onScroll={measure}\n      >\n        {children}\n      </div>\n      {showJump && (\n        <button\n          type=\"button\"\n          className=\"jump-latest-pill show\"\n          aria-label=\"Jump to latest message\"\n          onClick={jump}\n        >\n          ↓\n        </button>\n      )}\n    </div>\n  )\n}\n",
+      "integrity": "338bf3e0e7658d7098317b47f8a19b814c5c6e82090362cca4102e113c3cb983"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { MessageScroller } from 'webxui/message-scroller'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <MessageScroller label={\"Conversation\"} size={\"regular\"}>Plan a component composition here.</MessageScroller>\n  )\n}",
+      "source": "import { MessageScroller } from '@/components/ui/message-scroller'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <MessageScroller label={\"Conversation\"} size={\"regular\"}>Plan a component composition here.</MessageScroller>\n  )\n}"
+    }
+  ]
+}

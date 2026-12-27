@@ -1,0 +1,169 @@
+{
+  "name": "date-picker",
+  "title": "Date Picker",
+  "description": "Opens a calendar popover for a date or range and optionally submits the local dates with a form.",
+  "exportName": "DatePicker",
+  "category": "dates",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "4"
+  ],
+  "exports": [
+    "DatePicker"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "calendar",
+    "popover"
+  ],
+  "tags": [
+    "dates",
+    "date",
+    "picker"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--ease-snap",
+    "--fs-label",
+    "--s2",
+    "--s4",
+    "--s5",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-shadow-btn",
+    "--ui-shadow-card",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "description": "Names the date field and its popover.",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "ReactNode",
+      "description": "Supplies text displayed when no date has been selected.",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "description": "Prevents opening the picker and disables its form fields.",
+      "required": false
+    },
+    {
+      "name": "name",
+      "type": "string | undefined",
+      "description": "Submits the selected date, or the start of a range, as YYYY-MM-DD.",
+      "required": false
+    },
+    {
+      "name": "mode",
+      "type": "\"single\" | \"range\" | undefined",
+      "description": "Opens a calendar for a single date.\nKeeps the popover open until both endpoints have been selected.",
+      "options": [
+        "single",
+        "range"
+      ],
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "Date | DateRange | null | undefined",
+      "description": "Sets the selected date in controlled mode.\nSets the range in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "Date | DateRange | null | undefined",
+      "description": "Sets the initial date in uncontrolled mode.\nSets the initial range in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: Date | null) => void) | ((value: DateRange | null) => void) | undefined",
+      "description": "Receives a newly selected date or null after clearing.\nReceives a partial or complete range, or null after clearing it.",
+      "required": false
+    },
+    {
+      "name": "calendar",
+      "type": "PickerCalendar<\"single\"> | PickerCalendar<\"range\"> | undefined",
+      "description": "Supplies date bounds, localization, and calendar configuration.\nSupplies range presets, date bounds, and localization.",
+      "required": false
+    },
+    {
+      "name": "quickDates",
+      "type": "readonly DatePickerShortcut[] | undefined",
+      "description": "Places named date shortcuts beside the trigger.",
+      "required": false
+    },
+    {
+      "name": "endName",
+      "type": "string | undefined",
+      "description": "Submits the end of the selected range as YYYY-MM-DD.",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [
+    {
+      "property": "mode",
+      "options": [
+        "single",
+        "range"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Range Popover",
+    "Single + Presets"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/date-picker.md",
+  "source": "import { useState, type ReactNode } from 'react'\nimport { Button } from './button.js'\nimport { Calendar, type CalendarProps, type DateRange } from './calendar.js'\nimport { useControllable } from './core-state.js'\nimport { Popover } from './popover.js'\n\ninterface PickerOptions {\n  /** Names the date field and its popover. */\n  label?: string\n  /** Supplies text displayed when no date has been selected. */\n  placeholder?: ReactNode\n  /** Prevents opening the picker and disables its form fields. */\n  disabled?: boolean\n  /** Submits the selected date, or the start of a range, as YYYY-MM-DD. */\n  name?: string\n}\n\ntype PickerCalendar<Mode extends 'single' | 'range'> = Omit<\n  Extract<CalendarProps, { mode?: Mode }>,\n  'mode' | 'selected' | 'defaultSelected' | 'onSelect'\n>\n\nexport interface DatePickerShortcut {\n  /** Names this shortcut in the picker. */\n  label: string\n  /** The date selected by the shortcut. */\n  date: Date\n}\n\ninterface SingleDatePickerOptions {\n  /** Opens a calendar for a single date. */\n  mode?: 'single'\n  /** Sets the selected date in controlled mode. */\n  value?: Date | null\n  /** Sets the initial date in uncontrolled mode. */\n  defaultValue?: Date | null\n  /** Receives a newly selected date or null after clearing. */\n  onValueChange?: (value: Date | null) => void\n  /** Supplies date bounds, localization, and calendar configuration. */\n  calendar?: PickerCalendar<'single'>\n  /** Places named date shortcuts beside the trigger. */\n  quickDates?: readonly DatePickerShortcut[]\n}\n\ninterface RangeDatePickerOptions {\n  /** Keeps the popover open until both endpoints have been selected. */\n  mode: 'range'\n  /** Sets the range in controlled mode. */\n  value?: DateRange | null\n  /** Sets the initial range in uncontrolled mode. */\n  defaultValue?: DateRange | null\n  /** Receives a partial or complete range, or null after clearing it. */\n  onValueChange?: (value: DateRange | null) => void\n  /** Supplies range presets, date bounds, and localization. */\n  calendar?: PickerCalendar<'range'>\n  /** Submits the end of the selected range as YYYY-MM-DD. */\n  endName?: string\n}\n\nexport type DatePickerProps = PickerOptions & (SingleDatePickerOptions | RangeDatePickerOptions)\n\nfunction inputDate(value: Date | null) {\n  if (!value) return ''\n  return [\n    value.getFullYear().toString().padStart(4, '0'),\n    (value.getMonth() + 1).toString().padStart(2, '0'),\n    value.getDate().toString().padStart(2, '0'),\n  ].join('-')\n}\n\n/** Opens a calendar popover for a date or range and optionally submits the local dates with a form. */\nexport function DatePicker(props: DatePickerProps) {\n  const {\n    value,\n    defaultValue = null,\n    label = 'Date',\n    placeholder = 'Pick a date',\n    disabled,\n    name,\n    calendar,\n  } = props\n  const [selected, setSelected] = useControllable<Date | DateRange | null>(value, defaultValue)\n  const [open, setOpen] = useState(false)\n  const range = selected instanceof Date ? null : selected\n  const date = selected instanceof Date ? selected : (range?.from ?? null)\n  const formatter = new Intl.DateTimeFormat(calendar?.locale, { dateStyle: 'medium' })\n  const readout = range?.to\n    ? formatter.formatRange(\n        range.from <= range.to ? range.from : range.to,\n        range.from <= range.to ? range.to : range.from,\n      )\n    : date\n      ? `${formatter.format(date)}${range ? ' – …' : ''}`\n      : placeholder\n\n  function selectDate(next: Date | null) {\n    if (props.mode === 'range') return\n    setSelected(next)\n    props.onValueChange?.(next)\n    if (next) setOpen(false)\n  }\n\n  function selectRange(next: DateRange | null) {\n    if (props.mode !== 'range') return\n    setSelected(next)\n    props.onValueChange?.(next)\n    if (next?.to) setOpen(false)\n  }\n\n  function shortcutDisabled(next: Date) {\n    const key = inputDate(next)\n    return (\n      disabled ||\n      !!(calendar?.min && key < inputDate(calendar.min)) ||\n      !!(calendar?.max && key > inputDate(calendar.max)) ||\n      calendar?.disabled?.(next)\n    )\n  }\n\n  return (\n    <>\n      {name && <input type=\"hidden\" name={name} value={inputDate(date)} disabled={disabled} />}\n      {props.mode === 'range' && props.endName && (\n        <input\n          type=\"hidden\"\n          name={props.endName}\n          value={inputDate(range?.to ?? null)}\n          disabled={disabled}\n        />\n      )}\n      <Popover\n        trigger={\n          <Button\n            variant=\"outline\"\n            aria-label={typeof readout === 'string' ? `${label}: ${readout}` : label}\n            disabled={disabled}\n          >\n            {readout}\n          </Button>\n        }\n        open={open && !disabled}\n        onOpenChange={setOpen}\n        aria-label={label}\n      >\n        {open &&\n          (props.mode === 'range' ? (\n            <Calendar {...props.calendar} mode=\"range\" selected={range} onSelect={selectRange} />\n          ) : (\n            <Calendar {...props.calendar} selected={date} onSelect={selectDate} />\n          ))}\n      </Popover>\n      {props.mode !== 'range' && !!props.quickDates?.length && (\n        <div className=\"wx-date-picker-shortcuts\" role=\"group\" aria-label={`${label} shortcuts`}>\n          {props.quickDates.map((shortcut) => (\n            <Button\n              key={shortcut.label}\n              size=\"xs\"\n              variant=\"soft\"\n              disabled={shortcutDisabled(shortcut.date)}\n              onClick={() => selectDate(shortcut.date)}\n            >\n              {shortcut.label}\n            </Button>\n          ))}\n        </div>\n      )}\n    </>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "date-picker.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ReactNode } from 'react'\nimport { Button } from './button.js'\nimport { Calendar, type CalendarProps, type DateRange } from './calendar.js'\nimport { useControllable } from './core-state.js'\nimport { Popover } from './popover.js'\n\ninterface PickerOptions {\n  /** Names the date field and its popover. */\n  label?: string\n  /** Supplies text displayed when no date has been selected. */\n  placeholder?: ReactNode\n  /** Prevents opening the picker and disables its form fields. */\n  disabled?: boolean\n  /** Submits the selected date, or the start of a range, as YYYY-MM-DD. */\n  name?: string\n}\n\ntype PickerCalendar<Mode extends 'single' | 'range'> = Omit<\n  Extract<CalendarProps, { mode?: Mode }>,\n  'mode' | 'selected' | 'defaultSelected' | 'onSelect'\n>\n\nexport interface DatePickerShortcut {\n  /** Names this shortcut in the picker. */\n  label: string\n  /** The date selected by the shortcut. */\n  date: Date\n}\n\ninterface SingleDatePickerOptions {\n  /** Opens a calendar for a single date. */\n  mode?: 'single'\n  /** Sets the selected date in controlled mode. */\n  value?: Date | null\n  /** Sets the initial date in uncontrolled mode. */\n  defaultValue?: Date | null\n  /** Receives a newly selected date or null after clearing. */\n  onValueChange?: (value: Date | null) => void\n  /** Supplies date bounds, localization, and calendar configuration. */\n  calendar?: PickerCalendar<'single'>\n  /** Places named date shortcuts beside the trigger. */\n  quickDates?: readonly DatePickerShortcut[]\n}\n\ninterface RangeDatePickerOptions {\n  /** Keeps the popover open until both endpoints have been selected. */\n  mode: 'range'\n  /** Sets the range in controlled mode. */\n  value?: DateRange | null\n  /** Sets the initial range in uncontrolled mode. */\n  defaultValue?: DateRange | null\n  /** Receives a partial or complete range, or null after clearing it. */\n  onValueChange?: (value: DateRange | null) => void\n  /** Supplies range presets, date bounds, and localization. */\n  calendar?: PickerCalendar<'range'>\n  /** Submits the end of the selected range as YYYY-MM-DD. */\n  endName?: string\n}\n\nexport type DatePickerProps = PickerOptions & (SingleDatePickerOptions | RangeDatePickerOptions)\n\nfunction inputDate(value: Date | null) {\n  if (!value) return ''\n  return [\n    value.getFullYear().toString().padStart(4, '0'),\n    (value.getMonth() + 1).toString().padStart(2, '0'),\n    value.getDate().toString().padStart(2, '0'),\n  ].join('-')\n}\n\n/** Opens a calendar popover for a date or range and optionally submits the local dates with a form. */\nexport function DatePicker(props: DatePickerProps) {\n  const {\n    value,\n    defaultValue = null,\n    label = 'Date',\n    placeholder = 'Pick a date',\n    disabled,\n    name,\n    calendar,\n  } = props\n  const [selected, setSelected] = useControllable<Date | DateRange | null>(value, defaultValue)\n  const [open, setOpen] = useState(false)\n  const range = selected instanceof Date ? null : selected\n  const date = selected instanceof Date ? selected : (range?.from ?? null)\n  const formatter = new Intl.DateTimeFormat(calendar?.locale, { dateStyle: 'medium' })\n  const readout = range?.to\n    ? formatter.formatRange(\n        range.from <= range.to ? range.from : range.to,\n        range.from <= range.to ? range.to : range.from,\n      )\n    : date\n      ? `${formatter.format(date)}${range ? ' – …' : ''}`\n      : placeholder\n\n  function selectDate(next: Date | null) {\n    if (props.mode === 'range') return\n    setSelected(next)\n    props.onValueChange?.(next)\n    if (next) setOpen(false)\n  }\n\n  function selectRange(next: DateRange | null) {\n    if (props.mode !== 'range') return\n    setSelected(next)\n    props.onValueChange?.(next)\n    if (next?.to) setOpen(false)\n  }\n\n  function shortcutDisabled(next: Date) {\n    const key = inputDate(next)\n    return (\n      disabled ||\n      !!(calendar?.min && key < inputDate(calendar.min)) ||\n      !!(calendar?.max && key > inputDate(calendar.max)) ||\n      calendar?.disabled?.(next)\n    )\n  }\n\n  return (\n    <>\n      {name && <input type=\"hidden\" name={name} value={inputDate(date)} disabled={disabled} />}\n      {props.mode === 'range' && props.endName && (\n        <input\n          type=\"hidden\"\n          name={props.endName}\n          value={inputDate(range?.to ?? null)}\n          disabled={disabled}\n        />\n      )}\n      <Popover\n        trigger={\n          <Button\n            variant=\"outline\"\n            aria-label={typeof readout === 'string' ? `${label}: ${readout}` : label}\n            disabled={disabled}\n          >\n            {readout}\n          </Button>\n        }\n        open={open && !disabled}\n        onOpenChange={setOpen}\n        aria-label={label}\n      >\n        {open &&\n          (props.mode === 'range' ? (\n            <Calendar {...props.calendar} mode=\"range\" selected={range} onSelect={selectRange} />\n          ) : (\n            <Calendar {...props.calendar} selected={date} onSelect={selectDate} />\n          ))}\n      </Popover>\n      {props.mode !== 'range' && !!props.quickDates?.length && (\n        <div className=\"wx-date-picker-shortcuts\" role=\"group\" aria-label={`${label} shortcuts`}>\n          {props.quickDates.map((shortcut) => (\n            <Button\n              key={shortcut.label}\n              size=\"xs\"\n              variant=\"soft\"\n              disabled={shortcutDisabled(shortcut.date)}\n              onClick={() => selectDate(shortcut.date)}\n            >\n              {shortcut.label}\n            </Button>\n          ))}\n        </div>\n      )}\n    </>\n  )\n}\n",
+      "integrity": "8a36677f79f944a97950a7cb89e268f9f1e7c9e1747e1f7e102df94a8040bfe8"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { DatePicker } from 'webxui/date-picker'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <DatePicker\n      label={\"Review date\"}\n      mode={\"single\"}\n      disabled={false}\n      quickDates={[{ label: 'Next review', date: new Date(2026, 11, 19) }]}\n    />\n  )\n}",
+      "source": "import { DatePicker } from '@/components/ui/date-picker'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <DatePicker\n      label={\"Review date\"}\n      mode={\"single\"}\n      disabled={false}\n      quickDates={[{ label: 'Next review', date: new Date(2026, 11, 19) }]}\n    />\n  )\n}"
+    },
+    {
+      "title": "Range selection",
+      "npm": "import { DatePicker } from 'webxui/date-picker'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <DatePicker\n      label={\"Review date\"}\n      mode={\"range\"}\n      disabled={false}\n      defaultValue={{ from: new Date(2026, 11, 19), to: new Date(2026, 11, 24) }}\n      calendar={{ presets: [{ label: 'Studio week', range: { from: new Date(2026, 11, 19), to: new Date(2026, 11, 24) } }] }}\n    />\n  )\n}",
+      "source": "import { DatePicker } from '@/components/ui/date-picker'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <DatePicker\n      label={\"Review date\"}\n      mode={\"range\"}\n      disabled={false}\n      defaultValue={{ from: new Date(2026, 11, 19), to: new Date(2026, 11, 24) }}\n      calendar={{ presets: [{ label: 'Studio week', range: { from: new Date(2026, 11, 19), to: new Date(2026, 11, 24) } }] }}\n    />\n  )\n}"
+    }
+  ]
+}

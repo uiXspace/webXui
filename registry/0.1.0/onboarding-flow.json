@@ -1,0 +1,66 @@
+{
+  "name": "onboarding-flow",
+  "title": "Onboarding flow",
+  "description": "Collect onboarding preferences in a navigable questionnaire.",
+  "exportName": "OnboardingFlow",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "OnboardingFlow"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "card",
+    "questionnaire"
+  ],
+  "tags": [
+    "blocks",
+    "onboarding",
+    "flow"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Onboarding flow'",
+      "required": false
+    },
+    {
+      "name": "questions",
+      "type": "readonly Question[] | undefined",
+      "required": false
+    },
+    {
+      "name": "onComplete",
+      "type": "((answers: Readonly<Record<string, Answer>>) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/onboarding-flow.md",
+  "source": "import { Card } from './card.js'\nimport { Questionnaire, type Answer, type Question } from './questionnaire.js'\n\n/** Collect onboarding preferences in a navigable questionnaire. */\nexport function OnboardingFlow({\n  title = 'Onboarding flow',\n  questions,\n  onComplete,\n}: {\n  title?: string\n  questions?: readonly Question[]\n  onComplete?: (answers: Readonly<Record<string, Answer>>) => void\n}) {\n  return (\n    <Card title={title}>\n      <Questionnaire title={title} questions={questions} onComplete={onComplete} />\n    </Card>\n  )\n}\n",
+  "files": [
+    {
+      "path": "onboarding-flow.tsx",
+      "type": "registry:file",
+      "content": "import { Card } from './card.js'\nimport { Questionnaire, type Answer, type Question } from './questionnaire.js'\n\n/** Collect onboarding preferences in a navigable questionnaire. */\nexport function OnboardingFlow({\n  title = 'Onboarding flow',\n  questions,\n  onComplete,\n}: {\n  title?: string\n  questions?: readonly Question[]\n  onComplete?: (answers: Readonly<Record<string, Answer>>) => void\n}) {\n  return (\n    <Card title={title}>\n      <Questionnaire title={title} questions={questions} onComplete={onComplete} />\n    </Card>\n  )\n}\n",
+      "integrity": "30ccbc8385f53c667b5b78961052f75c21ab3141e458cbc42fd9495282079ef3"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { OnboardingFlow } from 'webxui/onboarding-flow'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <OnboardingFlow />\n  )\n}",
+      "source": "import { OnboardingFlow } from '@/components/ui/onboarding-flow'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <OnboardingFlow />\n  )\n}"
+    }
+  ]
+}

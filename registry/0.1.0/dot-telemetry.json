@@ -1,0 +1,98 @@
+{
+  "name": "dot-telemetry",
+  "title": "Dot-Matrix Telemetry Card",
+  "description": "Inspect timed telemetry with bead, bar, and line presentations and a pauseable readout.",
+  "exportName": "DotTelemetry",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "DotTelemetry"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "chart"
+  ],
+  "tags": [
+    "data",
+    "dot",
+    "telemetry"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--m-bead-spot",
+    "--m-card-bg",
+    "--m-shadow-bead",
+    "--m-shadow-card",
+    "--m-shadow-dimple",
+    "--m-shadow-recessed",
+    "--m-spec-x",
+    "--m-spec-y",
+    "--m-well-bg",
+    "--r-gap",
+    "--r-inner",
+    "--r-outer",
+    "--ui-muted"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "data",
+      "type": "readonly ChartPoint[] | undefined",
+      "default": "preview",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Runs telemetry'",
+      "required": false
+    },
+    {
+      "name": "autoplay",
+      "type": "boolean | undefined",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "interval",
+      "type": "number | undefined",
+      "default": "1550",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "For graphics that communicate data, include a readable label or text summary."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Dot-Matrix Beads",
+    "Rounded Bars",
+    "Smooth Line"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/dot-telemetry.md",
+  "source": "import { useEffect, useState } from 'react'\nimport { Chart, type ChartPoint } from './chart.js'\n\nexport interface DotTelemetryProps {\n  data?: readonly ChartPoint[]\n  label?: string\n  autoplay?: boolean\n  interval?: number\n}\n\nconst preview = [31, 63, 58, 74, 79, 56, 83, 92, 68, 77, 54, 70].map((value, index) => ({\n  label: `Run ${index + 1}`,\n  value,\n}))\n\n/** Inspect timed telemetry with bead, bar, and line presentations and a pauseable readout. */\nexport function DotTelemetry({\n  data = preview,\n  label = 'Runs telemetry',\n  autoplay = false,\n  interval = 1550,\n}: DotTelemetryProps) {\n  const [mode, setMode] = useState<'beads' | 'bar' | 'line'>('beads')\n  const [running, setRunning] = useState(autoplay)\n  const [index, setIndex] = useState(0)\n  const activeIndex = data.length ? index % data.length : 0\n  const current = data[activeIndex]\n  const maximum = Math.max(1, ...data.map((point) => point.value))\n  useEffect(() => {\n    if (!running || !data.length) return\n    const timer = setInterval(\n      () => setIndex((index) => (index + 1) % data.length),\n      Math.max(250, interval),\n    )\n    return () => clearInterval(timer)\n  }, [data.length, interval, running])\n  return (\n    <section className=\"xui-dot-telemetry\" aria-label={label}>\n      <header className=\"xui-telemetry-options\">\n        {(['beads', 'bar', 'line'] as const).map((option) => (\n          <button\n            key={option}\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={mode === option}\n            onClick={() => setMode(option)}\n          >\n            {option}\n          </button>\n        ))}\n        <button type=\"button\" className=\"btn btn-sm\" onClick={() => setRunning(!running)}>\n          {running ? 'Pause' : 'Play'}\n        </button>\n      </header>\n      {mode === 'beads' ? (\n        <div className=\"xui-telemetry-beads\" role=\"group\" aria-label=\"Select telemetry run\">\n          {data.map((point, pointIndex) => (\n            <button\n              key={pointIndex}\n              className={`xui-dot-col${pointIndex === activeIndex ? ' is-hov' : ''}`}\n              type=\"button\"\n              aria-pressed={pointIndex === activeIndex}\n              aria-label={`${point.label}: ${point.value}`}\n              onClick={() => setIndex(pointIndex)}\n              onPointerEnter={(event) => {\n                if (event.pointerType === 'mouse') setIndex(pointIndex)\n              }}\n            >\n              {Array.from({ length: 8 }, (_, offset) => (\n                <i\n                  aria-hidden=\"true\"\n                  key={offset}\n                  className={\n                    offset >= 8 - Math.round((Math.max(0, point.value) / maximum) * 8)\n                      ? 'xui-bead is-lime'\n                      : 'xui-dimple'\n                  }\n                />\n              ))}\n            </button>\n          ))}\n        </div>\n      ) : (\n        <Chart data={data} label={label} mode={mode} interactive={false} />\n      )}\n      <p className=\"xui-telemetry-readout\">\n        {current ? `${current.label} · ${current.value}` : 'No telemetry'}\n      </p>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "dot-telemetry.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\nimport { Chart, type ChartPoint } from './chart.js'\n\nexport interface DotTelemetryProps {\n  data?: readonly ChartPoint[]\n  label?: string\n  autoplay?: boolean\n  interval?: number\n}\n\nconst preview = [31, 63, 58, 74, 79, 56, 83, 92, 68, 77, 54, 70].map((value, index) => ({\n  label: `Run ${index + 1}`,\n  value,\n}))\n\n/** Inspect timed telemetry with bead, bar, and line presentations and a pauseable readout. */\nexport function DotTelemetry({\n  data = preview,\n  label = 'Runs telemetry',\n  autoplay = false,\n  interval = 1550,\n}: DotTelemetryProps) {\n  const [mode, setMode] = useState<'beads' | 'bar' | 'line'>('beads')\n  const [running, setRunning] = useState(autoplay)\n  const [index, setIndex] = useState(0)\n  const activeIndex = data.length ? index % data.length : 0\n  const current = data[activeIndex]\n  const maximum = Math.max(1, ...data.map((point) => point.value))\n  useEffect(() => {\n    if (!running || !data.length) return\n    const timer = setInterval(\n      () => setIndex((index) => (index + 1) % data.length),\n      Math.max(250, interval),\n    )\n    return () => clearInterval(timer)\n  }, [data.length, interval, running])\n  return (\n    <section className=\"xui-dot-telemetry\" aria-label={label}>\n      <header className=\"xui-telemetry-options\">\n        {(['beads', 'bar', 'line'] as const).map((option) => (\n          <button\n            key={option}\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={mode === option}\n            onClick={() => setMode(option)}\n          >\n            {option}\n          </button>\n        ))}\n        <button type=\"button\" className=\"btn btn-sm\" onClick={() => setRunning(!running)}>\n          {running ? 'Pause' : 'Play'}\n        </button>\n      </header>\n      {mode === 'beads' ? (\n        <div className=\"xui-telemetry-beads\" role=\"group\" aria-label=\"Select telemetry run\">\n          {data.map((point, pointIndex) => (\n            <button\n              key={pointIndex}\n              className={`xui-dot-col${pointIndex === activeIndex ? ' is-hov' : ''}`}\n              type=\"button\"\n              aria-pressed={pointIndex === activeIndex}\n              aria-label={`${point.label}: ${point.value}`}\n              onClick={() => setIndex(pointIndex)}\n              onPointerEnter={(event) => {\n                if (event.pointerType === 'mouse') setIndex(pointIndex)\n              }}\n            >\n              {Array.from({ length: 8 }, (_, offset) => (\n                <i\n                  aria-hidden=\"true\"\n                  key={offset}\n                  className={\n                    offset >= 8 - Math.round((Math.max(0, point.value) / maximum) * 8)\n                      ? 'xui-bead is-lime'\n                      : 'xui-dimple'\n                  }\n                />\n              ))}\n            </button>\n          ))}\n        </div>\n      ) : (\n        <Chart data={data} label={label} mode={mode} interactive={false} />\n      )}\n      <p className=\"xui-telemetry-readout\">\n        {current ? `${current.label} · ${current.value}` : 'No telemetry'}\n      </p>\n    </section>\n  )\n}\n",
+      "integrity": "ac5e1dd4743d66bd9de39748372ad86d701960e320f133f5b4ae3501ddd21da8"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { DotTelemetry } from 'webxui/dot-telemetry'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <DotTelemetry label={\"Runs telemetry\"} />\n  )\n}",
+      "source": "import { DotTelemetry } from '@/components/ui/dot-telemetry'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <DotTelemetry label={\"Runs telemetry\"} />\n  )\n}"
+    }
+  ]
+}

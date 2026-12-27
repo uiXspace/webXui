@@ -1,0 +1,109 @@
+{
+  "name": "code-block",
+  "title": "Code Block",
+  "description": "Display selectable source with optional line numbers, diff highlights, and clipboard action.",
+  "exportName": "CodeBlock",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "4"
+  ],
+  "exports": [
+    "CopyButton",
+    "CodeBlock"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "code",
+    "block"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--font-mono",
+    "--fs-label",
+    "--s1",
+    "--s4",
+    "--ui-bad-ink",
+    "--ui-bad-soft",
+    "--ui-good-ink",
+    "--ui-good-soft",
+    "--ui-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-subtle"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "code",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "language",
+      "type": "string | undefined",
+      "default": "'text'",
+      "required": false
+    },
+    {
+      "name": "filename",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "lineNumbers",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "wrap",
+      "type": "boolean | undefined",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "copy",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "highlight",
+      "type": "Readonly<Partial<Record<number, \"added\" | \"removed\" | \"hl\">>> | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Diff Highlight",
+    "Command Snippet"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/code-block.md",
+  "source": "import { useState } from 'react'\n\nexport interface CopyButtonProps {\n  value: string\n  label?: string\n  onCopy?: () => void\n}\n\n/** Copy plain text with an accessible success or error status. */\nexport function CopyButton({ value, label = 'Copy', onCopy }: CopyButtonProps) {\n  const [status, setStatus] = useState<{ value: string; message: string }>()\n  async function copy() {\n    try {\n      await navigator.clipboard.writeText(value)\n      setStatus({ value, message: 'Copied' })\n      onCopy?.()\n    } catch {\n      setStatus({ value, message: 'Copy unavailable' })\n    }\n  }\n  const current = status?.value === value ? status.message : undefined\n  return (\n    <button type=\"button\" className=\"btn btn-sm\" onClick={copy}>\n      <span aria-live=\"polite\">{current ?? label}</span>\n    </button>\n  )\n}\n\nexport interface CodeBlockProps {\n  code: string\n  language?: string\n  filename?: string\n  lineNumbers?: boolean\n  wrap?: boolean\n  copy?: boolean\n  highlight?: Readonly<Partial<Record<number, 'added' | 'removed' | 'hl'>>>\n}\n\n/** Display selectable source with optional line numbers, diff highlights, and clipboard action. */\nexport function CodeBlock({\n  code,\n  language = 'text',\n  filename,\n  lineNumbers = true,\n  wrap = false,\n  copy = true,\n  highlight,\n}: CodeBlockProps) {\n  return (\n    <figure className=\"codeblock xui-code-block\">\n      <figcaption className=\"codeblock-head\">\n        <span>{filename ?? language}</span>\n        {copy && <CopyButton value={code} />}\n      </figcaption>\n      <pre className=\"codeblock-pre\" tabIndex={0}>\n        <code className={`language-${language}`}>\n          {code.split(/\\r?\\n/).map((line, index) => (\n            <span\n              key={index}\n              className={['cb-line', wrap && 'cb-wrap', highlight?.[index + 1]]\n                .filter(Boolean)\n                .join(' ')}\n            >\n              {lineNumbers && (\n                <span className=\"ln\" aria-hidden=\"true\">\n                  {index + 1}\n                </span>\n              )}\n              <span>{line || ' '}</span>\n            </span>\n          ))}\n        </code>\n      </pre>\n    </figure>\n  )\n}\n",
+  "files": [
+    {
+      "path": "code-block.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\nexport interface CopyButtonProps {\n  value: string\n  label?: string\n  onCopy?: () => void\n}\n\n/** Copy plain text with an accessible success or error status. */\nexport function CopyButton({ value, label = 'Copy', onCopy }: CopyButtonProps) {\n  const [status, setStatus] = useState<{ value: string; message: string }>()\n  async function copy() {\n    try {\n      await navigator.clipboard.writeText(value)\n      setStatus({ value, message: 'Copied' })\n      onCopy?.()\n    } catch {\n      setStatus({ value, message: 'Copy unavailable' })\n    }\n  }\n  const current = status?.value === value ? status.message : undefined\n  return (\n    <button type=\"button\" className=\"btn btn-sm\" onClick={copy}>\n      <span aria-live=\"polite\">{current ?? label}</span>\n    </button>\n  )\n}\n\nexport interface CodeBlockProps {\n  code: string\n  language?: string\n  filename?: string\n  lineNumbers?: boolean\n  wrap?: boolean\n  copy?: boolean\n  highlight?: Readonly<Partial<Record<number, 'added' | 'removed' | 'hl'>>>\n}\n\n/** Display selectable source with optional line numbers, diff highlights, and clipboard action. */\nexport function CodeBlock({\n  code,\n  language = 'text',\n  filename,\n  lineNumbers = true,\n  wrap = false,\n  copy = true,\n  highlight,\n}: CodeBlockProps) {\n  return (\n    <figure className=\"codeblock xui-code-block\">\n      <figcaption className=\"codeblock-head\">\n        <span>{filename ?? language}</span>\n        {copy && <CopyButton value={code} />}\n      </figcaption>\n      <pre className=\"codeblock-pre\" tabIndex={0}>\n        <code className={`language-${language}`}>\n          {code.split(/\\r?\\n/).map((line, index) => (\n            <span\n              key={index}\n              className={['cb-line', wrap && 'cb-wrap', highlight?.[index + 1]]\n                .filter(Boolean)\n                .join(' ')}\n            >\n              {lineNumbers && (\n                <span className=\"ln\" aria-hidden=\"true\">\n                  {index + 1}\n                </span>\n              )}\n              <span>{line || ' '}</span>\n            </span>\n          ))}\n        </code>\n      </pre>\n    </figure>\n  )\n}\n",
+      "integrity": "ee84377ad4c87a2a2fe2af3bbaab962e7c20f2788f5b5c5d0a9b1ccb0db786d9"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { CodeBlock } from 'webxui/code-block'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <CodeBlock code={\"import { Button } from 'webxui/button'\\n\\nexport function Save() {\\n  return <Button>Save changes</Button>\\n}\"} />\n  )\n}",
+      "source": "import { CodeBlock } from '@/components/ui/code-block'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <CodeBlock code={\"import { Button } from 'webxui/button'\\n\\nexport function Save() {\\n  return <Button>Save changes</Button>\\n}\"} />\n  )\n}"
+    }
+  ]
+}

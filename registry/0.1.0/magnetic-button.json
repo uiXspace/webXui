@@ -1,0 +1,107 @@
+{
+  "name": "magnetic-button",
+  "title": "Magnetic Button",
+  "description": "Pull the visible action toward the pointer while keeping the hit target still.",
+  "exportName": "MagneticButton",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "MagneticButton"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "magnetic",
+    "button"
+  ],
+  "utilities": [
+    "utilities/use-reduced-motion.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ease-spr",
+    "--ease-spring",
+    "--xui-magnetic-x",
+    "--xui-magnetic-y"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "radius",
+      "type": "number | undefined",
+      "default": "9",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"button\" | \"submit\" | \"reset\" | undefined",
+      "default": "'button'",
+      "options": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "'Try attraction'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Clamped Pull"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/magnetic-button.md",
+  "source": "import { useState, type ButtonHTMLAttributes, type CSSProperties } from 'react'\nimport { useReducedMotion } from '../utilities/use-reduced-motion.js'\n\nexport interface MagneticButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {\n  radius?: number\n}\n\nconst reset = { x: 0, y: 0 }\n\n/** Pull the visible action toward the pointer while keeping the hit target still. */\nexport function MagneticButton({\n  radius = 9,\n  children = 'Try attraction',\n  style,\n  className,\n  onPointerMove,\n  onPointerLeave,\n  type = 'button',\n  ...props\n}: MagneticButtonProps) {\n  const [offset, setOffset] = useState(reset)\n  const reduced = useReducedMotion()\n  return (\n    <button\n      className={['xui-magnetic-button', className].filter(Boolean).join(' ')}\n      type={type}\n      style={\n        {\n          ...style,\n          '--xui-magnetic-x': `${offset.x}px`,\n          '--xui-magnetic-y': `${offset.y}px`,\n        } as CSSProperties\n      }\n      onPointerMove={(event) => {\n        const { left, top, width, height } = event.currentTarget.getBoundingClientRect()\n        if (!reduced && width > 0 && height > 0) {\n          setOffset({\n            x: Math.min(1, Math.max(-1, (event.clientX - left - width / 2) / (width / 2))) * radius,\n            y:\n              Math.min(1, Math.max(-1, (event.clientY - top - height / 2) / (height / 2))) * radius,\n          })\n        }\n        onPointerMove?.(event)\n      }}\n      onPointerLeave={(event) => {\n        setOffset(reset)\n        onPointerLeave?.(event)\n      }}\n      {...props}\n    >\n      <span className=\"btn btn-primary\">{children}</span>\n    </button>\n  )\n}\n",
+  "files": [
+    {
+      "path": "utilities/use-reduced-motion.ts",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\n\n/** Follow the operating-system and document-level motion settings. */\nexport function useReducedMotion() {\n  const [reduced, setReduced] = useState(false)\n  useEffect(() => {\n    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')\n    const html = document.documentElement\n    function update() {\n      setReduced(\n        Boolean(\n          query?.matches ||\n          html.classList.contains('reduce-motion') ||\n          html.dataset.motion === 'none',\n        ),\n      )\n    }\n    update()\n    const observer =\n      typeof MutationObserver === 'function' ? new MutationObserver(update) : undefined\n    observer?.observe(html, { attributeFilter: ['class', 'data-motion'] })\n    query?.addEventListener('change', update)\n    return () => {\n      observer?.disconnect()\n      query?.removeEventListener('change', update)\n    }\n  }, [])\n  return reduced\n}\n",
+      "integrity": "1d7bafa18a3a72435762db2a9be1ca912e875edb3460f78dbcd250b196e60284"
+    },
+    {
+      "path": "magnetic-button.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ButtonHTMLAttributes, type CSSProperties } from 'react'\nimport { useReducedMotion } from './utilities/use-reduced-motion.js'\n\nexport interface MagneticButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {\n  radius?: number\n}\n\nconst reset = { x: 0, y: 0 }\n\n/** Pull the visible action toward the pointer while keeping the hit target still. */\nexport function MagneticButton({\n  radius = 9,\n  children = 'Try attraction',\n  style,\n  className,\n  onPointerMove,\n  onPointerLeave,\n  type = 'button',\n  ...props\n}: MagneticButtonProps) {\n  const [offset, setOffset] = useState(reset)\n  const reduced = useReducedMotion()\n  return (\n    <button\n      className={['xui-magnetic-button', className].filter(Boolean).join(' ')}\n      type={type}\n      style={\n        {\n          ...style,\n          '--xui-magnetic-x': `${offset.x}px`,\n          '--xui-magnetic-y': `${offset.y}px`,\n        } as CSSProperties\n      }\n      onPointerMove={(event) => {\n        const { left, top, width, height } = event.currentTarget.getBoundingClientRect()\n        if (!reduced && width > 0 && height > 0) {\n          setOffset({\n            x: Math.min(1, Math.max(-1, (event.clientX - left - width / 2) / (width / 2))) * radius,\n            y:\n              Math.min(1, Math.max(-1, (event.clientY - top - height / 2) / (height / 2))) * radius,\n          })\n        }\n        onPointerMove?.(event)\n      }}\n      onPointerLeave={(event) => {\n        setOffset(reset)\n        onPointerLeave?.(event)\n      }}\n      {...props}\n    >\n      <span className=\"btn btn-primary\">{children}</span>\n    </button>\n  )\n}\n",
+      "integrity": "dd6675305452e0822e045bb932bd56bea4716d176d0ffb7349cb0058d8efe565"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { MagneticButton } from 'webxui/magnetic-button'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <MagneticButton disabled={false}>Magnetic Button</MagneticButton>\n  )\n}",
+      "source": "import { MagneticButton } from '@/components/ui/magnetic-button'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <MagneticButton disabled={false}>Magnetic Button</MagneticButton>\n  )\n}"
+    }
+  ]
+}

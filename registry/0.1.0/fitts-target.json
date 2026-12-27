@@ -1,0 +1,71 @@
+{
+  "name": "fitts-target",
+  "title": "Fitts's Law Target Tester",
+  "description": "Compare movement time for a compact button and a large corner-aligned target.",
+  "exportName": "FittsTarget",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "FittsTarget"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "fitts",
+    "target"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--s2"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "defaultCorner",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "onResult",
+      "type": "((elapsed: number, corner: boolean) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Corner vs Tiny"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/fitts-target.md",
+  "source": "import { useState } from 'react'\n\nexport interface FittsTargetProps {\n  defaultCorner?: boolean\n  onResult?: (elapsed: number, corner: boolean) => void\n}\n\n/** Compare movement time for a compact button and a large corner-aligned target. */\nexport function FittsTarget({ defaultCorner = true, onResult }: FittsTargetProps) {\n  const [corner, setCorner] = useState(defaultCorner)\n  const [start, setStart] = useState<number>()\n  const [result, setResult] = useState<number>()\n  return (\n    <section className=\"xui-fitts-target\" aria-label=\"Target timing comparison\">\n      <label>\n        <input\n          type=\"checkbox\"\n          checked={corner}\n          onChange={(event) => {\n            setCorner(event.target.checked)\n            setStart(undefined)\n          }}\n        />{' '}\n        Large corner target\n      </label>\n      <div className=\"xui-fitts-arena\">\n        {start === undefined ? (\n          <button\n            type=\"button\"\n            className=\"btn\"\n            onClick={() => {\n              setResult(undefined)\n              setStart(performance.now())\n            }}\n          >\n            Start\n          </button>\n        ) : (\n          <button\n            type=\"button\"\n            className=\"btn btn-primary xui-fitts-goal\"\n            data-corner={corner}\n            onClick={() => {\n              const elapsed = Math.round(performance.now() - start)\n              setResult(elapsed)\n              setStart(undefined)\n              onResult?.(elapsed, corner)\n            }}\n          >\n            Target\n          </button>\n        )}\n      </div>\n      <output>{result === undefined ? ' ' : `${result} ms`}</output>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "fitts-target.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\nexport interface FittsTargetProps {\n  defaultCorner?: boolean\n  onResult?: (elapsed: number, corner: boolean) => void\n}\n\n/** Compare movement time for a compact button and a large corner-aligned target. */\nexport function FittsTarget({ defaultCorner = true, onResult }: FittsTargetProps) {\n  const [corner, setCorner] = useState(defaultCorner)\n  const [start, setStart] = useState<number>()\n  const [result, setResult] = useState<number>()\n  return (\n    <section className=\"xui-fitts-target\" aria-label=\"Target timing comparison\">\n      <label>\n        <input\n          type=\"checkbox\"\n          checked={corner}\n          onChange={(event) => {\n            setCorner(event.target.checked)\n            setStart(undefined)\n          }}\n        />{' '}\n        Large corner target\n      </label>\n      <div className=\"xui-fitts-arena\">\n        {start === undefined ? (\n          <button\n            type=\"button\"\n            className=\"btn\"\n            onClick={() => {\n              setResult(undefined)\n              setStart(performance.now())\n            }}\n          >\n            Start\n          </button>\n        ) : (\n          <button\n            type=\"button\"\n            className=\"btn btn-primary xui-fitts-goal\"\n            data-corner={corner}\n            onClick={() => {\n              const elapsed = Math.round(performance.now() - start)\n              setResult(elapsed)\n              setStart(undefined)\n              onResult?.(elapsed, corner)\n            }}\n          >\n            Target\n          </button>\n        )}\n      </div>\n      <output>{result === undefined ? ' ' : `${result} ms`}</output>\n    </section>\n  )\n}\n",
+      "integrity": "6c45d1c94b4c7c999f8bdb6f8ebec4ba5492d7b0d4a04c01b00ebc0e9bf6a599"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { FittsTarget } from 'webxui/fitts-target'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <FittsTarget />\n  )\n}",
+      "source": "import { FittsTarget } from '@/components/ui/fitts-target'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <FittsTarget />\n  )\n}"
+    }
+  ]
+}

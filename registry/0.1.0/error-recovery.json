@@ -1,0 +1,86 @@
+{
+  "name": "error-recovery",
+  "title": "Error Recovery Card",
+  "description": "Present diagnostic details and report the result of a synchronous or asynchronous retry.",
+  "exportName": "ErrorRecovery",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "ErrorRecovery"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "code-block"
+  ],
+  "tags": [
+    "overlays",
+    "error",
+    "recovery"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--s2",
+    "--space-card",
+    "--ui-warn-ink",
+    "--ui-warn-soft"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Connection interrupted'",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "string | undefined",
+      "default": "'Retry when the connection is available.'",
+      "required": false
+    },
+    {
+      "name": "diagnostics",
+      "type": "string | undefined",
+      "default": "'{\"status\":\"offline\"}'",
+      "required": false
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void | Promise<void>) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Trace + Retry"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/error-recovery.md",
+  "source": "import { useState } from 'react'\nimport { CodeBlock } from './code-block.js'\n\nexport interface ErrorRecoveryProps {\n  title?: string\n  description?: string\n  diagnostics?: string\n  onRetry?: () => void | Promise<void>\n}\n\n/** Present diagnostic details and report the result of a synchronous or asynchronous retry. */\nexport function ErrorRecovery({\n  title = 'Connection interrupted',\n  description = 'Retry when the connection is available.',\n  diagnostics = '{\"status\":\"offline\"}',\n  onRetry,\n}: ErrorRecoveryProps) {\n  const [status, setStatus] = useState<'ready' | 'pending' | 'complete' | 'error'>('ready')\n  async function retry() {\n    setStatus('pending')\n    try {\n      await onRetry?.()\n      setStatus('complete')\n    } catch {\n      setStatus('error')\n    }\n  }\n  return (\n    <section className=\"xui-error-recovery\" aria-label={title} aria-busy={status === 'pending'}>\n      <strong>{title}</strong>\n      <p>{description}</p>\n      {diagnostics && (\n        <details>\n          <summary>Diagnostic trace</summary>\n          <CodeBlock language=\"text\" code={diagnostics} wrap />\n        </details>\n      )}\n      <div>\n        <button\n          type=\"button\"\n          className=\"btn btn-primary\"\n          disabled={status === 'pending'}\n          onClick={retry}\n        >\n          {status === 'pending' ? 'Retrying…' : 'Retry'}\n        </button>\n        <output>\n          {status === 'complete' ? 'Connected' : status === 'error' ? 'Retry failed' : ''}\n        </output>\n      </div>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "error-recovery.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\nimport { CodeBlock } from './code-block.js'\n\nexport interface ErrorRecoveryProps {\n  title?: string\n  description?: string\n  diagnostics?: string\n  onRetry?: () => void | Promise<void>\n}\n\n/** Present diagnostic details and report the result of a synchronous or asynchronous retry. */\nexport function ErrorRecovery({\n  title = 'Connection interrupted',\n  description = 'Retry when the connection is available.',\n  diagnostics = '{\"status\":\"offline\"}',\n  onRetry,\n}: ErrorRecoveryProps) {\n  const [status, setStatus] = useState<'ready' | 'pending' | 'complete' | 'error'>('ready')\n  async function retry() {\n    setStatus('pending')\n    try {\n      await onRetry?.()\n      setStatus('complete')\n    } catch {\n      setStatus('error')\n    }\n  }\n  return (\n    <section className=\"xui-error-recovery\" aria-label={title} aria-busy={status === 'pending'}>\n      <strong>{title}</strong>\n      <p>{description}</p>\n      {diagnostics && (\n        <details>\n          <summary>Diagnostic trace</summary>\n          <CodeBlock language=\"text\" code={diagnostics} wrap />\n        </details>\n      )}\n      <div>\n        <button\n          type=\"button\"\n          className=\"btn btn-primary\"\n          disabled={status === 'pending'}\n          onClick={retry}\n        >\n          {status === 'pending' ? 'Retrying…' : 'Retry'}\n        </button>\n        <output>\n          {status === 'complete' ? 'Connected' : status === 'error' ? 'Retry failed' : ''}\n        </output>\n      </div>\n    </section>\n  )\n}\n",
+      "integrity": "86c2e6c760e687f2dd578516cddcb761610b6a006904593eb7e18dc1113893a4"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ErrorRecovery } from 'webxui/error-recovery'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ErrorRecovery />\n  )\n}",
+      "source": "import { ErrorRecovery } from '@/components/ui/error-recovery'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ErrorRecovery />\n  )\n}"
+    }
+  ]
+}

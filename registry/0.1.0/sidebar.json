@@ -1,0 +1,97 @@
+{
+  "name": "sidebar",
+  "title": "Sidebars (6 Styles)",
+  "description": "Hosts supporting navigation in the persistent reference sidebar.",
+  "exportName": "Sidebar",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "4"
+  ],
+  "exports": [
+    "Sidebar",
+    "SidebarLink"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "navigation",
+    "sidebar"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--card-r-outer",
+    "--ctl-r",
+    "--fs-label",
+    "--s0",
+    "--s1",
+    "--s2",
+    "--s3",
+    "--s4",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Shows the sidebar when it is collapsed at a narrow viewport.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Edge-Attached",
+    "Floating Card",
+    "Edge + Floating",
+    "Collapsible Rail",
+    "Workspace + Quota",
+    "Hover-Peek Rail"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/sidebar.md",
+  "source": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface SidebarProps extends ComponentPropsWithoutRef<'aside'> {\n  /** Shows the sidebar when it is collapsed at a narrow viewport. */\n  open?: boolean\n}\n\n/** Hosts supporting navigation in the persistent reference sidebar. */\nexport function Sidebar({ open = false, className, ...props }: SidebarProps) {\n  return (\n    <aside\n      {...props}\n      className={['sidebar', open && 'open', className].filter(Boolean).join(' ')}\n    />\n  )\n}\n\n/** Links to a sidebar destination and highlights its current state. */\nexport function SidebarLink({\n  className,\n  'aria-current': current,\n  ...props\n}: ComponentPropsWithoutRef<'a'>) {\n  return (\n    <a\n      {...props}\n      aria-current={current}\n      className={['side-link', current && current !== 'false' && 'active', className]\n        .filter(Boolean)\n        .join(' ')}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "sidebar.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface SidebarProps extends ComponentPropsWithoutRef<'aside'> {\n  /** Shows the sidebar when it is collapsed at a narrow viewport. */\n  open?: boolean\n}\n\n/** Hosts supporting navigation in the persistent reference sidebar. */\nexport function Sidebar({ open = false, className, ...props }: SidebarProps) {\n  return (\n    <aside\n      {...props}\n      className={['sidebar', open && 'open', className].filter(Boolean).join(' ')}\n    />\n  )\n}\n\n/** Links to a sidebar destination and highlights its current state. */\nexport function SidebarLink({\n  className,\n  'aria-current': current,\n  ...props\n}: ComponentPropsWithoutRef<'a'>) {\n  return (\n    <a\n      {...props}\n      aria-current={current}\n      className={['side-link', current && current !== 'false' && 'active', className]\n        .filter(Boolean)\n        .join(' ')}\n    />\n  )\n}\n",
+      "integrity": "10aee77cf2ef920f30d29966980af6ecd78d42f23bcf0237c5281998077a5472"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Sidebar } from 'webxui/sidebar'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Sidebar>Sidebars (6 Styles)</Sidebar>\n  )\n}",
+      "source": "import { Sidebar } from '@/components/ui/sidebar'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Sidebar>Sidebars (6 Styles)</Sidebar>\n  )\n}"
+    }
+  ]
+}

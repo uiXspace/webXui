@@ -1,0 +1,154 @@
+{
+  "name": "popover",
+  "title": "Popover",
+  "description": "Shows focusable content in a top-layer panel with Escape and outside dismissal.",
+  "exportName": "Popover",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "4"
+  ],
+  "exports": [
+    "Popover"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button"
+  ],
+  "tags": [
+    "overlays",
+    "popover"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--ease-glide",
+    "--s2",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "role",
+      "type": "\"dialog\" | \"menu\" | \"listbox\" | undefined",
+      "description": "Defines the focus and announcement semantics of the panel.",
+      "default": "'dialog'",
+      "options": [
+        "dialog",
+        "menu",
+        "listbox"
+      ],
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "description": "Supplies the trigger UI. A string is rendered as a button.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets visibility in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Shows the popover when first rendered.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives requests to show or dismiss the popover.",
+      "required": false
+    },
+    {
+      "name": "side",
+      "type": "\"top\" | \"bottom\" | undefined",
+      "description": "Chooses the preferred vertical placement around the trigger.",
+      "default": "'bottom'",
+      "options": [
+        "top",
+        "bottom"
+      ],
+      "required": false
+    },
+    {
+      "name": "position",
+      "type": "{ x: number; y: number; } | undefined",
+      "description": "Uses viewport coordinates instead of positioning relative to the trigger.",
+      "required": false
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean | undefined",
+      "description": "Allows focus to remain on the trigger when opening a supplementary panel.",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Share Popover"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/popover.md",
+  "source": "import {\n  cloneElement,\n  isValidElement,\n  useEffect,\n  useId,\n  useRef,\n  useState,\n  type ComponentPropsWithoutRef,\n  type KeyboardEvent,\n  type MouseEvent,\n  type ReactNode,\n} from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\n\ninterface PopoverTrigger {\n  onClick?: (event: MouseEvent<HTMLElement>) => void\n  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void\n  'aria-haspopup'?: 'dialog' | 'menu' | 'listbox'\n  'aria-expanded'?: boolean\n  'aria-controls'?: string\n}\n\nexport interface PopoverProps extends Omit<ComponentPropsWithoutRef<'div'>, 'popover' | 'role'> {\n  /** Defines the focus and announcement semantics of the panel. */\n  role?: 'dialog' | 'menu' | 'listbox'\n  /** Supplies the trigger UI. A string is rendered as a button. */\n  trigger?: ReactNode\n  /** Sets visibility in controlled mode. */\n  open?: boolean\n  /** Shows the popover when first rendered. */\n  defaultOpen?: boolean\n  /** Receives requests to show or dismiss the popover. */\n  onOpenChange?: (open: boolean) => void\n  /** Chooses the preferred vertical placement around the trigger. */\n  side?: 'top' | 'bottom'\n  /** Uses viewport coordinates instead of positioning relative to the trigger. */\n  position?: { x: number; y: number }\n  /** Allows focus to remain on the trigger when opening a supplementary panel. */\n  autoFocus?: boolean\n}\n\n/** Shows focusable content in a top-layer panel with Escape and outside dismissal. */\nexport function Popover({\n  trigger,\n  children,\n  id,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  side = 'bottom',\n  autoFocus = true,\n  position,\n  className,\n  role = 'dialog',\n  onKeyDown,\n  ...props\n}: PopoverProps) {\n  const generatedId = useId()\n  const resolvedId = id ?? generatedId\n  const wrapper = useRef<HTMLDivElement>(null)\n  const anchor = useRef<HTMLSpanElement>(null)\n  const panel = useRef<HTMLDivElement>(null)\n  const restore = useRef<HTMLElement | null>(null)\n  const menuEdge = useRef<'first' | 'last'>('first')\n  const [location, setLocation] = useState({ left: 0, top: 0 })\n  const [visible, setVisible] = useControllable(open, defaultOpen, onOpenChange)\n\n  useEffect(() => {\n    const element = panel.current\n    if (!element) return\n    const supportsTopLayer = typeof element.showPopover === 'function'\n    if (!visible) {\n      if (supportsTopLayer && element.matches(':popover-open')) element.hidePopover()\n      restore.current?.focus({ preventScroll: true })\n      restore.current = null\n      return\n    }\n    if (supportsTopLayer && !element.matches(':popover-open')) {\n      element.setAttribute('popover', 'manual')\n      element.showPopover()\n    }\n\n    function measure() {\n      if (!element) return\n      const rect = anchor.current?.getBoundingClientRect()\n      const rtl = getComputedStyle(element).direction === 'rtl'\n      const panelWidth = element.offsetWidth\n      const panelHeight = element.offsetHeight\n      const x = position?.x ?? (rtl && rect ? rect.right - panelWidth : rect?.left) ?? 8\n      const below = position?.y ?? (rect?.bottom ?? 8) + 6\n      const above = (position?.y ?? rect?.top ?? 8) - panelHeight - 6\n      const desiredY =\n        (side === 'top' && above >= 8) ||\n        (below + panelHeight + 8 > window.innerHeight && above >= 8)\n          ? above\n          : below\n      const left = Math.max(8, Math.min(x, window.innerWidth - panelWidth - 8))\n      const top = Math.max(8, Math.min(desiredY, window.innerHeight - panelHeight - 8))\n      setLocation((previous) =>\n        previous.left === left && previous.top === top ? previous : { left, top },\n      )\n    }\n\n    measure()\n    const resize = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : undefined\n    resize?.observe(element)\n    window.addEventListener('resize', measure)\n    window.addEventListener('scroll', measure, true)\n    return () => {\n      resize?.disconnect()\n      window.removeEventListener('resize', measure)\n      window.removeEventListener('scroll', measure, true)\n    }\n  }, [visible, side, position?.x, position?.y])\n\n  useEffect(() => {\n    if (visible && autoFocus) {\n      const element = panel.current\n      const active = element?.ownerDocument.activeElement\n      if (\n        active instanceof HTMLElement &&\n        !element?.contains(active) &&\n        (role === 'menu' || anchor.current?.contains(active))\n      ) {\n        restore.current = active\n      }\n      const target =\n        role === 'menu'\n          ? (menuItem(menuEdge.current) ?? element)\n          : (element?.querySelector<HTMLElement>('[autofocus], [data-wx-autofocus]') ?? element)\n      menuEdge.current = 'first'\n      target?.focus({ preventScroll: true })\n    }\n  }, [visible, autoFocus, role])\n\n  useEffect(() => {\n    if (!visible) return\n    function outside(event: PointerEvent) {\n      if (!wrapper.current || event.composedPath().includes(wrapper.current)) return\n      restore.current = null\n      setVisible(false)\n    }\n    document.addEventListener('pointerdown', outside)\n    return () => document.removeEventListener('pointerdown', outside)\n  }, [visible, setVisible])\n\n  function toggle(event: MouseEvent<HTMLElement>) {\n    restore.current = event.currentTarget\n    setVisible(!visible)\n  }\n\n  function menuItem(edge: 'first' | 'last') {\n    const items = panel.current?.querySelectorAll<HTMLElement>(\n      '[role=\"menuitem\"]:not(:disabled):not([aria-disabled=\"true\"])',\n    )\n    return edge === 'first' ? items?.[0] : items?.[items.length - 1]\n  }\n\n  function onTriggerKeyDown(event: KeyboardEvent<HTMLElement>) {\n    if (event.defaultPrevented || role !== 'menu') return\n    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return\n    event.preventDefault()\n    const edge = event.key === 'ArrowDown' ? 'first' : 'last'\n    if (visible) {\n      menuItem(edge)?.focus({ preventScroll: true })\n    } else {\n      menuEdge.current = edge\n      restore.current = event.currentTarget\n      setVisible(true)\n    }\n  }\n\n  const triggerProps = {\n    'aria-haspopup': role === 'menu' || role === 'listbox' ? role : ('dialog' as const),\n    'aria-expanded': visible,\n    'aria-controls': resolvedId,\n  } satisfies Omit<PopoverTrigger, 'onClick'>\n\n  return (\n    <div\n      className=\"wx-popover-wrap\"\n      ref={wrapper}\n      onBlur={(event) => {\n        if (\n          role !== 'menu' ||\n          trigger == null ||\n          !visible ||\n          event.currentTarget.contains(event.relatedTarget)\n        )\n          return\n        restore.current = null\n        setVisible(false)\n      }}\n    >\n      {trigger != null && (\n        <span ref={anchor} className=\"wx-popover-anchor\">\n          {isValidElement<PopoverTrigger>(trigger) ? (\n            cloneElement(trigger, {\n              ...triggerProps,\n              onClick: (event) => {\n                trigger.props.onClick?.(event)\n                if (!event.defaultPrevented) toggle(event)\n              },\n              onKeyDown: (event) => {\n                trigger.props.onKeyDown?.(event)\n                onTriggerKeyDown(event)\n              },\n            })\n          ) : (\n            <Button {...triggerProps} onClick={toggle} onKeyDown={onTriggerKeyDown}>\n              {trigger}\n            </Button>\n          )}\n        </span>\n      )}\n      <div\n        {...props}\n        id={resolvedId}\n        ref={panel}\n        role={role}\n        tabIndex={-1}\n        hidden={!visible}\n        className={['wx-popover', className].filter(Boolean).join(' ')}\n        style={{ ...props.style, ...location }}\n        onKeyDown={(event) => {\n          onKeyDown?.(event)\n          if (event.defaultPrevented) return\n          if (role === 'menu' && event.key === 'Tab') {\n            const origin = restore.current\n            restore.current = null\n            // Resume native tab navigation from the opener's position in the document.\n            origin?.focus({ preventScroll: true })\n            setVisible(false)\n            return\n          }\n          if (event.key !== 'Escape') return\n          event.preventDefault()\n          event.stopPropagation()\n          setVisible(false)\n          restore.current?.focus()\n        }}\n      >\n        {children}\n      </div>\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "popover.tsx",
+      "type": "registry:file",
+      "content": "import {\n  cloneElement,\n  isValidElement,\n  useEffect,\n  useId,\n  useRef,\n  useState,\n  type ComponentPropsWithoutRef,\n  type KeyboardEvent,\n  type MouseEvent,\n  type ReactNode,\n} from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\n\ninterface PopoverTrigger {\n  onClick?: (event: MouseEvent<HTMLElement>) => void\n  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void\n  'aria-haspopup'?: 'dialog' | 'menu' | 'listbox'\n  'aria-expanded'?: boolean\n  'aria-controls'?: string\n}\n\nexport interface PopoverProps extends Omit<ComponentPropsWithoutRef<'div'>, 'popover' | 'role'> {\n  /** Defines the focus and announcement semantics of the panel. */\n  role?: 'dialog' | 'menu' | 'listbox'\n  /** Supplies the trigger UI. A string is rendered as a button. */\n  trigger?: ReactNode\n  /** Sets visibility in controlled mode. */\n  open?: boolean\n  /** Shows the popover when first rendered. */\n  defaultOpen?: boolean\n  /** Receives requests to show or dismiss the popover. */\n  onOpenChange?: (open: boolean) => void\n  /** Chooses the preferred vertical placement around the trigger. */\n  side?: 'top' | 'bottom'\n  /** Uses viewport coordinates instead of positioning relative to the trigger. */\n  position?: { x: number; y: number }\n  /** Allows focus to remain on the trigger when opening a supplementary panel. */\n  autoFocus?: boolean\n}\n\n/** Shows focusable content in a top-layer panel with Escape and outside dismissal. */\nexport function Popover({\n  trigger,\n  children,\n  id,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  side = 'bottom',\n  autoFocus = true,\n  position,\n  className,\n  role = 'dialog',\n  onKeyDown,\n  ...props\n}: PopoverProps) {\n  const generatedId = useId()\n  const resolvedId = id ?? generatedId\n  const wrapper = useRef<HTMLDivElement>(null)\n  const anchor = useRef<HTMLSpanElement>(null)\n  const panel = useRef<HTMLDivElement>(null)\n  const restore = useRef<HTMLElement | null>(null)\n  const menuEdge = useRef<'first' | 'last'>('first')\n  const [location, setLocation] = useState({ left: 0, top: 0 })\n  const [visible, setVisible] = useControllable(open, defaultOpen, onOpenChange)\n\n  useEffect(() => {\n    const element = panel.current\n    if (!element) return\n    const supportsTopLayer = typeof element.showPopover === 'function'\n    if (!visible) {\n      if (supportsTopLayer && element.matches(':popover-open')) element.hidePopover()\n      restore.current?.focus({ preventScroll: true })\n      restore.current = null\n      return\n    }\n    if (supportsTopLayer && !element.matches(':popover-open')) {\n      element.setAttribute('popover', 'manual')\n      element.showPopover()\n    }\n\n    function measure() {\n      if (!element) return\n      const rect = anchor.current?.getBoundingClientRect()\n      const rtl = getComputedStyle(element).direction === 'rtl'\n      const panelWidth = element.offsetWidth\n      const panelHeight = element.offsetHeight\n      const x = position?.x ?? (rtl && rect ? rect.right - panelWidth : rect?.left) ?? 8\n      const below = position?.y ?? (rect?.bottom ?? 8) + 6\n      const above = (position?.y ?? rect?.top ?? 8) - panelHeight - 6\n      const desiredY =\n        (side === 'top' && above >= 8) ||\n        (below + panelHeight + 8 > window.innerHeight && above >= 8)\n          ? above\n          : below\n      const left = Math.max(8, Math.min(x, window.innerWidth - panelWidth - 8))\n      const top = Math.max(8, Math.min(desiredY, window.innerHeight - panelHeight - 8))\n      setLocation((previous) =>\n        previous.left === left && previous.top === top ? previous : { left, top },\n      )\n    }\n\n    measure()\n    const resize = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : undefined\n    resize?.observe(element)\n    window.addEventListener('resize', measure)\n    window.addEventListener('scroll', measure, true)\n    return () => {\n      resize?.disconnect()\n      window.removeEventListener('resize', measure)\n      window.removeEventListener('scroll', measure, true)\n    }\n  }, [visible, side, position?.x, position?.y])\n\n  useEffect(() => {\n    if (visible && autoFocus) {\n      const element = panel.current\n      const active = element?.ownerDocument.activeElement\n      if (\n        active instanceof HTMLElement &&\n        !element?.contains(active) &&\n        (role === 'menu' || anchor.current?.contains(active))\n      ) {\n        restore.current = active\n      }\n      const target =\n        role === 'menu'\n          ? (menuItem(menuEdge.current) ?? element)\n          : (element?.querySelector<HTMLElement>('[autofocus], [data-wx-autofocus]') ?? element)\n      menuEdge.current = 'first'\n      target?.focus({ preventScroll: true })\n    }\n  }, [visible, autoFocus, role])\n\n  useEffect(() => {\n    if (!visible) return\n    function outside(event: PointerEvent) {\n      if (!wrapper.current || event.composedPath().includes(wrapper.current)) return\n      restore.current = null\n      setVisible(false)\n    }\n    document.addEventListener('pointerdown', outside)\n    return () => document.removeEventListener('pointerdown', outside)\n  }, [visible, setVisible])\n\n  function toggle(event: MouseEvent<HTMLElement>) {\n    restore.current = event.currentTarget\n    setVisible(!visible)\n  }\n\n  function menuItem(edge: 'first' | 'last') {\n    const items = panel.current?.querySelectorAll<HTMLElement>(\n      '[role=\"menuitem\"]:not(:disabled):not([aria-disabled=\"true\"])',\n    )\n    return edge === 'first' ? items?.[0] : items?.[items.length - 1]\n  }\n\n  function onTriggerKeyDown(event: KeyboardEvent<HTMLElement>) {\n    if (event.defaultPrevented || role !== 'menu') return\n    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return\n    event.preventDefault()\n    const edge = event.key === 'ArrowDown' ? 'first' : 'last'\n    if (visible) {\n      menuItem(edge)?.focus({ preventScroll: true })\n    } else {\n      menuEdge.current = edge\n      restore.current = event.currentTarget\n      setVisible(true)\n    }\n  }\n\n  const triggerProps = {\n    'aria-haspopup': role === 'menu' || role === 'listbox' ? role : ('dialog' as const),\n    'aria-expanded': visible,\n    'aria-controls': resolvedId,\n  } satisfies Omit<PopoverTrigger, 'onClick'>\n\n  return (\n    <div\n      className=\"wx-popover-wrap\"\n      ref={wrapper}\n      onBlur={(event) => {\n        if (\n          role !== 'menu' ||\n          trigger == null ||\n          !visible ||\n          event.currentTarget.contains(event.relatedTarget)\n        )\n          return\n        restore.current = null\n        setVisible(false)\n      }}\n    >\n      {trigger != null && (\n        <span ref={anchor} className=\"wx-popover-anchor\">\n          {isValidElement<PopoverTrigger>(trigger) ? (\n            cloneElement(trigger, {\n              ...triggerProps,\n              onClick: (event) => {\n                trigger.props.onClick?.(event)\n                if (!event.defaultPrevented) toggle(event)\n              },\n              onKeyDown: (event) => {\n                trigger.props.onKeyDown?.(event)\n                onTriggerKeyDown(event)\n              },\n            })\n          ) : (\n            <Button {...triggerProps} onClick={toggle} onKeyDown={onTriggerKeyDown}>\n              {trigger}\n            </Button>\n          )}\n        </span>\n      )}\n      <div\n        {...props}\n        id={resolvedId}\n        ref={panel}\n        role={role}\n        tabIndex={-1}\n        hidden={!visible}\n        className={['wx-popover', className].filter(Boolean).join(' ')}\n        style={{ ...props.style, ...location }}\n        onKeyDown={(event) => {\n          onKeyDown?.(event)\n          if (event.defaultPrevented) return\n          if (role === 'menu' && event.key === 'Tab') {\n            const origin = restore.current\n            restore.current = null\n            // Resume native tab navigation from the opener's position in the document.\n            origin?.focus({ preventScroll: true })\n            setVisible(false)\n            return\n          }\n          if (event.key !== 'Escape') return\n          event.preventDefault()\n          event.stopPropagation()\n          setVisible(false)\n          restore.current?.focus()\n        }}\n      >\n        {children}\n      </div>\n    </div>\n  )\n}\n",
+      "integrity": "fd0e73fa35756e4d74bc17743b6a7ae7e7aad0ef27dd1dd1e16c2e3760140306"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Popover } from 'webxui/popover'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Popover trigger={\"Open popover\"}>Use a popover to keep related controls near their trigger.</Popover>\n  )\n}",
+      "source": "import { Popover } from '@/components/ui/popover'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Popover trigger={\"Open popover\"}>Use a popover to keep related controls near their trigger.</Popover>\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "name": "trace-drawer",
+  "title": "Latency Trace Drawer",
+  "description": "Inspect a latency waterfall and copy the raw data for an individual execution span.",
+  "exportName": "TraceDrawer",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "3"
+  ],
+  "exports": [
+    "TraceDrawer"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "code-block",
+    "drawer"
+  ],
+  "tags": [
+    "overlays",
+    "trace",
+    "drawer"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--m-blur",
+    "--m-glass-bg",
+    "--m-rim-top",
+    "--m-sat",
+    "--m-shadow-float",
+    "--pill-r",
+    "--r-outer",
+    "--s3",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "spans",
+      "type": "readonly TraceSpan[] | undefined",
+      "default": "preview",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "default": "'Trace inspector'",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "default": "'Inspect trace'",
+      "required": false
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "description": "Adds a footer of dialog actions.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets visibility in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Sets initial visibility in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives requests to open or close the dialog.",
+      "required": false
+    },
+    {
+      "name": "side",
+      "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | undefined",
+      "description": "Places the drawer against the requested viewport edge.",
+      "options": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+      ],
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Supplies optional instructions or context.",
+      "required": false
+    },
+    {
+      "name": "dismissOutside",
+      "type": "boolean | undefined",
+      "description": "Closes the dialog when a pointer clicks the backdrop.",
+      "required": false
+    },
+    {
+      "name": "showClose",
+      "type": "boolean | undefined",
+      "description": "Shows the standard close button in the header.",
+      "required": false
+    },
+    {
+      "name": "initialFocusRef",
+      "type": "RefObject<HTMLElement | null> | undefined",
+      "description": "Focuses a specific element inside the dialog after opening.",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Give the dialog a descriptive title. Keep focusable actions inside the dialog and support Escape dismissal."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Latency Waterfall + JSON"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/trace-drawer.md",
+  "source": "import { useState, type ReactNode } from 'react'\nimport { Drawer, type DrawerProps } from './drawer.js'\nimport { CodeBlock } from './code-block.js'\n\nexport interface TraceSpan {\n  id: string\n  label: string\n  startMs: number\n  durationMs: number\n  payload?: Record<string, string | number | boolean | null>\n}\n\nexport interface TraceDrawerProps extends Omit<DrawerProps, 'children' | 'title' | 'trigger'> {\n  spans?: readonly TraceSpan[]\n  title?: ReactNode\n  trigger?: ReactNode\n}\n\nconst preview: readonly TraceSpan[] = [\n  {\n    id: 'request',\n    label: 'request()',\n    startMs: 0,\n    durationMs: 38,\n    payload: { status: 200, cached: false },\n  },\n  { id: 'parse', label: 'parse()', startMs: 9, durationMs: 14, payload: { entries: 23 } },\n  { id: 'render', label: 'render()', startMs: 23, durationMs: 12, payload: { components: 8 } },\n]\n\n/** Inspect a latency waterfall and copy the raw data for an individual execution span. */\nexport function TraceDrawer({\n  spans = preview,\n  title = 'Trace inspector',\n  trigger = 'Inspect trace',\n  ...props\n}: TraceDrawerProps) {\n  const [selected, setSelected] = useState<string>()\n  const active = spans.find((span) => span.id === selected) ?? spans[0]\n  const total = Math.max(1, ...spans.map((span) => span.startMs + span.durationMs))\n  return (\n    <Drawer\n      {...props}\n      title={title}\n      trigger={trigger}\n      description={props.description ?? `Total latency: ${total} ms`}\n    >\n      <ul className=\"xui-trace-waterfall\">\n        {spans.map((span) => (\n          <li key={span.id}>\n            <button\n              type=\"button\"\n              className=\"btn btn-sm\"\n              aria-pressed={span.id === active?.id}\n              onClick={() => setSelected(span.id)}\n            >\n              {span.label} · {span.durationMs} ms\n            </button>\n            <div className=\"xui-trace-bar\" aria-hidden=\"true\">\n              <i\n                style={{\n                  insetInlineStart: `${(span.startMs / total) * 100}%`,\n                  inlineSize: `${(span.durationMs / total) * 100}%`,\n                }}\n              />\n            </div>\n          </li>\n        ))}\n      </ul>\n      {active?.payload && (\n        <CodeBlock code={JSON.stringify(active.payload, null, 2)} language=\"json\" />\n      )}\n    </Drawer>\n  )\n}\n",
+  "files": [
+    {
+      "path": "trace-drawer.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ReactNode } from 'react'\nimport { Drawer, type DrawerProps } from './drawer.js'\nimport { CodeBlock } from './code-block.js'\n\nexport interface TraceSpan {\n  id: string\n  label: string\n  startMs: number\n  durationMs: number\n  payload?: Record<string, string | number | boolean | null>\n}\n\nexport interface TraceDrawerProps extends Omit<DrawerProps, 'children' | 'title' | 'trigger'> {\n  spans?: readonly TraceSpan[]\n  title?: ReactNode\n  trigger?: ReactNode\n}\n\nconst preview: readonly TraceSpan[] = [\n  {\n    id: 'request',\n    label: 'request()',\n    startMs: 0,\n    durationMs: 38,\n    payload: { status: 200, cached: false },\n  },\n  { id: 'parse', label: 'parse()', startMs: 9, durationMs: 14, payload: { entries: 23 } },\n  { id: 'render', label: 'render()', startMs: 23, durationMs: 12, payload: { components: 8 } },\n]\n\n/** Inspect a latency waterfall and copy the raw data for an individual execution span. */\nexport function TraceDrawer({\n  spans = preview,\n  title = 'Trace inspector',\n  trigger = 'Inspect trace',\n  ...props\n}: TraceDrawerProps) {\n  const [selected, setSelected] = useState<string>()\n  const active = spans.find((span) => span.id === selected) ?? spans[0]\n  const total = Math.max(1, ...spans.map((span) => span.startMs + span.durationMs))\n  return (\n    <Drawer\n      {...props}\n      title={title}\n      trigger={trigger}\n      description={props.description ?? `Total latency: ${total} ms`}\n    >\n      <ul className=\"xui-trace-waterfall\">\n        {spans.map((span) => (\n          <li key={span.id}>\n            <button\n              type=\"button\"\n              className=\"btn btn-sm\"\n              aria-pressed={span.id === active?.id}\n              onClick={() => setSelected(span.id)}\n            >\n              {span.label} · {span.durationMs} ms\n            </button>\n            <div className=\"xui-trace-bar\" aria-hidden=\"true\">\n              <i\n                style={{\n                  insetInlineStart: `${(span.startMs / total) * 100}%`,\n                  inlineSize: `${(span.durationMs / total) * 100}%`,\n                }}\n              />\n            </div>\n          </li>\n        ))}\n      </ul>\n      {active?.payload && (\n        <CodeBlock code={JSON.stringify(active.payload, null, 2)} language=\"json\" />\n      )}\n    </Drawer>\n  )\n}\n",
+      "integrity": "e1df8dc0f25e110840013e0c8a08b7d71ed4ebde7be09d6371cb577f10ac4271"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { TraceDrawer } from 'webxui/trace-drawer'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <TraceDrawer />\n  )\n}",
+      "source": "import { TraceDrawer } from '@/components/ui/trace-drawer'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <TraceDrawer />\n  )\n}"
+    }
+  ]
+}

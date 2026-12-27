@@ -1,0 +1,104 @@
+{
+  "name": "inline",
+  "title": "Inline",
+  "description": "Arranges children in an inline flex row.",
+  "exportName": "Inline",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Inline"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "stack"
+  ],
+  "tags": [
+    "primitives",
+    "inline"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "as",
+      "type": "T | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    },
+    {
+      "name": "gap",
+      "type": "Space | undefined",
+      "description": "Sets spacing between children.",
+      "default": "'sm'",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs",
+        "none",
+        "xl"
+      ],
+      "required": false
+    },
+    {
+      "name": "align",
+      "type": "\"center\" | \"start\" | \"end\" | \"stretch\" | undefined",
+      "description": "Aligns children across the vertical stack.",
+      "default": "'center'",
+      "options": [
+        "center",
+        "start",
+        "end",
+        "stretch"
+      ],
+      "required": false
+    },
+    {
+      "name": "justify",
+      "type": "\"center\" | \"start\" | \"end\" | \"between\" | undefined",
+      "description": "Distributes children along the stack.",
+      "default": "'start'",
+      "options": [
+        "center",
+        "start",
+        "end",
+        "between"
+      ],
+      "required": false
+    },
+    {
+      "name": "wrap",
+      "type": "boolean | undefined",
+      "description": "Allows content to wrap to the next line when space is limited.",
+      "default": "true",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/inline.md",
+  "source": "import type { ElementType } from 'react'\nimport type { StackProps } from './stack.js'\n\nexport type InlineProps<T extends ElementType = 'div'> = StackProps<T> & {\n  /** Allows content to wrap to the next line when space is limited. */\n  wrap?: boolean\n}\n\n/** Arranges children in an inline flex row. */\nexport function Inline<T extends ElementType = 'div'>({\n  as,\n  gap = 'sm',\n  align = 'center',\n  justify = 'start',\n  wrap = true,\n  className,\n  ...props\n}: InlineProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return (\n    <Element\n      {...props}\n      className={[wrap ? 'row' : 'row-nowrap', 'wx-inline', className].filter(Boolean).join(' ')}\n      data-gap={gap}\n      data-align={align}\n      data-justify={justify}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "inline.tsx",
+      "type": "registry:file",
+      "content": "import type { ElementType } from 'react'\nimport type { StackProps } from './stack.js'\n\nexport type InlineProps<T extends ElementType = 'div'> = StackProps<T> & {\n  /** Allows content to wrap to the next line when space is limited. */\n  wrap?: boolean\n}\n\n/** Arranges children in an inline flex row. */\nexport function Inline<T extends ElementType = 'div'>({\n  as,\n  gap = 'sm',\n  align = 'center',\n  justify = 'start',\n  wrap = true,\n  className,\n  ...props\n}: InlineProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return (\n    <Element\n      {...props}\n      className={[wrap ? 'row' : 'row-nowrap', 'wx-inline', className].filter(Boolean).join(' ')}\n      data-gap={gap}\n      data-align={align}\n      data-justify={justify}\n    />\n  )\n}\n",
+      "integrity": "356086d1ee331361b1bfdaf2f3307dba6ab700c94f366a923f88802c8fe99801"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Inline } from 'webxui/inline'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Inline>Inline content</Inline>\n  )\n}",
+      "source": "import { Inline } from '@/components/ui/inline'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Inline>Inline content</Inline>\n  )\n}"
+    }
+  ]
+}

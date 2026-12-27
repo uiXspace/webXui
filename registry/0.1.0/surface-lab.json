@@ -1,0 +1,77 @@
+{
+  "name": "surface-lab",
+  "title": "Surface & Radius Lab",
+  "description": "Inspect tonal surfaces and calculate concentric outer radius from inner radius plus gap.",
+  "exportName": "SurfaceLab",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "SurfaceLab"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "surface",
+    "lab"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--s2",
+    "--s4",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "defaultInnerRadius",
+      "type": "number | undefined",
+      "default": "12",
+      "required": false
+    },
+    {
+      "name": "defaultGap",
+      "type": "number | undefined",
+      "default": "8",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Surface lab'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Live Calculator"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/surface-lab.md",
+  "source": "import { useState } from 'react'\n\nexport interface SurfaceLabProps {\n  defaultInnerRadius?: number\n  defaultGap?: number\n  label?: string\n}\n\n/** Inspect tonal surfaces and calculate concentric outer radius from inner radius plus gap. */\nexport function SurfaceLab({\n  defaultInnerRadius = 12,\n  defaultGap = 8,\n  label = 'Surface lab',\n}: SurfaceLabProps) {\n  const [inner, setInner] = useState(defaultInnerRadius)\n  const [gap, setGap] = useState(defaultGap)\n  const outer = inner + gap\n  return (\n    <section className=\"xui-surface-lab\" aria-label={label}>\n      <div className=\"slab-ladder\" role=\"group\" aria-label=\"Surface ladder\">\n        {Array.from({ length: 7 }, (_, index) => (\n          <span className=\"slab-chip\" key={index} style={{ background: `var(--s${index})` }}>\n            --s{index}\n          </span>\n        ))}\n      </div>\n      <div className=\"xui-surface-outer\" style={{ borderRadius: outer, padding: gap }}>\n        <div className=\"xui-surface-inner\" style={{ borderRadius: inner }}>\n          Inner surface\n        </div>\n      </div>\n      <label>\n        Inner radius{' '}\n        <input\n          type=\"range\"\n          min={0}\n          max={36}\n          value={inner}\n          onChange={(event) => setInner(event.target.valueAsNumber)}\n        />{' '}\n        {inner}px\n      </label>\n      <label>\n        Gap{' '}\n        <input\n          type=\"range\"\n          min={0}\n          max={24}\n          value={gap}\n          onChange={(event) => setGap(event.target.valueAsNumber)}\n        />{' '}\n        {gap}px\n      </label>\n      <output>Outer radius: {outer}px</output>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "surface-lab.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\nexport interface SurfaceLabProps {\n  defaultInnerRadius?: number\n  defaultGap?: number\n  label?: string\n}\n\n/** Inspect tonal surfaces and calculate concentric outer radius from inner radius plus gap. */\nexport function SurfaceLab({\n  defaultInnerRadius = 12,\n  defaultGap = 8,\n  label = 'Surface lab',\n}: SurfaceLabProps) {\n  const [inner, setInner] = useState(defaultInnerRadius)\n  const [gap, setGap] = useState(defaultGap)\n  const outer = inner + gap\n  return (\n    <section className=\"xui-surface-lab\" aria-label={label}>\n      <div className=\"slab-ladder\" role=\"group\" aria-label=\"Surface ladder\">\n        {Array.from({ length: 7 }, (_, index) => (\n          <span className=\"slab-chip\" key={index} style={{ background: `var(--s${index})` }}>\n            --s{index}\n          </span>\n        ))}\n      </div>\n      <div className=\"xui-surface-outer\" style={{ borderRadius: outer, padding: gap }}>\n        <div className=\"xui-surface-inner\" style={{ borderRadius: inner }}>\n          Inner surface\n        </div>\n      </div>\n      <label>\n        Inner radius{' '}\n        <input\n          type=\"range\"\n          min={0}\n          max={36}\n          value={inner}\n          onChange={(event) => setInner(event.target.valueAsNumber)}\n        />{' '}\n        {inner}px\n      </label>\n      <label>\n        Gap{' '}\n        <input\n          type=\"range\"\n          min={0}\n          max={24}\n          value={gap}\n          onChange={(event) => setGap(event.target.valueAsNumber)}\n        />{' '}\n        {gap}px\n      </label>\n      <output>Outer radius: {outer}px</output>\n    </section>\n  )\n}\n",
+      "integrity": "99718d0872cfeda3f02012cb009c36d10a238662a6088e4070e10d9f934b0efa"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { SurfaceLab } from 'webxui/surface-lab'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <SurfaceLab label={\"Surface lab\"} />\n  )\n}",
+      "source": "import { SurfaceLab } from '@/components/ui/surface-lab'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <SurfaceLab label={\"Surface lab\"} />\n  )\n}"
+    }
+  ]
+}

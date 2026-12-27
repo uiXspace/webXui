@@ -1,0 +1,62 @@
+{
+  "name": "activity-summary",
+  "title": "Activity Summary",
+  "description": "Summarize current workload and recent activity.",
+  "exportName": "ActivitySummary",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "ActivitySummary"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "stack",
+    "timeline",
+    "typography"
+  ],
+  "tags": [
+    "blocks",
+    "activity",
+    "summary"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Recent activity'",
+      "required": false
+    },
+    {
+      "name": "events",
+      "type": "readonly TimelineEvent[] | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/activity-summary.md",
+  "source": "import { Stack } from './stack.js'\nimport { Timeline, type TimelineEvent } from './timeline.js'\nimport { Heading } from './typography.js'\n\n/** An installable dashboard activity block. */\nexport function ActivitySummary({\n  title = 'Recent activity',\n  events,\n}: {\n  title?: string\n  events?: readonly TimelineEvent[]\n}) {\n  return (\n    <Stack as=\"section\" className=\"card-box\" gap=\"md\">\n      <Heading level={3}>{title}</Heading>\n      <Timeline events={events} label={title} />\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "activity-summary.tsx",
+      "type": "registry:file",
+      "content": "import { Stack } from './stack.js'\nimport { Timeline, type TimelineEvent } from './timeline.js'\nimport { Heading } from './typography.js'\n\n/** An installable dashboard activity block. */\nexport function ActivitySummary({\n  title = 'Recent activity',\n  events,\n}: {\n  title?: string\n  events?: readonly TimelineEvent[]\n}) {\n  return (\n    <Stack as=\"section\" className=\"card-box\" gap=\"md\">\n      <Heading level={3}>{title}</Heading>\n      <Timeline events={events} label={title} />\n    </Stack>\n  )\n}\n",
+      "integrity": "50da53cd141c0423be4eef1dacf7f213fcbdd28a870158cc6218b40b0ca011e6"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ActivitySummary } from 'webxui/activity-summary'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ActivitySummary />\n  )\n}",
+      "source": "import { ActivitySummary } from '@/components/ui/activity-summary'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ActivitySummary />\n  )\n}"
+    }
+  ]
+}

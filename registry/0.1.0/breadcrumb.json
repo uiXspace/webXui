@@ -1,0 +1,82 @@
+{
+  "name": "breadcrumb",
+  "title": "Breadcrumb",
+  "description": "Shows the current location within a hierarchy of links.",
+  "exportName": "Breadcrumb",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "3"
+  ],
+  "exports": [
+    "Breadcrumb"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "link"
+  ],
+  "tags": [
+    "navigation",
+    "breadcrumb"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--dur-glide",
+    "--ease-glide"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly { label: ReactNode; href?: string; }[]",
+      "description": "Orders ancestor destinations from the broadest to the current location.",
+      "required": true
+    },
+    {
+      "name": "separator",
+      "type": "ReactNode",
+      "description": "Changes the visual separator between destinations.",
+      "default": "'/'",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Give links a descriptive destination name and retain visible keyboard focus."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Collapsible Trail"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/breadcrumb.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Link } from './link.js'\n\nexport interface BreadcrumbProps extends Omit<ComponentPropsWithoutRef<'nav'>, 'children'> {\n  /** Orders ancestor destinations from the broadest to the current location. */\n  items: readonly { label: ReactNode; href?: string }[]\n  /** Changes the visual separator between destinations. */\n  separator?: ReactNode\n}\n\n/** Shows the current location within a hierarchy of links. */\nexport function Breadcrumb({ items, separator = '/', className, ...props }: BreadcrumbProps) {\n  return (\n    <nav\n      aria-label=\"Breadcrumb\"\n      {...props}\n      className={['wx-breadcrumb', className].filter(Boolean).join(' ')}\n    >\n      <ol>\n        {items.map((item, index) => (\n          <li key={index}>\n            {index > 0 && <span aria-hidden=\"true\">{separator}</span>}\n            {index === items.length - 1 ? (\n              <span aria-current=\"page\">{item.label}</span>\n            ) : item.href ? (\n              <Link href={item.href}>{item.label}</Link>\n            ) : (\n              <span>{item.label}</span>\n            )}\n          </li>\n        ))}\n      </ol>\n    </nav>\n  )\n}\n",
+  "files": [
+    {
+      "path": "breadcrumb.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Link } from './link.js'\n\nexport interface BreadcrumbProps extends Omit<ComponentPropsWithoutRef<'nav'>, 'children'> {\n  /** Orders ancestor destinations from the broadest to the current location. */\n  items: readonly { label: ReactNode; href?: string }[]\n  /** Changes the visual separator between destinations. */\n  separator?: ReactNode\n}\n\n/** Shows the current location within a hierarchy of links. */\nexport function Breadcrumb({ items, separator = '/', className, ...props }: BreadcrumbProps) {\n  return (\n    <nav\n      aria-label=\"Breadcrumb\"\n      {...props}\n      className={['wx-breadcrumb', className].filter(Boolean).join(' ')}\n    >\n      <ol>\n        {items.map((item, index) => (\n          <li key={index}>\n            {index > 0 && <span aria-hidden=\"true\">{separator}</span>}\n            {index === items.length - 1 ? (\n              <span aria-current=\"page\">{item.label}</span>\n            ) : item.href ? (\n              <Link href={item.href}>{item.label}</Link>\n            ) : (\n              <span>{item.label}</span>\n            )}\n          </li>\n        ))}\n      </ol>\n    </nav>\n  )\n}\n",
+      "integrity": "69ed3ec897d1d6141a5993df89f4d1084d95847121369ca6be36206b09a52c68"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Breadcrumb } from 'webxui/breadcrumb'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Breadcrumb items={[{\"label\":\"Components\",\"href\":\"#components/actions\"},{\"label\":\"Navigation\"}]} />\n  )\n}",
+      "source": "import { Breadcrumb } from '@/components/ui/breadcrumb'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Breadcrumb items={[{\"label\":\"Components\",\"href\":\"#components/actions\"},{\"label\":\"Navigation\"}]} />\n  )\n}"
+    }
+  ]
+}

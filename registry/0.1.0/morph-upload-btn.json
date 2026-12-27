@@ -1,0 +1,115 @@
+{
+  "name": "morph-upload-btn",
+  "title": "Button to Progress Morph",
+  "description": "Opens a file picker and transforms into a progress indicator while the upload runs.",
+  "exportName": "MorphUploadButton",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "MorphUploadButton"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "actions",
+    "morph",
+    "upload",
+    "btn"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ease-glide",
+    "--s5"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "onUpload",
+      "type": "(file: File, control: UploadControl) => Promise<unknown>",
+      "description": "Handles the selected file and reports progress.",
+      "required": true
+    },
+    {
+      "name": "accept",
+      "type": "string | undefined",
+      "description": "Restricts the file types presented by the file picker.",
+      "required": false
+    },
+    {
+      "name": "onError",
+      "type": "((error: unknown) => void) | undefined",
+      "description": "Receives a rejected upload.",
+      "required": false
+    },
+    {
+      "name": "uploadedLabel",
+      "type": "ReactNode",
+      "description": "Supplies the feedback shown after a successful upload.",
+      "default": "'Uploaded ✓'",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"button\" | \"submit\" | \"reset\" | undefined",
+      "options": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "In-Place Upload Bar"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/morph-upload-btn.md",
+  "source": "import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'\n\nexport interface UploadControl {\n  /** Signals cancellation when the button is removed. */\n  signal: AbortSignal\n  /** Updates visual upload progress from zero to 100 percent. */\n  reportProgress: (percent: number) => void\n}\n\nexport interface MorphUploadButtonProps extends Omit<\n  ComponentPropsWithoutRef<'button'>,\n  'onClick'\n> {\n  /** Handles the selected file and reports progress. */\n  onUpload: (file: File, control: UploadControl) => Promise<unknown>\n  /** Restricts the file types presented by the file picker. */\n  accept?: string\n  /** Receives a rejected upload. */\n  onError?: (error: unknown) => void\n  /** Supplies the feedback shown after a successful upload. */\n  uploadedLabel?: ReactNode\n}\n\n/** Opens a file picker and transforms into a progress indicator while the upload runs. */\nexport function MorphUploadButton({\n  onUpload,\n  onError,\n  accept,\n  uploadedLabel = 'Uploaded ✓',\n  className,\n  disabled,\n  children,\n  ...props\n}: MorphUploadButtonProps) {\n  const input = useRef<HTMLInputElement>(null)\n  const active = useRef<AbortController | null>(null)\n  const [status, setStatus] = useState<'ready' | 'uploading' | 'done' | 'error'>('ready')\n  const [progress, setProgress] = useState(0)\n\n  useEffect(() => () => active.current?.abort(), [])\n\n  useEffect(() => {\n    if (status !== 'done') return\n    const timer = window.setTimeout(() => setStatus('ready'), 1400)\n    return () => window.clearTimeout(timer)\n  }, [status])\n\n  async function upload(file: File) {\n    if (active.current) return\n    const controller = new AbortController()\n    active.current = controller\n    setStatus('uploading')\n    setProgress(0)\n    try {\n      await onUpload(file, {\n        signal: controller.signal,\n        reportProgress: (percent) => {\n          if (\n            !controller.signal.aborted &&\n            active.current === controller &&\n            Number.isFinite(percent)\n          )\n            setProgress(Math.min(100, Math.max(0, percent)))\n        },\n      })\n      if (!controller.signal.aborted) {\n        setProgress(100)\n        setStatus('done')\n      }\n    } catch (error) {\n      if (!controller.signal.aborted) {\n        setStatus('error')\n        onError?.(error)\n      }\n    } finally {\n      if (active.current === controller) active.current = null\n    }\n  }\n\n  const busy = status === 'uploading'\n\n  return (\n    <span className=\"wx-morph-upload\">\n      <input\n        type=\"file\"\n        ref={input}\n        accept={accept}\n        hidden\n        disabled={disabled}\n        onChange={(event) => {\n          const file = event.currentTarget.files?.[0]\n          event.currentTarget.value = ''\n          if (file) void upload(file)\n        }}\n      />\n      <button\n        aria-label={busy ? `Uploading, ${Math.round(progress)} percent` : undefined}\n        {...props}\n        type=\"button\"\n        disabled={disabled}\n        aria-disabled={busy || undefined}\n        aria-busy={busy || undefined}\n        className={['morph-up-btn', busy && 'is-uploading', className].filter(Boolean).join(' ')}\n        onClick={() => {\n          if (!active.current) input.current?.click()\n        }}\n      >\n        <span\n          className=\"morph-up-fill\"\n          aria-hidden=\"true\"\n          style={{ transform: `scaleX(${progress / 100})` }}\n        />\n        <span className=\"morph-up-lbl\">\n          {status === 'done' ? uploadedLabel : (children ?? 'Upload file')}\n        </span>\n      </button>\n      <span\n        role={status === 'error' ? 'alert' : 'status'}\n        className={status === 'error' ? 'wx-upload-error' : 'wx-action-status'}\n      >\n        {status === 'error'\n          ? 'Upload failed'\n          : status === 'done'\n            ? uploadedLabel\n            : busy\n              ? 'Uploading'\n              : ''}\n      </span>\n    </span>\n  )\n}\n",
+  "files": [
+    {
+      "path": "morph-upload-btn.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'\n\nexport interface UploadControl {\n  /** Signals cancellation when the button is removed. */\n  signal: AbortSignal\n  /** Updates visual upload progress from zero to 100 percent. */\n  reportProgress: (percent: number) => void\n}\n\nexport interface MorphUploadButtonProps extends Omit<\n  ComponentPropsWithoutRef<'button'>,\n  'onClick'\n> {\n  /** Handles the selected file and reports progress. */\n  onUpload: (file: File, control: UploadControl) => Promise<unknown>\n  /** Restricts the file types presented by the file picker. */\n  accept?: string\n  /** Receives a rejected upload. */\n  onError?: (error: unknown) => void\n  /** Supplies the feedback shown after a successful upload. */\n  uploadedLabel?: ReactNode\n}\n\n/** Opens a file picker and transforms into a progress indicator while the upload runs. */\nexport function MorphUploadButton({\n  onUpload,\n  onError,\n  accept,\n  uploadedLabel = 'Uploaded ✓',\n  className,\n  disabled,\n  children,\n  ...props\n}: MorphUploadButtonProps) {\n  const input = useRef<HTMLInputElement>(null)\n  const active = useRef<AbortController | null>(null)\n  const [status, setStatus] = useState<'ready' | 'uploading' | 'done' | 'error'>('ready')\n  const [progress, setProgress] = useState(0)\n\n  useEffect(() => () => active.current?.abort(), [])\n\n  useEffect(() => {\n    if (status !== 'done') return\n    const timer = window.setTimeout(() => setStatus('ready'), 1400)\n    return () => window.clearTimeout(timer)\n  }, [status])\n\n  async function upload(file: File) {\n    if (active.current) return\n    const controller = new AbortController()\n    active.current = controller\n    setStatus('uploading')\n    setProgress(0)\n    try {\n      await onUpload(file, {\n        signal: controller.signal,\n        reportProgress: (percent) => {\n          if (\n            !controller.signal.aborted &&\n            active.current === controller &&\n            Number.isFinite(percent)\n          )\n            setProgress(Math.min(100, Math.max(0, percent)))\n        },\n      })\n      if (!controller.signal.aborted) {\n        setProgress(100)\n        setStatus('done')\n      }\n    } catch (error) {\n      if (!controller.signal.aborted) {\n        setStatus('error')\n        onError?.(error)\n      }\n    } finally {\n      if (active.current === controller) active.current = null\n    }\n  }\n\n  const busy = status === 'uploading'\n\n  return (\n    <span className=\"wx-morph-upload\">\n      <input\n        type=\"file\"\n        ref={input}\n        accept={accept}\n        hidden\n        disabled={disabled}\n        onChange={(event) => {\n          const file = event.currentTarget.files?.[0]\n          event.currentTarget.value = ''\n          if (file) void upload(file)\n        }}\n      />\n      <button\n        aria-label={busy ? `Uploading, ${Math.round(progress)} percent` : undefined}\n        {...props}\n        type=\"button\"\n        disabled={disabled}\n        aria-disabled={busy || undefined}\n        aria-busy={busy || undefined}\n        className={['morph-up-btn', busy && 'is-uploading', className].filter(Boolean).join(' ')}\n        onClick={() => {\n          if (!active.current) input.current?.click()\n        }}\n      >\n        <span\n          className=\"morph-up-fill\"\n          aria-hidden=\"true\"\n          style={{ transform: `scaleX(${progress / 100})` }}\n        />\n        <span className=\"morph-up-lbl\">\n          {status === 'done' ? uploadedLabel : (children ?? 'Upload file')}\n        </span>\n      </button>\n      <span\n        role={status === 'error' ? 'alert' : 'status'}\n        className={status === 'error' ? 'wx-upload-error' : 'wx-action-status'}\n      >\n        {status === 'error'\n          ? 'Upload failed'\n          : status === 'done'\n            ? uploadedLabel\n            : busy\n              ? 'Uploading'\n              : ''}\n      </span>\n    </span>\n  )\n}\n",
+      "integrity": "02f1a7f57fa2d0f414dd422fbb783b23223d2db5b669d5f3c48945a2ee7a636b"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { MorphUploadButton } from 'webxui/morph-upload-btn'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <MorphUploadButton\n      accept={\"text/plain\"}\n      onUpload={async (file, { reportProgress }) => { await file.text(); reportProgress(100) }}\n      disabled={false}\n    >Read a text file</MorphUploadButton>\n  )\n}",
+      "source": "import { MorphUploadButton } from '@/components/ui/morph-upload-btn'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <MorphUploadButton\n      accept={\"text/plain\"}\n      onUpload={async (file, { reportProgress }) => { await file.text(); reportProgress(100) }}\n      disabled={false}\n    >Read a text file</MorphUploadButton>\n  )\n}"
+    }
+  ]
+}

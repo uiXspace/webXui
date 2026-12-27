@@ -1,0 +1,54 @@
+{
+  "name": "box",
+  "title": "Box",
+  "description": "Applies layout composition to a semantic HTML element or a compatible component.",
+  "exportName": "Box",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Box"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "primitives",
+    "box"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "as",
+      "type": "T | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/box.md",
+  "source": "import type { ComponentPropsWithoutRef, ElementType } from 'react'\n\nexport type Space = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'\nexport type BoxProps<T extends ElementType = 'div'> = {\n  /** Replaces the rendered element to match the surrounding document semantics. */\n  as?: T\n} & Omit<ComponentPropsWithoutRef<T>, 'as'>\n\n/** Applies layout composition to a semantic HTML element or a compatible component. */\nexport function Box<T extends ElementType = 'div'>({ as, ...props }: BoxProps<T>) {\n  const Component: ElementType = as ?? 'div'\n  return <Component {...props} />\n}\n",
+  "files": [
+    {
+      "path": "box.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ElementType } from 'react'\n\nexport type Space = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'\nexport type BoxProps<T extends ElementType = 'div'> = {\n  /** Replaces the rendered element to match the surrounding document semantics. */\n  as?: T\n} & Omit<ComponentPropsWithoutRef<T>, 'as'>\n\n/** Applies layout composition to a semantic HTML element or a compatible component. */\nexport function Box<T extends ElementType = 'div'>({ as, ...props }: BoxProps<T>) {\n  const Component: ElementType = as ?? 'div'\n  return <Component {...props} />\n}\n",
+      "integrity": "f3ccba3dbf23193b9b9b6010d323422c297226179a4ca1dba56bcf66674c7ec6"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Box } from 'webxui/box'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Box>Box content</Box>\n  )\n}",
+      "source": "import { Box } from '@/components/ui/box'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Box>Box content</Box>\n  )\n}"
+    }
+  ]
+}

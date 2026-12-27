@@ -1,0 +1,82 @@
+{
+  "name": "trace",
+  "title": "Trace",
+  "description": "Inspect tool-call status and independently expand each execution payload.",
+  "exportName": "Trace",
+  "category": "ai",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Trace"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "code-block"
+  ],
+  "tags": [
+    "ai",
+    "trace"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--dur-glide",
+    "--ease-glide",
+    "--fs-label",
+    "--s1",
+    "--s2",
+    "--ui-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "steps",
+      "type": "readonly TraceStep[] | undefined",
+      "default": "previewSteps",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Execution trace'",
+      "required": false
+    },
+    {
+      "name": "defaultExpanded",
+      "type": "readonly string[] | undefined",
+      "default": "[]",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Running / OK / Blocked"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/trace.md",
+  "source": "import type { ReactNode } from 'react'\nimport { CodeBlock } from './code-block.js'\n\nexport interface TraceStep {\n  id: string\n  label: string\n  status?: 'running' | 'ok' | 'blocked'\n  durationMs?: number\n  detail?: ReactNode\n  source?: string\n}\n\nexport interface TraceProps {\n  steps?: readonly TraceStep[]\n  label?: string\n  defaultExpanded?: readonly string[]\n}\n\nconst previewSteps: readonly TraceStep[] = [\n  {\n    id: 'audit',\n    label: 'audit_rules()',\n    status: 'ok',\n    durationMs: 14,\n    source: '{ \"result\": \"ok\" }',\n  },\n  { id: 'render', label: 'render_preview()', status: 'running', detail: 'Building the preview' },\n  { id: 'publish', label: 'publish_artifact()', status: 'blocked', detail: 'Approval required' },\n]\n\n/** Inspect tool-call status and independently expand each execution payload. */\nexport function Trace({\n  steps = previewSteps,\n  label = 'Execution trace',\n  defaultExpanded = [],\n}: TraceProps) {\n  return (\n    <ol className=\"xui-trace-list\" aria-label={label}>\n      {steps.map((step) => (\n        <li key={step.id}>\n          <details className=\"trace-item\" open={defaultExpanded.includes(step.id) || undefined}>\n            <summary className=\"trace-line\">\n              <code>{step.label}</code>\n              <span>\n                {step.status ?? 'ok'}\n                {step.durationMs === undefined ? '' : ` · ${step.durationMs} ms`}\n              </span>\n            </summary>\n            <div className=\"xui-trace-detail\">\n              {step.detail}\n              {step.source !== undefined && <CodeBlock code={step.source} wrap />}\n            </div>\n          </details>\n        </li>\n      ))}\n    </ol>\n  )\n}\n",
+  "files": [
+    {
+      "path": "trace.tsx",
+      "type": "registry:file",
+      "content": "import type { ReactNode } from 'react'\nimport { CodeBlock } from './code-block.js'\n\nexport interface TraceStep {\n  id: string\n  label: string\n  status?: 'running' | 'ok' | 'blocked'\n  durationMs?: number\n  detail?: ReactNode\n  source?: string\n}\n\nexport interface TraceProps {\n  steps?: readonly TraceStep[]\n  label?: string\n  defaultExpanded?: readonly string[]\n}\n\nconst previewSteps: readonly TraceStep[] = [\n  {\n    id: 'audit',\n    label: 'audit_rules()',\n    status: 'ok',\n    durationMs: 14,\n    source: '{ \"result\": \"ok\" }',\n  },\n  { id: 'render', label: 'render_preview()', status: 'running', detail: 'Building the preview' },\n  { id: 'publish', label: 'publish_artifact()', status: 'blocked', detail: 'Approval required' },\n]\n\n/** Inspect tool-call status and independently expand each execution payload. */\nexport function Trace({\n  steps = previewSteps,\n  label = 'Execution trace',\n  defaultExpanded = [],\n}: TraceProps) {\n  return (\n    <ol className=\"xui-trace-list\" aria-label={label}>\n      {steps.map((step) => (\n        <li key={step.id}>\n          <details className=\"trace-item\" open={defaultExpanded.includes(step.id) || undefined}>\n            <summary className=\"trace-line\">\n              <code>{step.label}</code>\n              <span>\n                {step.status ?? 'ok'}\n                {step.durationMs === undefined ? '' : ` · ${step.durationMs} ms`}\n              </span>\n            </summary>\n            <div className=\"xui-trace-detail\">\n              {step.detail}\n              {step.source !== undefined && <CodeBlock code={step.source} wrap />}\n            </div>\n          </details>\n        </li>\n      ))}\n    </ol>\n  )\n}\n",
+      "integrity": "ca3140cb6cca4b71170eff48930b60543fed737bfe73154c8bbb4e61c20ecdba"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Trace } from 'webxui/trace'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Trace label={\"Execution trace\"} />\n  )\n}",
+      "source": "import { Trace } from '@/components/ui/trace'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Trace label={\"Execution trace\"} />\n  )\n}"
+    }
+  ]
+}

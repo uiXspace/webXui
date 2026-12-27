@@ -1,0 +1,84 @@
+{
+  "name": "aspect-ratio",
+  "title": "Aspect Ratio",
+  "description": "Preserve the width-to-height ratio of responsive media or preview content.",
+  "exportName": "AspectRatio",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "AspectRatio"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "aspect",
+    "ratio"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--dur-glide",
+    "--ease-glide",
+    "--fs-subtitle",
+    "--s3",
+    "--ui-acc",
+    "--ui-pri",
+    "--ui-pri-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "ratio",
+      "type": "number | undefined",
+      "default": "16 / 9",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Interactive Ratio",
+    "Side-by-Side Ratios"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/aspect-ratio.md",
+  "source": "import type { HTMLAttributes } from 'react'\n\nexport interface AspectRatioProps extends HTMLAttributes<HTMLDivElement> {\n  ratio?: number\n}\n\n/** Preserve the width-to-height ratio of responsive media or preview content. */\nexport function AspectRatio({ ratio = 16 / 9, className, style, ...props }: AspectRatioProps) {\n  return (\n    <div\n      className={['xui-aspect-ratio', className].filter(Boolean).join(' ')}\n      style={{ ...style, aspectRatio: ratio > 0 && Number.isFinite(ratio) ? ratio : 16 / 9 }}\n      {...props}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "aspect-ratio.tsx",
+      "type": "registry:file",
+      "content": "import type { HTMLAttributes } from 'react'\n\nexport interface AspectRatioProps extends HTMLAttributes<HTMLDivElement> {\n  ratio?: number\n}\n\n/** Preserve the width-to-height ratio of responsive media or preview content. */\nexport function AspectRatio({ ratio = 16 / 9, className, style, ...props }: AspectRatioProps) {\n  return (\n    <div\n      className={['xui-aspect-ratio', className].filter(Boolean).join(' ')}\n      style={{ ...style, aspectRatio: ratio > 0 && Number.isFinite(ratio) ? ratio : 16 / 9 }}\n      {...props}\n    />\n  )\n}\n",
+      "integrity": "66f9e5a43b0cded011eed6440181b7baa10ba05e50b0b9912a838a6feabe76fc"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { AspectRatio } from 'webxui/aspect-ratio'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <AspectRatio>Aspect Ratio</AspectRatio>\n  )\n}",
+      "source": "import { AspectRatio } from '@/components/ui/aspect-ratio'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <AspectRatio>Aspect Ratio</AspectRatio>\n  )\n}"
+    }
+  ]
+}

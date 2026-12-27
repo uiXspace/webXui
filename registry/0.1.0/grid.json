@@ -1,0 +1,87 @@
+{
+  "name": "grid",
+  "title": "Grid",
+  "description": "Arranges children in a responsive grid.",
+  "exportName": "Grid",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Grid"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "box"
+  ],
+  "tags": [
+    "primitives",
+    "grid"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "as",
+      "type": "T | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    },
+    {
+      "name": "columns",
+      "type": "1 | 6 | 2 | 3 | 4 | 5 | \"auto\" | undefined",
+      "description": "Uses responsive auto-fit columns or a fixed count on wider viewports.",
+      "default": "'auto'",
+      "options": [
+        1,
+        6,
+        2,
+        3,
+        4,
+        5,
+        "auto"
+      ],
+      "required": false
+    },
+    {
+      "name": "gap",
+      "type": "Space | undefined",
+      "description": "Sets spacing between grid cells.",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs",
+        "none",
+        "xl"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/grid.md",
+  "source": "import type { ElementType } from 'react'\nimport type { BoxProps, Space } from './box.js'\n\nexport type GridProps<T extends ElementType = 'div'> = BoxProps<T> & {\n  /** Uses responsive auto-fit columns or a fixed count on wider viewports. */\n  columns?: 1 | 2 | 3 | 4 | 5 | 6 | 'auto'\n  /** Sets spacing between grid cells. */\n  gap?: Space\n}\n\n/** Arranges children in a responsive grid. */\nexport function Grid<T extends ElementType = 'div'>({\n  as,\n  columns = 'auto',\n  gap = 'md',\n  className,\n  ...props\n}: GridProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return (\n    <Element\n      {...props}\n      className={['wx-grid', className].filter(Boolean).join(' ')}\n      data-columns={columns}\n      data-gap={gap}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "grid.tsx",
+      "type": "registry:file",
+      "content": "import type { ElementType } from 'react'\nimport type { BoxProps, Space } from './box.js'\n\nexport type GridProps<T extends ElementType = 'div'> = BoxProps<T> & {\n  /** Uses responsive auto-fit columns or a fixed count on wider viewports. */\n  columns?: 1 | 2 | 3 | 4 | 5 | 6 | 'auto'\n  /** Sets spacing between grid cells. */\n  gap?: Space\n}\n\n/** Arranges children in a responsive grid. */\nexport function Grid<T extends ElementType = 'div'>({\n  as,\n  columns = 'auto',\n  gap = 'md',\n  className,\n  ...props\n}: GridProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return (\n    <Element\n      {...props}\n      className={['wx-grid', className].filter(Boolean).join(' ')}\n      data-columns={columns}\n      data-gap={gap}\n    />\n  )\n}\n",
+      "integrity": "1358f960ae5c634c715fa9a44dded2bc5ea5d3bd4967d7027cf713dcdfc4d68c"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Grid } from 'webxui/grid'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Grid>Grid content</Grid>\n  )\n}",
+      "source": "import { Grid } from '@/components/ui/grid'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Grid>Grid content</Grid>\n  )\n}"
+    }
+  ]
+}

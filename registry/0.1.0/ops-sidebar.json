@@ -1,0 +1,140 @@
+{
+  "name": "ops-sidebar",
+  "title": "Sectioned Workspace Sidebar",
+  "description": "Groups workspace navigation into a persistent panel with a scrollable outline.",
+  "exportName": "OpsSidebar",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "4"
+  ],
+  "exports": [
+    "OpsSidebar"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "navigation-item",
+    "scroll-area",
+    "sidebar"
+  ],
+  "tags": [
+    "navigation",
+    "ops",
+    "sidebar"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--fs-caption",
+    "--m-card-bg",
+    "--m-ink",
+    "--m-shadow-card",
+    "--m-shadow-recessed",
+    "--m-well-bg",
+    "--r-gap",
+    "--r-outer",
+    "--tier-1",
+    "--tier-1-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Names the workspace.",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "string | undefined",
+      "description": "Adds an optional workspace description.",
+      "required": false
+    },
+    {
+      "name": "mark",
+      "type": "ReactNode",
+      "description": "Supplies a compact mark for the workspace.",
+      "required": false
+    },
+    {
+      "name": "groups",
+      "type": "readonly { name: string; items: readonly NavigationChoice[]; }[]",
+      "description": "Supplies the navigation groups and their destinations.",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "description": "Sets the active navigation item in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "description": "Sets the initial navigation item in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the newly activated destination.",
+      "required": false
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "description": "Supplies a profile card or other sidebar footer action.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Xui Studio"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/ops-sidebar.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { useControllable } from './core-state.js'\nimport { NavigationItem, type NavigationChoice } from './navigation-item.js'\nimport { ScrollArea } from './scroll-area.js'\nimport { Sidebar } from './sidebar.js'\n\nexport interface OpsSidebarProps extends ComponentPropsWithoutRef<'aside'> {\n  /** Names the workspace. */\n  name: string\n  /** Adds an optional workspace description. */\n  description?: string\n  /** Supplies a compact mark for the workspace. */\n  mark?: ReactNode\n  /** Supplies the navigation groups and their destinations. */\n  groups: readonly { name: string; items: readonly NavigationChoice[] }[]\n  /** Sets the active navigation item in controlled mode. */\n  value?: string\n  /** Sets the initial navigation item in uncontrolled mode. */\n  defaultValue?: string\n  /** Receives the newly activated destination. */\n  onValueChange?: (value: string) => void\n  /** Supplies a profile card or other sidebar footer action. */\n  footer?: ReactNode\n}\n\n/** Groups workspace navigation into a persistent panel with a scrollable outline. */\nexport function OpsSidebar({\n  name,\n  description,\n  mark,\n  groups,\n  value,\n  defaultValue,\n  onValueChange,\n  footer,\n  className,\n  ...props\n}: OpsSidebarProps) {\n  const [active, setActive] = useControllable(\n    value,\n    defaultValue ?? groups[0]?.items[0]?.value ?? '',\n    onValueChange,\n  )\n  return (\n    <Sidebar\n      {...props}\n      className={['xui-ops-sidebar', 'wx-ops-sidebar', className].filter(Boolean).join(' ')}\n    >\n      <header className=\"xui-ops-ws-head\">\n        {mark != null && (\n          <span className=\"xui-ops-ws-mark\" aria-hidden=\"true\">\n            {mark}\n          </span>\n        )}\n        <div>\n          <strong>{name}</strong>\n          {description && <span>{description}</span>}\n        </div>\n      </header>\n      <ScrollArea className=\"xui-ops-scroll\" size=\"lg\" aria-label={`${name} navigation`}>\n        <nav aria-label=\"Workspace sections\">\n          {groups.map((group) => (\n            <section className=\"xui-ops-grp\" key={group.name}>\n              <strong className=\"xui-ops-grp-lbl\">{group.name}</strong>\n              {group.items.map((item) => (\n                <NavigationItem\n                  key={item.value}\n                  item={item}\n                  active={active === item.value}\n                  onSelect={setActive}\n                  className={`xui-ops-item${active === item.value ? ' active' : ''}`}\n                />\n              ))}\n            </section>\n          ))}\n        </nav>\n      </ScrollArea>\n      {footer != null && <footer>{footer}</footer>}\n    </Sidebar>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "ops-sidebar.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { useControllable } from './core-state.js'\nimport { NavigationItem, type NavigationChoice } from './navigation-item.js'\nimport { ScrollArea } from './scroll-area.js'\nimport { Sidebar } from './sidebar.js'\n\nexport interface OpsSidebarProps extends ComponentPropsWithoutRef<'aside'> {\n  /** Names the workspace. */\n  name: string\n  /** Adds an optional workspace description. */\n  description?: string\n  /** Supplies a compact mark for the workspace. */\n  mark?: ReactNode\n  /** Supplies the navigation groups and their destinations. */\n  groups: readonly { name: string; items: readonly NavigationChoice[] }[]\n  /** Sets the active navigation item in controlled mode. */\n  value?: string\n  /** Sets the initial navigation item in uncontrolled mode. */\n  defaultValue?: string\n  /** Receives the newly activated destination. */\n  onValueChange?: (value: string) => void\n  /** Supplies a profile card or other sidebar footer action. */\n  footer?: ReactNode\n}\n\n/** Groups workspace navigation into a persistent panel with a scrollable outline. */\nexport function OpsSidebar({\n  name,\n  description,\n  mark,\n  groups,\n  value,\n  defaultValue,\n  onValueChange,\n  footer,\n  className,\n  ...props\n}: OpsSidebarProps) {\n  const [active, setActive] = useControllable(\n    value,\n    defaultValue ?? groups[0]?.items[0]?.value ?? '',\n    onValueChange,\n  )\n  return (\n    <Sidebar\n      {...props}\n      className={['xui-ops-sidebar', 'wx-ops-sidebar', className].filter(Boolean).join(' ')}\n    >\n      <header className=\"xui-ops-ws-head\">\n        {mark != null && (\n          <span className=\"xui-ops-ws-mark\" aria-hidden=\"true\">\n            {mark}\n          </span>\n        )}\n        <div>\n          <strong>{name}</strong>\n          {description && <span>{description}</span>}\n        </div>\n      </header>\n      <ScrollArea className=\"xui-ops-scroll\" size=\"lg\" aria-label={`${name} navigation`}>\n        <nav aria-label=\"Workspace sections\">\n          {groups.map((group) => (\n            <section className=\"xui-ops-grp\" key={group.name}>\n              <strong className=\"xui-ops-grp-lbl\">{group.name}</strong>\n              {group.items.map((item) => (\n                <NavigationItem\n                  key={item.value}\n                  item={item}\n                  active={active === item.value}\n                  onSelect={setActive}\n                  className={`xui-ops-item${active === item.value ? ' active' : ''}`}\n                />\n              ))}\n            </section>\n          ))}\n        </nav>\n      </ScrollArea>\n      {footer != null && <footer>{footer}</footer>}\n    </Sidebar>\n  )\n}\n",
+      "integrity": "b4ced379ab6a48ae12eb9cb9ceab0cd4243d354274a0113efb648f3a55d4831e"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { OpsSidebar } from 'webxui/ops-sidebar'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <OpsSidebar\n      name={\"Operations\"}\n      groups={[{\"name\":\"Workspace\",\"items\":[{\"value\":\"overview\",\"label\":\"Overview\",\"icon\":\"⌂\"},{\"value\":\"activity\",\"label\":\"Activity\",\"icon\":\"◷\"},{\"value\":\"settings\",\"label\":\"Settings\",\"icon\":\"⚙\"}]}]}\n      defaultValue={\"overview\"}\n    />\n  )\n}",
+      "source": "import { OpsSidebar } from '@/components/ui/ops-sidebar'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <OpsSidebar\n      name={\"Operations\"}\n      groups={[{\"name\":\"Workspace\",\"items\":[{\"value\":\"overview\",\"label\":\"Overview\",\"icon\":\"⌂\"},{\"value\":\"activity\",\"label\":\"Activity\",\"icon\":\"◷\"},{\"value\":\"settings\",\"label\":\"Settings\",\"icon\":\"⚙\"}]}]}\n      defaultValue={\"overview\"}\n    />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "name": "command",
+  "title": "Command",
+  "description": "Searches and runs commands from a modal, keyboard-accessible palette.",
+  "exportName": "Command",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Command"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "dialog",
+    "input"
+  ],
+  "tags": [
+    "overlays",
+    "command"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-outer",
+    "--ctl-r",
+    "--ease-glide",
+    "--fs-body",
+    "--s2",
+    "--s5",
+    "--ui-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-shadow-modal"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly CommandItem[]",
+      "description": "Supplies the available commands.",
+      "required": true
+    },
+    {
+      "name": "onSelect",
+      "type": "(value: string) => void",
+      "description": "Receives the selected command's value.",
+      "required": true
+    },
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "description": "Renders the trigger for the command dialog.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets visibility in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Sets initial visibility in uncontrolled mode.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives visibility changes.",
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "description": "Names the command palette.",
+      "default": "'Command palette'",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string | undefined",
+      "description": "Sets the search input's placeholder.",
+      "default": "'Search commands…'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name.",
+    "Give the dialog a descriptive title. Keep focusable actions inside the dialog and support Escape dismissal."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "⌘K Palette"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/command.md",
+  "source": "import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'\nimport { Dialog } from './dialog.js'\nimport { useControllable } from './core-state.js'\nimport { Input } from './input.js'\n\nexport interface CommandItem {\n  value: string\n  label: string\n  description?: string\n  keywords?: readonly string[]\n  disabled?: boolean\n}\n\nexport interface CommandProps {\n  /** Supplies the available commands. */\n  items: readonly CommandItem[]\n  /** Receives the selected command's value. */\n  onSelect: (value: string) => void\n  /** Renders the trigger for the command dialog. */\n  trigger?: ReactNode\n  /** Sets visibility in controlled mode. */\n  open?: boolean\n  /** Sets initial visibility in uncontrolled mode. */\n  defaultOpen?: boolean\n  /** Receives visibility changes. */\n  onOpenChange?: (open: boolean) => void\n  /** Names the command palette. */\n  title?: string\n  /** Sets the search input's placeholder. */\n  placeholder?: string\n}\n\n/** Searches and runs commands from a modal, keyboard-accessible palette. */\nexport function Command({\n  items,\n  onSelect,\n  trigger,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  title = 'Command palette',\n  placeholder = 'Search commands…',\n}: CommandProps) {\n  const id = useId()\n  const search = useRef<HTMLInputElement>(null)\n  const [query, setQuery] = useState('')\n  const [active, setActive] = useState(0)\n  const [visible, setVisible] = useControllable(open, defaultOpen, onOpenChange)\n  const matches = items.filter((item) =>\n    [item.label, item.description, ...(item.keywords ?? [])]\n      .join(' ')\n      .toLocaleLowerCase()\n      .includes(query.trim().toLocaleLowerCase()),\n  )\n  const candidates = matches.filter((item) => !item.disabled)\n  const current = candidates[active] ?? candidates[0]\n  const activeId = current ? `${id}-${matches.indexOf(current)}` : undefined\n\n  useEffect(() => {\n    if (!visible || !activeId) return\n    search.current?.ownerDocument.getElementById(activeId)?.scrollIntoView?.({ block: 'nearest' })\n  }, [visible, activeId])\n\n  function close(next: boolean) {\n    setVisible(next)\n    if (!next) {\n      setQuery('')\n      setActive(0)\n    }\n  }\n\n  function choose(item: CommandItem) {\n    if (item.disabled) return\n    close(false)\n    onSelect(item.value)\n  }\n\n  function navigate(event: KeyboardEvent<HTMLInputElement>) {\n    if (!candidates.length) return\n    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {\n      event.preventDefault()\n      const delta = event.key === 'ArrowDown' ? 1 : -1\n      setActive((candidates.indexOf(current) + delta + candidates.length) % candidates.length)\n    }\n    if (event.key === 'Enter' && current) {\n      event.preventDefault()\n      choose(current)\n    }\n  }\n\n  return (\n    <Dialog\n      title={title}\n      open={visible}\n      onOpenChange={close}\n      trigger={trigger}\n      className=\"xui-cmd-palette\"\n      initialFocusRef={search}\n    >\n      <Input\n        ref={search}\n        type=\"search\"\n        autoComplete=\"off\"\n        role=\"combobox\"\n        aria-label=\"Search commands\"\n        aria-expanded={visible}\n        aria-autocomplete=\"list\"\n        aria-controls={id}\n        aria-activedescendant={activeId}\n        placeholder={placeholder}\n        value={query}\n        onChange={(event) => {\n          setQuery(event.target.value)\n          setActive(0)\n        }}\n        onKeyDown={navigate}\n      />\n      <div role=\"listbox\" aria-label=\"Commands\" id={id} className=\"cmd-list\">\n        {matches.length === 0 && <p role=\"status\">No matching commands</p>}\n        {matches.map((item, index) => (\n          <div\n            key={item.value}\n            role=\"option\"\n            id={`${id}-${index}`}\n            aria-selected={current === item}\n            aria-disabled={item.disabled || undefined}\n            className={`cmd-item${current === item ? ' active' : ''}`}\n            onPointerEnter={() => !item.disabled && setActive(candidates.indexOf(item))}\n            onMouseDown={(event) => event.preventDefault()}\n            onClick={() => choose(item)}\n          >\n            <span>{item.label}</span>\n            {item.description && <small>{item.description}</small>}\n          </div>\n        ))}\n      </div>\n    </Dialog>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "command.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'\nimport { Dialog } from './dialog.js'\nimport { useControllable } from './core-state.js'\nimport { Input } from './input.js'\n\nexport interface CommandItem {\n  value: string\n  label: string\n  description?: string\n  keywords?: readonly string[]\n  disabled?: boolean\n}\n\nexport interface CommandProps {\n  /** Supplies the available commands. */\n  items: readonly CommandItem[]\n  /** Receives the selected command's value. */\n  onSelect: (value: string) => void\n  /** Renders the trigger for the command dialog. */\n  trigger?: ReactNode\n  /** Sets visibility in controlled mode. */\n  open?: boolean\n  /** Sets initial visibility in uncontrolled mode. */\n  defaultOpen?: boolean\n  /** Receives visibility changes. */\n  onOpenChange?: (open: boolean) => void\n  /** Names the command palette. */\n  title?: string\n  /** Sets the search input's placeholder. */\n  placeholder?: string\n}\n\n/** Searches and runs commands from a modal, keyboard-accessible palette. */\nexport function Command({\n  items,\n  onSelect,\n  trigger,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  title = 'Command palette',\n  placeholder = 'Search commands…',\n}: CommandProps) {\n  const id = useId()\n  const search = useRef<HTMLInputElement>(null)\n  const [query, setQuery] = useState('')\n  const [active, setActive] = useState(0)\n  const [visible, setVisible] = useControllable(open, defaultOpen, onOpenChange)\n  const matches = items.filter((item) =>\n    [item.label, item.description, ...(item.keywords ?? [])]\n      .join(' ')\n      .toLocaleLowerCase()\n      .includes(query.trim().toLocaleLowerCase()),\n  )\n  const candidates = matches.filter((item) => !item.disabled)\n  const current = candidates[active] ?? candidates[0]\n  const activeId = current ? `${id}-${matches.indexOf(current)}` : undefined\n\n  useEffect(() => {\n    if (!visible || !activeId) return\n    search.current?.ownerDocument.getElementById(activeId)?.scrollIntoView?.({ block: 'nearest' })\n  }, [visible, activeId])\n\n  function close(next: boolean) {\n    setVisible(next)\n    if (!next) {\n      setQuery('')\n      setActive(0)\n    }\n  }\n\n  function choose(item: CommandItem) {\n    if (item.disabled) return\n    close(false)\n    onSelect(item.value)\n  }\n\n  function navigate(event: KeyboardEvent<HTMLInputElement>) {\n    if (!candidates.length) return\n    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {\n      event.preventDefault()\n      const delta = event.key === 'ArrowDown' ? 1 : -1\n      setActive((candidates.indexOf(current) + delta + candidates.length) % candidates.length)\n    }\n    if (event.key === 'Enter' && current) {\n      event.preventDefault()\n      choose(current)\n    }\n  }\n\n  return (\n    <Dialog\n      title={title}\n      open={visible}\n      onOpenChange={close}\n      trigger={trigger}\n      className=\"xui-cmd-palette\"\n      initialFocusRef={search}\n    >\n      <Input\n        ref={search}\n        type=\"search\"\n        autoComplete=\"off\"\n        role=\"combobox\"\n        aria-label=\"Search commands\"\n        aria-expanded={visible}\n        aria-autocomplete=\"list\"\n        aria-controls={id}\n        aria-activedescendant={activeId}\n        placeholder={placeholder}\n        value={query}\n        onChange={(event) => {\n          setQuery(event.target.value)\n          setActive(0)\n        }}\n        onKeyDown={navigate}\n      />\n      <div role=\"listbox\" aria-label=\"Commands\" id={id} className=\"cmd-list\">\n        {matches.length === 0 && <p role=\"status\">No matching commands</p>}\n        {matches.map((item, index) => (\n          <div\n            key={item.value}\n            role=\"option\"\n            id={`${id}-${index}`}\n            aria-selected={current === item}\n            aria-disabled={item.disabled || undefined}\n            className={`cmd-item${current === item ? ' active' : ''}`}\n            onPointerEnter={() => !item.disabled && setActive(candidates.indexOf(item))}\n            onMouseDown={(event) => event.preventDefault()}\n            onClick={() => choose(item)}\n          >\n            <span>{item.label}</span>\n            {item.description && <small>{item.description}</small>}\n          </div>\n        ))}\n      </div>\n    </Dialog>\n  )\n}\n",
+      "integrity": "fa8238813eaa3b09511f4352c55293a4d22f95761a0ade70761ac18922d48cde"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Command } from 'webxui/command'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Command\n      items={[{\"value\":\"edit\",\"label\":\"Edit project\"},{\"value\":\"duplicate\",\"label\":\"Duplicate\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]}\n      trigger={\"Open command palette\"}\n      onSelect={(value) => console.info(value)}\n      placeholder={\"Search commands…\"}\n    />\n  )\n}",
+      "source": "import { Command } from '@/components/ui/command'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Command\n      items={[{\"value\":\"edit\",\"label\":\"Edit project\"},{\"value\":\"duplicate\",\"label\":\"Duplicate\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]}\n      trigger={\"Open command palette\"}\n      onSelect={(value) => console.info(value)}\n      placeholder={\"Search commands…\"}\n    />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "name": "textarea",
+  "title": "Textarea",
+  "description": "Provides a multiline native text input that can be resized vertically.",
+  "exportName": "Textarea",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "2"
+  ],
+  "exports": [
+    "Textarea"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "forms",
+    "textarea"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--s6",
+    "--ui-bad",
+    "--ui-good",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Auto-Grow + Counter",
+    "Filled Note Well"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/textarea.md",
+  "source": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\n\n/** Provides a multiline native text input that can be resized vertically. */\nexport const Textarea = forwardRef<HTMLTextAreaElement, ComponentPropsWithoutRef<'textarea'>>(\n  function Textarea({ className, ...props }, ref) {\n    return (\n      <textarea\n        ref={ref}\n        {...props}\n        className={['textarea', className].filter(Boolean).join(' ')}\n      />\n    )\n  },\n)\n",
+  "files": [
+    {
+      "path": "textarea.tsx",
+      "type": "registry:file",
+      "content": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\n\n/** Provides a multiline native text input that can be resized vertically. */\nexport const Textarea = forwardRef<HTMLTextAreaElement, ComponentPropsWithoutRef<'textarea'>>(\n  function Textarea({ className, ...props }, ref) {\n    return (\n      <textarea\n        ref={ref}\n        {...props}\n        className={['textarea', className].filter(Boolean).join(' ')}\n      />\n    )\n  },\n)\n",
+      "integrity": "7a74648984700981e217603adedcebccc3a04b120a331d7f79c06ce3476bbac1"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Textarea } from 'webxui/textarea'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Textarea\n      aria-label={\"Project description\"}\n      rows={4}\n      placeholder={\"Describe your project…\"}\n      disabled={false}\n    />\n  )\n}",
+      "source": "import { Textarea } from '@/components/ui/textarea'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Textarea\n      aria-label={\"Project description\"}\n      rows={4}\n      placeholder={\"Describe your project…\"}\n      disabled={false}\n    />\n  )\n}"
+    }
+  ]
+}

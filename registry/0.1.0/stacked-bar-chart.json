@@ -1,0 +1,89 @@
+{
+  "name": "stacked-bar-chart",
+  "title": "Stacked Bar Chart",
+  "description": "Plot stacked series in original units or as each column's percentage.",
+  "exportName": "StackedBarChart",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "StackedBarChart"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "stacked",
+    "bar",
+    "chart"
+  ],
+  "utilities": [
+    "utilities/trend-plot.tsx"
+  ],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "labels",
+      "type": "readonly string[] | undefined",
+      "default": "months",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Suite results'",
+      "required": false
+    },
+    {
+      "name": "series",
+      "type": "readonly TrendSeries[] | undefined",
+      "default": "previewSeries",
+      "required": false
+    },
+    {
+      "name": "defaultNormalized",
+      "type": "boolean | undefined",
+      "default": "false",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Absolute Totals",
+    "100% Normalized"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/stacked-bar-chart.md",
+  "source": "import { useState } from 'react'\nimport { months, TrendPlot, type TrendSeries } from '../utilities/trend-plot.js'\n\nexport interface StackedBarChartProps {\n  labels?: readonly string[]\n  label?: string\n  series?: readonly TrendSeries[]\n  defaultNormalized?: boolean\n}\n\nconst previewSeries = [\n  {\n    name: 'Passed',\n    values: [50, 59, 66, 57, 61, 66, 71, 79, 89, 81, 93, 98],\n    color: 'var(--ui-good)',\n  },\n  { name: 'Flaky', values: [14, 10, 12, 8, 11, 7, 12, 8, 6, 7, 10, 9], color: 'var(--ui-warn)' },\n  { name: 'Blocked', values: [7, 9, 4, 8, 3, 7, 8, 6, 3, 5, 4, 5], color: 'var(--ui-bad)' },\n]\n\n/** Plot stacked series in original units or as each column's percentage. */\nexport function StackedBarChart({\n  labels = months,\n  label = 'Suite results',\n  series = previewSeries,\n  defaultNormalized = false,\n}: StackedBarChartProps) {\n  const [normalized, setNormalized] = useState(defaultNormalized)\n  return (\n    <section aria-label={label}>\n      <div className=\"xui-trend-options\" role=\"group\" aria-label=\"Stack presentation\">\n        <button\n          type=\"button\"\n          className=\"btn btn-sm\"\n          aria-pressed={!normalized}\n          onClick={() => setNormalized(false)}\n        >\n          Absolute\n        </button>\n        <button\n          type=\"button\"\n          className=\"btn btn-sm\"\n          aria-pressed={normalized}\n          onClick={() => setNormalized(true)}\n        >\n          100% normalized\n        </button>\n      </div>\n      <TrendPlot\n        label={label}\n        labels={labels}\n        series={series}\n        mode=\"stacked\"\n        normalized={normalized}\n      />\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "utilities/trend-plot.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useState } from 'react'\n\nexport interface TrendSeries {\n  name: string\n  values: readonly number[]\n  color?: string\n  dashed?: boolean\n}\n\ninterface TrendPlotProps {\n  labels: readonly string[]\n  series: readonly TrendSeries[]\n  mode?: 'line' | 'area' | 'step' | 'bar' | 'stacked'\n  label: string\n  normalized?: boolean\n}\n\nconst width = 540\nconst height = 250\nconst left = 42\nconst right = 520\nconst top = 14\nconst bottom = 218\nconst palette = ['var(--ui-c1)', 'var(--ui-c2)', 'var(--ui-c3)', 'var(--ui-c4)', 'var(--ui-c5)']\n\n/** Draw common Cartesian scales, interactive points, and series from the same data. */\nexport function TrendPlot({\n  labels,\n  series,\n  mode = 'line',\n  label,\n  normalized = false,\n}: TrendPlotProps) {\n  const [active, setActive] = useState<number>()\n  const titleId = useId()\n  const columns = labels.map((point, index) => ({\n    point,\n    values: series.map((item) => (Number.isFinite(item.values[index]) ? item.values[index] : 0)),\n  }))\n  const totals = columns.map((column) =>\n    column.values.reduce((sum, value) => sum + Math.max(0, value), 0),\n  )\n  const stacked = mode === 'stacked'\n  const chartColumns = columns.map(({ values }, index) =>\n    values.map((value) =>\n      normalized && stacked\n        ? totals[index]\n          ? (Math.max(0, value) / totals[index]) * 100\n          : 0\n        : value,\n    ),\n  )\n  const allValues = chartColumns.flat()\n  const min = normalized ? 0 : Math.min(0, ...allValues)\n  const max = normalized ? 100 : Math.max(1, ...allValues, ...(stacked ? totals : []))\n  const y = (value: number) => bottom - ((value - min) / (max - min)) * (bottom - top)\n  const slot = (right - left) / Math.max(columns.length, 1)\n  const x = (index: number) => left + slot * (index + 0.5)\n  const bars = mode === 'bar' || stacked\n  function stepPath(points: readonly (readonly [number, number])[]) {\n    return points.map(([x, y], index) => (index === 0 ? `M${x},${y}` : `H${x}V${y}`)).join('')\n  }\n  return (\n    <figure className=\"xui-trend-chart\">\n      <svg\n        viewBox={`0 0 ${width} ${height}`}\n        role=\"group\"\n        aria-labelledby={titleId}\n        onPointerLeave={() => setActive(undefined)}\n        onKeyDown={(event) => {\n          if (event.key === 'Escape') setActive(undefined)\n        }}\n      >\n        <title id={titleId}>{label}</title>\n        {[0, 0.25, 0.5, 0.75, 1].map((tick) => {\n          const value = min + (max - min) * tick\n          return (\n            <g key={tick}>\n              <line x1={left} x2={right} y1={y(value)} y2={y(value)} stroke=\"var(--s4)\" />\n              <text x={3} y={y(value) + 4} fill=\"var(--ui-muted)\" fontSize={11}>\n                {Math.round(value)}\n                {normalized ? '%' : ''}\n              </text>\n            </g>\n          )\n        })}\n        {series.map((item, seriesIndex) => {\n          const color = item.color ?? palette[seriesIndex % palette.length]\n          if (bars) {\n            return (\n              <g key={item.name}>\n                {chartColumns.map((values, index) => {\n                  const value = values[seriesIndex]\n                  const offset = stacked\n                    ? values\n                        .slice(0, seriesIndex)\n                        .reduce((sum, value) => sum + Math.max(value, 0), 0)\n                    : 0\n                  const start = y(offset)\n                  const end = y(offset + (stacked ? Math.max(value, 0) : value))\n                  const barWidth = (slot * 0.72) / (stacked ? 1 : Math.max(series.length, 1))\n                  const bx = x(index) - slot * 0.36 + (stacked ? 0 : seriesIndex * barWidth)\n                  return (\n                    <rect\n                      key={index}\n                      fill={color}\n                      x={bx}\n                      y={Math.min(start, end)}\n                      width={Math.max(1, barWidth - 2)}\n                      height={Math.abs(start - end)}\n                      rx={stacked ? 2 : 5}\n                    />\n                  )\n                })}\n              </g>\n            )\n          }\n          const points = chartColumns.map(\n            (values, index) => [x(index), y(values[seriesIndex])] as const,\n          )\n          if (!points.length) return null\n          const path =\n            mode === 'step'\n              ? stepPath(points)\n              : `M${points.map((point) => point.join(',')).join('L')}`\n          return (\n            <g key={item.name}>\n              {mode === 'area' && (\n                <path\n                  d={`${path}L${points[points.length - 1][0]},${y(0)}L${points[0][0]},${y(0)}Z`}\n                  fill={color}\n                  fillOpacity={0.19}\n                />\n              )}\n              <path\n                d={path}\n                fill=\"none\"\n                stroke={color}\n                strokeWidth={2.75}\n                strokeLinejoin=\"round\"\n                strokeDasharray={item.dashed ? '5 5' : undefined}\n              />\n              {points.length === 1 && (\n                <circle cx={points[0][0]} cy={points[0][1]} r={4} fill={color} />\n              )}\n            </g>\n          )\n        })}\n        {active !== undefined && active < columns.length && (\n          <line\n            x1={x(active)}\n            x2={x(active)}\n            y1={top}\n            y2={bottom}\n            stroke=\"var(--ui-muted)\"\n            strokeDasharray=\"4 4\"\n          />\n        )}\n        {columns.map(({ point, values }, index) => (\n          <g key={index}>\n            <text\n              x={x(index)}\n              y={height - 11}\n              textAnchor=\"middle\"\n              fill=\"var(--ui-muted)\"\n              fontSize={11}\n            >\n              {(columns.length <= 12 || index % Math.ceil(columns.length / 12) === 0) && point}\n            </text>\n            <rect\n              className=\"xui-trend-target\"\n              x={left + slot * index}\n              y={top}\n              width={slot}\n              height={bottom - top}\n              role=\"button\"\n              aria-pressed={active === index}\n              aria-label={`${point}: ${values.map((value, i) => `${series[i].name} ${value}`).join(', ')}`}\n              tabIndex={0}\n              fill=\"transparent\"\n              onPointerEnter={(event) => {\n                if (event.pointerType === 'mouse') setActive(index)\n              }}\n              onClick={() => setActive(active === index ? undefined : index)}\n              onFocus={() => setActive(index)}\n              onBlur={() => setActive(undefined)}\n              onKeyDown={(event) => {\n                if (event.key === 'Enter' || event.key === ' ') {\n                  event.preventDefault()\n                  setActive(index)\n                }\n              }}\n            />\n          </g>\n        ))}\n      </svg>\n      <figcaption>\n        {active !== undefined && columns[active]\n          ? [\n              columns[active].point,\n              ...columns[active].values.map((value, index) => `${series[index].name} ${value}`),\n            ].join(' · ')\n          : label}\n      </figcaption>\n    </figure>\n  )\n}\n\nexport const months = [\n  'Jan',\n  'Feb',\n  'Mar',\n  'Apr',\n  'May',\n  'Jun',\n  'Jul',\n  'Aug',\n  'Sep',\n  'Oct',\n  'Nov',\n  'Dec',\n]\n",
+      "integrity": "a4514142cefdb2d0171c09a9da410e4ec815abfcfda2ac83cd727c9df7fa9aa9"
+    },
+    {
+      "path": "stacked-bar-chart.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\nimport { months, TrendPlot, type TrendSeries } from './utilities/trend-plot.js'\n\nexport interface StackedBarChartProps {\n  labels?: readonly string[]\n  label?: string\n  series?: readonly TrendSeries[]\n  defaultNormalized?: boolean\n}\n\nconst previewSeries = [\n  {\n    name: 'Passed',\n    values: [50, 59, 66, 57, 61, 66, 71, 79, 89, 81, 93, 98],\n    color: 'var(--ui-good)',\n  },\n  { name: 'Flaky', values: [14, 10, 12, 8, 11, 7, 12, 8, 6, 7, 10, 9], color: 'var(--ui-warn)' },\n  { name: 'Blocked', values: [7, 9, 4, 8, 3, 7, 8, 6, 3, 5, 4, 5], color: 'var(--ui-bad)' },\n]\n\n/** Plot stacked series in original units or as each column's percentage. */\nexport function StackedBarChart({\n  labels = months,\n  label = 'Suite results',\n  series = previewSeries,\n  defaultNormalized = false,\n}: StackedBarChartProps) {\n  const [normalized, setNormalized] = useState(defaultNormalized)\n  return (\n    <section aria-label={label}>\n      <div className=\"xui-trend-options\" role=\"group\" aria-label=\"Stack presentation\">\n        <button\n          type=\"button\"\n          className=\"btn btn-sm\"\n          aria-pressed={!normalized}\n          onClick={() => setNormalized(false)}\n        >\n          Absolute\n        </button>\n        <button\n          type=\"button\"\n          className=\"btn btn-sm\"\n          aria-pressed={normalized}\n          onClick={() => setNormalized(true)}\n        >\n          100% normalized\n        </button>\n      </div>\n      <TrendPlot\n        label={label}\n        labels={labels}\n        series={series}\n        mode=\"stacked\"\n        normalized={normalized}\n      />\n    </section>\n  )\n}\n",
+      "integrity": "9c039ad4f3039986a18e9bdb2e182f46e759eded97846de07d8484967b379e0c"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { StackedBarChart } from 'webxui/stacked-bar-chart'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <StackedBarChart label={\"Suite results\"} />\n  )\n}",
+      "source": "import { StackedBarChart } from '@/components/ui/stacked-bar-chart'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <StackedBarChart label={\"Suite results\"} />\n  )\n}"
+    }
+  ]
+}

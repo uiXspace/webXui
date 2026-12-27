@@ -1,0 +1,88 @@
+{
+  "name": "marker",
+  "title": "Marker",
+  "description": "Mark a time boundary or an event between message or timeline rows.",
+  "exportName": "Marker",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Marker"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "marker"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--fs-caption",
+    "--s3",
+    "--s4",
+    "--ui-muted",
+    "--ui-subtle"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"separator\" | \"event\" | undefined",
+      "default": "'separator'",
+      "options": [
+        "separator",
+        "event"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "separator",
+        "event"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Separator + Rows",
+    "Highlighted Event"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/marker.md",
+  "source": "import type { ReactNode } from 'react'\n\nexport interface MarkerProps {\n  children?: ReactNode\n  leading?: ReactNode\n  variant?: 'separator' | 'event'\n}\n\n/** Mark a time boundary or an event between message or timeline rows. */\nexport function Marker({ children, leading, variant = 'separator' }: MarkerProps) {\n  return (\n    <p className={variant === 'event' ? 'marker-row' : 'marker-sep'}>\n      {leading}\n      {children}\n    </p>\n  )\n}\n",
+  "files": [
+    {
+      "path": "marker.tsx",
+      "type": "registry:file",
+      "content": "import type { ReactNode } from 'react'\n\nexport interface MarkerProps {\n  children?: ReactNode\n  leading?: ReactNode\n  variant?: 'separator' | 'event'\n}\n\n/** Mark a time boundary or an event between message or timeline rows. */\nexport function Marker({ children, leading, variant = 'separator' }: MarkerProps) {\n  return (\n    <p className={variant === 'event' ? 'marker-row' : 'marker-sep'}>\n      {leading}\n      {children}\n    </p>\n  )\n}\n",
+      "integrity": "101743ef020cdf69a1f8d45e06b4f9203a7cd747cc2f77af762436ea379e9fa5"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Marker } from 'webxui/marker'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Marker variant={\"separator\"}>Marker</Marker>\n  )\n}",
+      "source": "import { Marker } from '@/components/ui/marker'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Marker variant={\"separator\"}>Marker</Marker>\n  )\n}"
+    }
+  ]
+}

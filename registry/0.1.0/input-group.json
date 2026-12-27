@@ -1,0 +1,111 @@
+{
+  "name": "input-group",
+  "title": "Input Group",
+  "description": "Connects an input to related text, icons, or actions.",
+  "exportName": "InputGroup",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "InputGroup"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "input"
+  ],
+  "tags": [
+    "forms",
+    "input",
+    "group"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--fs-label",
+    "--s6",
+    "--sw-dur",
+    "--sw-knob",
+    "--sw-pad",
+    "--sw-w",
+    "--ui-bad",
+    "--ui-good",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-subtle"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "prefix",
+      "type": "ReactNode",
+      "description": "Displays content before the input, such as a search icon or currency.",
+      "required": false
+    },
+    {
+      "name": "suffix",
+      "type": "ReactNode",
+      "description": "Displays content after the input, such as a unit or action.",
+      "required": false
+    },
+    {
+      "name": "input",
+      "type": "Omit<import(\"/workspace/ui/node_modules/.pnpm/@types+react@19.3.4/node_modules/@types/react/index\").DetailedHTMLProps<import(\"/workspace/ui/node_modules/.pnpm/@types+react@19.3.4/node_modules/@types/react/index\").InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>, \"ref\"> | undefined",
+      "description": "Configures the default text input when custom children are omitted.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Search + Kbd",
+    "URL + Action"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/input-group.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Input, type InputProps } from './input.js'\n\nexport interface InputGroupProps extends Omit<ComponentPropsWithoutRef<'div'>, 'prefix'> {\n  /** Displays content before the input, such as a search icon or currency. */\n  prefix?: ReactNode\n  /** Displays content after the input, such as a unit or action. */\n  suffix?: ReactNode\n  /** Configures the default text input when custom children are omitted. */\n  input?: InputProps\n}\n\n/** Connects an input to related text, icons, or actions. */\nexport function InputGroup({\n  prefix,\n  suffix,\n  input,\n  className,\n  children,\n  ...props\n}: InputGroupProps) {\n  return (\n    <div {...props} className={['input-group', className].filter(Boolean).join(' ')}>\n      {prefix != null && <span className=\"ig-addon\">{prefix}</span>}\n      {children ?? <Input {...input} />}\n      {suffix != null && <span className=\"ig-addon\">{suffix}</span>}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "input-group.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Input, type InputProps } from './input.js'\n\nexport interface InputGroupProps extends Omit<ComponentPropsWithoutRef<'div'>, 'prefix'> {\n  /** Displays content before the input, such as a search icon or currency. */\n  prefix?: ReactNode\n  /** Displays content after the input, such as a unit or action. */\n  suffix?: ReactNode\n  /** Configures the default text input when custom children are omitted. */\n  input?: InputProps\n}\n\n/** Connects an input to related text, icons, or actions. */\nexport function InputGroup({\n  prefix,\n  suffix,\n  input,\n  className,\n  children,\n  ...props\n}: InputGroupProps) {\n  return (\n    <div {...props} className={['input-group', className].filter(Boolean).join(' ')}>\n      {prefix != null && <span className=\"ig-addon\">{prefix}</span>}\n      {children ?? <Input {...input} />}\n      {suffix != null && <span className=\"ig-addon\">{suffix}</span>}\n    </div>\n  )\n}\n",
+      "integrity": "a2603b9041e7d73024a34ee6620d2b33130923f7171e769e806e93e727aa76ea"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { InputGroup } from 'webxui/input-group'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <InputGroup>Input Group</InputGroup>\n  )\n}",
+      "source": "import { InputGroup } from '@/components/ui/input-group'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <InputGroup>Input Group</InputGroup>\n  )\n}"
+    }
+  ]
+}

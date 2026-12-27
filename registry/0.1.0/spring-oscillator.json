@@ -1,0 +1,83 @@
+{
+  "name": "spring-oscillator",
+  "title": "Spring Oscillator",
+  "description": "Adjust spring parameters and pluck a live marker along its response curve.",
+  "exportName": "SpringOscillator",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "springDisplacement",
+    "SpringOscillator"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "spring",
+    "oscillator"
+  ],
+  "utilities": [
+    "utilities/use-reduced-motion.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--s2",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "defaultStiffness",
+      "type": "number | undefined",
+      "default": "120",
+      "required": false
+    },
+    {
+      "name": "defaultDamping",
+      "type": "number | undefined",
+      "default": "6",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name.",
+    "For graphics that communicate data, include a readable label or text summary.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Pluckable Spring"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/spring-oscillator.md",
+  "source": "import { useEffect, useState } from 'react'\nimport { useReducedMotion } from '../utilities/use-reduced-motion.js'\n\nexport interface SpringOscillatorProps {\n  defaultStiffness?: number\n  defaultDamping?: number\n}\n\n/** Evaluate the release of a damped harmonic oscillator from unit displacement. */\nexport function springDisplacement(time: number, stiffness: number, damping: number) {\n  const alpha = damping / 2\n  const root = stiffness - alpha ** 2\n  if (Math.abs(root) < 0.0001) return Math.exp(-alpha * time) * (1 + alpha * time)\n  if (root > 0) {\n    const frequency = Math.sqrt(root)\n    return (\n      Math.exp(-alpha * time) *\n      (Math.cos(frequency * time) + (alpha / frequency) * Math.sin(frequency * time))\n    )\n  }\n  const beta = Math.sqrt(-root)\n  return (\n    0.5 *\n    ((1 + alpha / beta) * Math.exp((-alpha + beta) * time) +\n      (1 - alpha / beta) * Math.exp((-alpha - beta) * time))\n  )\n}\n\n/** Adjust spring parameters and pluck a live marker along its response curve. */\nexport function SpringOscillator({\n  defaultStiffness = 120,\n  defaultDamping = 6,\n}: SpringOscillatorProps) {\n  const [stiffness, setStiffness] = useState(defaultStiffness)\n  const [damping, setDamping] = useState(defaultDamping)\n  const [pluck, replay] = useState(0)\n  const [elapsed, setElapsed] = useState(0)\n  const reduced = useReducedMotion()\n  const period = 3\n  useEffect(() => {\n    if (!pluck || reduced) return\n    let animation: number\n    let start: number | undefined\n    function tick(now: number) {\n      start ??= now\n      const time = Math.min(period, (now - start) / 1000)\n      setElapsed(time)\n      if (time < period) animation = requestAnimationFrame(tick)\n    }\n    animation = requestAnimationFrame(tick)\n    return () => cancelAnimationFrame(animation)\n  }, [pluck, reduced])\n  const y = (t: number) => 66 - springDisplacement(t, stiffness, damping) * 49\n  const points = Array.from(\n    { length: 140 },\n    (_, step) => `${(step / 139) * 400},${y((step / 139) * period)}`,\n  )\n  return (\n    <section className=\"osc-stage xui-oscillator\" aria-label=\"Spring response\">\n      <svg\n        viewBox=\"0 0 400 130\"\n        role=\"img\"\n        aria-label={`Response with stiffness ${stiffness} and damping ${damping}`}\n      >\n        <line x1={0} x2={400} y1={66} y2={66} stroke=\"var(--s4)\" />\n        <polyline points={points.join(' ')} stroke=\"var(--ui-pri)\" strokeWidth={2} fill=\"none\" />\n        <circle\n          cx={(Math.min(period, elapsed) / period) * 400}\n          cy={y(elapsed)}\n          r={6}\n          fill=\"var(--ui-acc)\"\n        />\n      </svg>\n      <label>\n        Stiffness{' '}\n        <input\n          type=\"range\"\n          min={10}\n          max={270}\n          value={stiffness}\n          onChange={(event) => setStiffness(event.target.valueAsNumber)}\n        />{' '}\n        <output>{stiffness}</output>\n      </label>\n      <label>\n        Damping{' '}\n        <input\n          type=\"range\"\n          min={0}\n          max={30}\n          value={damping}\n          onChange={(event) => setDamping(event.target.valueAsNumber)}\n        />{' '}\n        <output>{damping}</output>\n      </label>\n      <button type=\"button\" className=\"btn btn-sm\" onClick={() => replay((value) => value + 1)}>\n        Pluck\n      </button>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "utilities/use-reduced-motion.ts",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\n\n/** Follow the operating-system and document-level motion settings. */\nexport function useReducedMotion() {\n  const [reduced, setReduced] = useState(false)\n  useEffect(() => {\n    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')\n    const html = document.documentElement\n    function update() {\n      setReduced(\n        Boolean(\n          query?.matches ||\n          html.classList.contains('reduce-motion') ||\n          html.dataset.motion === 'none',\n        ),\n      )\n    }\n    update()\n    const observer =\n      typeof MutationObserver === 'function' ? new MutationObserver(update) : undefined\n    observer?.observe(html, { attributeFilter: ['class', 'data-motion'] })\n    query?.addEventListener('change', update)\n    return () => {\n      observer?.disconnect()\n      query?.removeEventListener('change', update)\n    }\n  }, [])\n  return reduced\n}\n",
+      "integrity": "1d7bafa18a3a72435762db2a9be1ca912e875edb3460f78dbcd250b196e60284"
+    },
+    {
+      "path": "spring-oscillator.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\nimport { useReducedMotion } from './utilities/use-reduced-motion.js'\n\nexport interface SpringOscillatorProps {\n  defaultStiffness?: number\n  defaultDamping?: number\n}\n\n/** Evaluate the release of a damped harmonic oscillator from unit displacement. */\nexport function springDisplacement(time: number, stiffness: number, damping: number) {\n  const alpha = damping / 2\n  const root = stiffness - alpha ** 2\n  if (Math.abs(root) < 0.0001) return Math.exp(-alpha * time) * (1 + alpha * time)\n  if (root > 0) {\n    const frequency = Math.sqrt(root)\n    return (\n      Math.exp(-alpha * time) *\n      (Math.cos(frequency * time) + (alpha / frequency) * Math.sin(frequency * time))\n    )\n  }\n  const beta = Math.sqrt(-root)\n  return (\n    0.5 *\n    ((1 + alpha / beta) * Math.exp((-alpha + beta) * time) +\n      (1 - alpha / beta) * Math.exp((-alpha - beta) * time))\n  )\n}\n\n/** Adjust spring parameters and pluck a live marker along its response curve. */\nexport function SpringOscillator({\n  defaultStiffness = 120,\n  defaultDamping = 6,\n}: SpringOscillatorProps) {\n  const [stiffness, setStiffness] = useState(defaultStiffness)\n  const [damping, setDamping] = useState(defaultDamping)\n  const [pluck, replay] = useState(0)\n  const [elapsed, setElapsed] = useState(0)\n  const reduced = useReducedMotion()\n  const period = 3\n  useEffect(() => {\n    if (!pluck || reduced) return\n    let animation: number\n    let start: number | undefined\n    function tick(now: number) {\n      start ??= now\n      const time = Math.min(period, (now - start) / 1000)\n      setElapsed(time)\n      if (time < period) animation = requestAnimationFrame(tick)\n    }\n    animation = requestAnimationFrame(tick)\n    return () => cancelAnimationFrame(animation)\n  }, [pluck, reduced])\n  const y = (t: number) => 66 - springDisplacement(t, stiffness, damping) * 49\n  const points = Array.from(\n    { length: 140 },\n    (_, step) => `${(step / 139) * 400},${y((step / 139) * period)}`,\n  )\n  return (\n    <section className=\"osc-stage xui-oscillator\" aria-label=\"Spring response\">\n      <svg\n        viewBox=\"0 0 400 130\"\n        role=\"img\"\n        aria-label={`Response with stiffness ${stiffness} and damping ${damping}`}\n      >\n        <line x1={0} x2={400} y1={66} y2={66} stroke=\"var(--s4)\" />\n        <polyline points={points.join(' ')} stroke=\"var(--ui-pri)\" strokeWidth={2} fill=\"none\" />\n        <circle\n          cx={(Math.min(period, elapsed) / period) * 400}\n          cy={y(elapsed)}\n          r={6}\n          fill=\"var(--ui-acc)\"\n        />\n      </svg>\n      <label>\n        Stiffness{' '}\n        <input\n          type=\"range\"\n          min={10}\n          max={270}\n          value={stiffness}\n          onChange={(event) => setStiffness(event.target.valueAsNumber)}\n        />{' '}\n        <output>{stiffness}</output>\n      </label>\n      <label>\n        Damping{' '}\n        <input\n          type=\"range\"\n          min={0}\n          max={30}\n          value={damping}\n          onChange={(event) => setDamping(event.target.valueAsNumber)}\n        />{' '}\n        <output>{damping}</output>\n      </label>\n      <button type=\"button\" className=\"btn btn-sm\" onClick={() => replay((value) => value + 1)}>\n        Pluck\n      </button>\n    </section>\n  )\n}\n",
+      "integrity": "4e33917fdebb2d5ba1b19d508ee962ac8c54af33698d985ae5906b44723a79b9"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { SpringOscillator } from 'webxui/spring-oscillator'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <SpringOscillator />\n  )\n}",
+      "source": "import { SpringOscillator } from '@/components/ui/spring-oscillator'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <SpringOscillator />\n  )\n}"
+    }
+  ]
+}

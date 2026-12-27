@@ -1,0 +1,181 @@
+{
+  "name": "auto-mindmap",
+  "title": "Auto-layout Mind Map",
+  "description": "Explore a radial mind-map layout.",
+  "exportName": "AutoMindmap",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "parseMindMapOutline",
+    "AutoMindmap"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "mind-map"
+  ],
+  "tags": [
+    "data",
+    "auto",
+    "mindmap"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "defaultOutline",
+      "type": "string | undefined",
+      "default": "sampleOutline",
+      "required": false
+    },
+    {
+      "name": "outline",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "onOutlineChange",
+      "type": "((outline: string) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "line",
+      "type": "MindMapLine | undefined",
+      "options": [
+        "solid",
+        "double",
+        "dotted",
+        "dashed"
+      ],
+      "required": false
+    },
+    {
+      "name": "onSelect",
+      "type": "((id: string | null) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\" | undefined",
+      "options": [
+        "horizontal",
+        "vertical"
+      ],
+      "required": false
+    },
+    {
+      "name": "shape",
+      "type": "MindMapShape | undefined",
+      "options": [
+        "circle",
+        "rect",
+        "squircle",
+        "square",
+        "rhombus"
+      ],
+      "required": false
+    },
+    {
+      "name": "defaultShape",
+      "type": "MindMapShape | undefined",
+      "options": [
+        "circle",
+        "rect",
+        "squircle",
+        "square",
+        "rhombus"
+      ],
+      "required": false
+    },
+    {
+      "name": "onShapeChange",
+      "type": "((shape: MindMapShape) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultLine",
+      "type": "MindMapLine | undefined",
+      "options": [
+        "solid",
+        "double",
+        "dotted",
+        "dashed"
+      ],
+      "required": false
+    },
+    {
+      "name": "onLineChange",
+      "type": "((line: MindMapLine) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "appearanceControls",
+      "type": "boolean | undefined",
+      "description": "Shows the shape and line options. Defaults to the branch controls setting.",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "controls",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "selected",
+      "type": "string | null | undefined",
+      "required": false
+    },
+    {
+      "name": "collapsed",
+      "type": "ReadonlySet<string> | undefined",
+      "required": false
+    },
+    {
+      "name": "onCollapsedChange",
+      "type": "((ids: ReadonlySet<string>) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [
+    {
+      "property": "orientation",
+      "options": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  ],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/auto-mindmap.md",
+  "source": "import { useId, useState } from 'react'\nimport { countMindMapNodes, MindMap, type MindMapNode, type MindMapProps } from './mind-map.js'\n\ninterface DraftNode extends MindMapNode {\n  children: DraftNode[]\n}\n\n/** Parse indented lines with optional pipe-delimited, semicolon-separated connector notes. */\nexport function parseMindMapOutline(outline: string): MindMapNode {\n  const stack: { indentation: number; node: DraftNode }[] = []\n  let root: DraftNode | undefined\n  for (const line of outline.split(/\\r?\\n/)) {\n    const expanded = line.replace(/\\t/g, '  ')\n    const indentation = expanded.search(/\\S/)\n    if (indentation < 0) continue\n    const [label, ...notes] = expanded\n      .trim()\n      .replace(/^[-*]\\s+/, '')\n      .split('|')\n    const node: DraftNode = {\n      id: root ? '' : '0',\n      label: label.trim() || 'Node',\n      notes: notes\n        .join('|')\n        .split(';')\n        .map((note) => note.trim())\n        .filter(Boolean),\n      children: [],\n    }\n    if (!root) {\n      root = node\n      stack.push({ indentation, node })\n      continue\n    }\n    while (stack.length > 1 && stack[stack.length - 1].indentation >= indentation) stack.pop()\n    const parent = stack[stack.length - 1].node\n    node.id = `${parent.id}.${parent.children.length}`\n    parent.children.push(node)\n    stack.push({ indentation, node })\n  }\n  return root ?? { id: '0', label: 'Root' }\n}\n\nexport interface AutoMindmapProps extends Omit<MindMapProps, 'root'> {\n  defaultOutline?: string\n  outline?: string\n  onOutlineChange?: (outline: string) => void\n}\n\nconst sampleOutline = `Xui System\n  Tokens | core theme ; live sync\n    Colors\n      Primary | AA contrast\n      Surfaces\n    Radii | squircle\n  Components\n    Navigation | persistent\n      Tabs\n      Sidebar\n    Mind Maps | standalone\n      Auto Parser\n      Custom Parser\n      Vertical\n      Horizontal\n  Motion | 60fps\n    Smooth Glide\n    Origin-Aware`\n\n/** Edit an indented outline and preview the resulting mind map live. */\nexport function AutoMindmap({\n  defaultOutline = sampleOutline,\n  outline,\n  onOutlineChange,\n  appearanceControls = true,\n  ...mapProps\n}: AutoMindmapProps) {\n  const inputId = useId()\n  const [input, setInput] = useState(defaultOutline)\n  const [reset, setReset] = useState(0)\n  const value = outline ?? input\n  const root = parseMindMapOutline(value)\n  function change(value: string) {\n    setInput(value)\n    onOutlineChange?.(value)\n  }\n  return (\n    <div className=\"mm-split\">\n      <div className=\"mm-editor\">\n        <label htmlFor={inputId}>Outline input</label>\n        <textarea\n          id={inputId}\n          className=\"mm-textarea\"\n          spellCheck={false}\n          value={value}\n          onChange={(event) => change(event.target.value)}\n        />\n        <output className=\"mm-status-pill\">{countMindMapNodes(root)} nodes</output>\n        <button\n          className=\"btn btn-sm\"\n          type=\"button\"\n          onClick={() => {\n            change(defaultOutline)\n            setReset((value) => value + 1)\n          }}\n        >\n          Reset sample\n        </button>\n      </div>\n      <MindMap key={reset} {...mapProps} appearanceControls={appearanceControls} root={root} />\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "auto-mindmap.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useState } from 'react'\nimport { countMindMapNodes, MindMap, type MindMapNode, type MindMapProps } from './mind-map.js'\n\ninterface DraftNode extends MindMapNode {\n  children: DraftNode[]\n}\n\n/** Parse indented lines with optional pipe-delimited, semicolon-separated connector notes. */\nexport function parseMindMapOutline(outline: string): MindMapNode {\n  const stack: { indentation: number; node: DraftNode }[] = []\n  let root: DraftNode | undefined\n  for (const line of outline.split(/\\r?\\n/)) {\n    const expanded = line.replace(/\\t/g, '  ')\n    const indentation = expanded.search(/\\S/)\n    if (indentation < 0) continue\n    const [label, ...notes] = expanded\n      .trim()\n      .replace(/^[-*]\\s+/, '')\n      .split('|')\n    const node: DraftNode = {\n      id: root ? '' : '0',\n      label: label.trim() || 'Node',\n      notes: notes\n        .join('|')\n        .split(';')\n        .map((note) => note.trim())\n        .filter(Boolean),\n      children: [],\n    }\n    if (!root) {\n      root = node\n      stack.push({ indentation, node })\n      continue\n    }\n    while (stack.length > 1 && stack[stack.length - 1].indentation >= indentation) stack.pop()\n    const parent = stack[stack.length - 1].node\n    node.id = `${parent.id}.${parent.children.length}`\n    parent.children.push(node)\n    stack.push({ indentation, node })\n  }\n  return root ?? { id: '0', label: 'Root' }\n}\n\nexport interface AutoMindmapProps extends Omit<MindMapProps, 'root'> {\n  defaultOutline?: string\n  outline?: string\n  onOutlineChange?: (outline: string) => void\n}\n\nconst sampleOutline = `Xui System\n  Tokens | core theme ; live sync\n    Colors\n      Primary | AA contrast\n      Surfaces\n    Radii | squircle\n  Components\n    Navigation | persistent\n      Tabs\n      Sidebar\n    Mind Maps | standalone\n      Auto Parser\n      Custom Parser\n      Vertical\n      Horizontal\n  Motion | 60fps\n    Smooth Glide\n    Origin-Aware`\n\n/** Edit an indented outline and preview the resulting mind map live. */\nexport function AutoMindmap({\n  defaultOutline = sampleOutline,\n  outline,\n  onOutlineChange,\n  appearanceControls = true,\n  ...mapProps\n}: AutoMindmapProps) {\n  const inputId = useId()\n  const [input, setInput] = useState(defaultOutline)\n  const [reset, setReset] = useState(0)\n  const value = outline ?? input\n  const root = parseMindMapOutline(value)\n  function change(value: string) {\n    setInput(value)\n    onOutlineChange?.(value)\n  }\n  return (\n    <div className=\"mm-split\">\n      <div className=\"mm-editor\">\n        <label htmlFor={inputId}>Outline input</label>\n        <textarea\n          id={inputId}\n          className=\"mm-textarea\"\n          spellCheck={false}\n          value={value}\n          onChange={(event) => change(event.target.value)}\n        />\n        <output className=\"mm-status-pill\">{countMindMapNodes(root)} nodes</output>\n        <button\n          className=\"btn btn-sm\"\n          type=\"button\"\n          onClick={() => {\n            change(defaultOutline)\n            setReset((value) => value + 1)\n          }}\n        >\n          Reset sample\n        </button>\n      </div>\n      <MindMap key={reset} {...mapProps} appearanceControls={appearanceControls} root={root} />\n    </div>\n  )\n}\n",
+      "integrity": "5e39003f1f913fd822e921d6f70ad97e45323c0b1b0b4df2c961573834c74fe5"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { AutoMindmap } from 'webxui/auto-mindmap'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <AutoMindmap\n      line={\"solid\"}\n      orientation={\"horizontal\"}\n      shape={\"circle\"}\n    />\n  )\n}",
+      "source": "import { AutoMindmap } from '@/components/ui/auto-mindmap'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <AutoMindmap\n      line={\"solid\"}\n      orientation={\"horizontal\"}\n      shape={\"circle\"}\n    />\n  )\n}"
+    }
+  ]
+}

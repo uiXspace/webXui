@@ -1,0 +1,85 @@
+{
+  "name": "notification-inbox",
+  "title": "Notification Inbox",
+  "description": "Filter, acknowledge, or dismiss notifications while preserving the input item set.",
+  "exportName": "NotificationInbox",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "NotificationInbox"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "overlays",
+    "notification",
+    "inbox"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-outer",
+    "--ctl-r",
+    "--ease-glide",
+    "--s2",
+    "--s3",
+    "--space-card",
+    "--ui-muted"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "notifications",
+      "type": "readonly NotificationItem[] | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultNotifications",
+      "type": "readonly NotificationItem[] | undefined",
+      "default": "preview",
+      "required": false
+    },
+    {
+      "name": "onNotificationsChange",
+      "type": "((items: readonly NotificationItem[]) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Notifications'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Filterable Feed"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/notification-inbox.md",
+  "source": "import { useState, type ReactNode } from 'react'\n\nexport interface NotificationItem {\n  id: string\n  title: string\n  description?: ReactNode\n  time?: string\n  unread?: boolean\n  alert?: boolean\n}\n\nexport interface NotificationInboxProps {\n  notifications?: readonly NotificationItem[]\n  defaultNotifications?: readonly NotificationItem[]\n  onNotificationsChange?: (items: readonly NotificationItem[]) => void\n  label?: string\n}\n\nconst preview = [\n  {\n    id: 'a11y',\n    title: 'Accessibility checks complete',\n    description: 'All documented previews were scanned.',\n    time: 'Now',\n    unread: true,\n  },\n  {\n    id: 'run',\n    title: 'Build needs a review',\n    description: 'The latest run finished with one warning.',\n    time: '10 min ago',\n    unread: true,\n    alert: true,\n  },\n  { id: 'pack', title: 'Theme pack saved', time: 'Yesterday' },\n]\n\n/** Filter, acknowledge, or dismiss notifications while preserving the input item set. */\nexport function NotificationInbox({\n  notifications,\n  defaultNotifications = preview,\n  onNotificationsChange,\n  label = 'Notifications',\n}: NotificationInboxProps) {\n  const [stored, setStored] = useState(defaultNotifications)\n  const [filter, setFilter] = useState<'All' | 'Unread' | 'Alerts'>('All')\n  const all = notifications ?? stored\n  const unread = all.filter((item) => item.unread).length\n  const visible = all.filter(\n    (item) => filter === 'All' || (filter === 'Unread' ? item.unread : item.alert),\n  )\n  function update(next: readonly NotificationItem[]) {\n    setStored(next)\n    onNotificationsChange?.(next)\n  }\n  return (\n    <section className=\"xui-notification-inbox\" aria-label={label}>\n      <header>\n        <strong>{label}</strong>\n        <output className=\"badge\">{unread} unread</output>\n      </header>\n      <div className=\"xui-inbox-actions\" role=\"group\" aria-label=\"Notification filter\">\n        {(['All', 'Unread', 'Alerts'] as const).map((option) => (\n          <button\n            key={option}\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={filter === option}\n            onClick={() => setFilter(option)}\n          >\n            {option}\n          </button>\n        ))}\n        <button\n          type=\"button\"\n          className=\"btn btn-sm\"\n          disabled={!unread}\n          onClick={() =>\n            update(all.map((item) => (item.unread ? { ...item, unread: false } : item)))\n          }\n        >\n          Mark all read\n        </button>\n      </div>\n      {visible.length ? (\n        <ul>\n          {visible.map((notification) => (\n            <li key={notification.id}>\n              <div>\n                <strong>{notification.title}</strong>\n                {notification.unread && (\n                  <span className={`badge${notification.alert ? ' badge-warn' : ''}`}>Unread</span>\n                )}\n                {notification.time && <small>{notification.time}</small>}\n                {notification.description && <p>{notification.description}</p>}\n              </div>\n              <div className=\"xui-inbox-actions\">\n                {notification.unread && (\n                  <button\n                    aria-label={`Mark ${notification.title} read`}\n                    type=\"button\"\n                    className=\"btn btn-sm\"\n                    onClick={() =>\n                      update(\n                        all.map((item) =>\n                          item.id === notification.id ? { ...item, unread: false } : item,\n                        ),\n                      )\n                    }\n                  >\n                    Mark read\n                  </button>\n                )}\n                <button\n                  aria-label={`Dismiss ${notification.title}`}\n                  type=\"button\"\n                  className=\"btn btn-sm\"\n                  onClick={() => update(all.filter((item) => item.id !== notification.id))}\n                >\n                  Dismiss\n                </button>\n              </div>\n            </li>\n          ))}\n        </ul>\n      ) : (\n        <p role=\"status\">No notifications</p>\n      )}\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "notification-inbox.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ReactNode } from 'react'\n\nexport interface NotificationItem {\n  id: string\n  title: string\n  description?: ReactNode\n  time?: string\n  unread?: boolean\n  alert?: boolean\n}\n\nexport interface NotificationInboxProps {\n  notifications?: readonly NotificationItem[]\n  defaultNotifications?: readonly NotificationItem[]\n  onNotificationsChange?: (items: readonly NotificationItem[]) => void\n  label?: string\n}\n\nconst preview = [\n  {\n    id: 'a11y',\n    title: 'Accessibility checks complete',\n    description: 'All documented previews were scanned.',\n    time: 'Now',\n    unread: true,\n  },\n  {\n    id: 'run',\n    title: 'Build needs a review',\n    description: 'The latest run finished with one warning.',\n    time: '10 min ago',\n    unread: true,\n    alert: true,\n  },\n  { id: 'pack', title: 'Theme pack saved', time: 'Yesterday' },\n]\n\n/** Filter, acknowledge, or dismiss notifications while preserving the input item set. */\nexport function NotificationInbox({\n  notifications,\n  defaultNotifications = preview,\n  onNotificationsChange,\n  label = 'Notifications',\n}: NotificationInboxProps) {\n  const [stored, setStored] = useState(defaultNotifications)\n  const [filter, setFilter] = useState<'All' | 'Unread' | 'Alerts'>('All')\n  const all = notifications ?? stored\n  const unread = all.filter((item) => item.unread).length\n  const visible = all.filter(\n    (item) => filter === 'All' || (filter === 'Unread' ? item.unread : item.alert),\n  )\n  function update(next: readonly NotificationItem[]) {\n    setStored(next)\n    onNotificationsChange?.(next)\n  }\n  return (\n    <section className=\"xui-notification-inbox\" aria-label={label}>\n      <header>\n        <strong>{label}</strong>\n        <output className=\"badge\">{unread} unread</output>\n      </header>\n      <div className=\"xui-inbox-actions\" role=\"group\" aria-label=\"Notification filter\">\n        {(['All', 'Unread', 'Alerts'] as const).map((option) => (\n          <button\n            key={option}\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={filter === option}\n            onClick={() => setFilter(option)}\n          >\n            {option}\n          </button>\n        ))}\n        <button\n          type=\"button\"\n          className=\"btn btn-sm\"\n          disabled={!unread}\n          onClick={() =>\n            update(all.map((item) => (item.unread ? { ...item, unread: false } : item)))\n          }\n        >\n          Mark all read\n        </button>\n      </div>\n      {visible.length ? (\n        <ul>\n          {visible.map((notification) => (\n            <li key={notification.id}>\n              <div>\n                <strong>{notification.title}</strong>\n                {notification.unread && (\n                  <span className={`badge${notification.alert ? ' badge-warn' : ''}`}>Unread</span>\n                )}\n                {notification.time && <small>{notification.time}</small>}\n                {notification.description && <p>{notification.description}</p>}\n              </div>\n              <div className=\"xui-inbox-actions\">\n                {notification.unread && (\n                  <button\n                    aria-label={`Mark ${notification.title} read`}\n                    type=\"button\"\n                    className=\"btn btn-sm\"\n                    onClick={() =>\n                      update(\n                        all.map((item) =>\n                          item.id === notification.id ? { ...item, unread: false } : item,\n                        ),\n                      )\n                    }\n                  >\n                    Mark read\n                  </button>\n                )}\n                <button\n                  aria-label={`Dismiss ${notification.title}`}\n                  type=\"button\"\n                  className=\"btn btn-sm\"\n                  onClick={() => update(all.filter((item) => item.id !== notification.id))}\n                >\n                  Dismiss\n                </button>\n              </div>\n            </li>\n          ))}\n        </ul>\n      ) : (\n        <p role=\"status\">No notifications</p>\n      )}\n    </section>\n  )\n}\n",
+      "integrity": "82b29151986dbd164086d49ab6a971e71acb571f8904dca95d277e69678cdb6d"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { NotificationInbox } from 'webxui/notification-inbox'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <NotificationInbox label={\"Notifications\"} />\n  )\n}",
+      "source": "import { NotificationInbox } from '@/components/ui/notification-inbox'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <NotificationInbox label={\"Notifications\"} />\n  )\n}"
+    }
+  ]
+}

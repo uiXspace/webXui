@@ -1,0 +1,128 @@
+{
+  "name": "input-otp",
+  "title": "Input OTP",
+  "description": "Reads an emailed or texted verification code with one focusable, paste-friendly input.",
+  "exportName": "InputOtp",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "InputOtp"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "forms",
+    "input",
+    "otp"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--dur-snap",
+    "--font-mono",
+    "--fs-subtitle",
+    "--s4",
+    "--s6",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "length",
+      "type": "6 | 4 | 5 | 7 | 8 | undefined",
+      "description": "Sets the number of digits accepted.",
+      "default": "6",
+      "options": [
+        6,
+        4,
+        5,
+        7,
+        8
+      ],
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "description": "Sets the current digits when controlled.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "description": "Supplies initial digits when uncontrolled.",
+      "default": "''",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the normalized digits.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "6-Digit Code",
+    "Empty + Auto-Fill"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/input-otp.md",
+  "source": "import { useState, type ComponentPropsWithoutRef } from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface InputOtpProps extends Omit<\n  ComponentPropsWithoutRef<'input'>,\n  'type' | 'inputMode' | 'defaultValue' | 'value' | 'onChange'\n> {\n  /** Sets the number of digits accepted. */\n  length?: 4 | 5 | 6 | 7 | 8\n  /** Sets the current digits when controlled. */\n  value?: string\n  /** Supplies initial digits when uncontrolled. */\n  defaultValue?: string\n  /** Receives the normalized digits. */\n  onValueChange?: (value: string) => void\n}\n\n/** Reads an emailed or texted verification code with one focusable, paste-friendly input. */\nexport function InputOtp({\n  length = 6,\n  value,\n  defaultValue = '',\n  onValueChange,\n  className,\n  disabled,\n  ...props\n}: InputOtpProps) {\n  const [content, setContent] = useControllable(value, defaultValue, onValueChange)\n  const [position, setPosition] = useState(0)\n  return (\n    <div\n      className={['otp-row', 'wx-otp', className].filter(Boolean).join(' ')}\n      data-length={length}\n    >\n      <input\n        {...props}\n        disabled={disabled}\n        type=\"text\"\n        inputMode=\"numeric\"\n        pattern={`[0-9]{${length}}`}\n        autoComplete=\"one-time-code\"\n        className=\"wx-otp-input\"\n        aria-label={props['aria-label'] ?? 'Verification code'}\n        value={content}\n        maxLength={length}\n        onChange={(event) => {\n          const next = event.currentTarget.value.replace(/[^0-9]/g, '').slice(0, length)\n          setContent(next)\n          setPosition(next.length)\n        }}\n        onFocus={(event) => setPosition(event.currentTarget.selectionStart ?? 0)}\n        onSelect={(event) => {\n          props.onSelect?.(event)\n          setPosition(event.currentTarget.selectionStart ?? 0)\n        }}\n      />\n      {Array.from({ length }, (_, index) => (\n        <span\n          key={index}\n          className=\"otp-slot otp-cell\"\n          aria-hidden=\"true\"\n          data-current={Math.min(position, length - 1) === index}\n        >\n          {content[index]}\n        </span>\n      ))}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "input-otp.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ComponentPropsWithoutRef } from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface InputOtpProps extends Omit<\n  ComponentPropsWithoutRef<'input'>,\n  'type' | 'inputMode' | 'defaultValue' | 'value' | 'onChange'\n> {\n  /** Sets the number of digits accepted. */\n  length?: 4 | 5 | 6 | 7 | 8\n  /** Sets the current digits when controlled. */\n  value?: string\n  /** Supplies initial digits when uncontrolled. */\n  defaultValue?: string\n  /** Receives the normalized digits. */\n  onValueChange?: (value: string) => void\n}\n\n/** Reads an emailed or texted verification code with one focusable, paste-friendly input. */\nexport function InputOtp({\n  length = 6,\n  value,\n  defaultValue = '',\n  onValueChange,\n  className,\n  disabled,\n  ...props\n}: InputOtpProps) {\n  const [content, setContent] = useControllable(value, defaultValue, onValueChange)\n  const [position, setPosition] = useState(0)\n  return (\n    <div\n      className={['otp-row', 'wx-otp', className].filter(Boolean).join(' ')}\n      data-length={length}\n    >\n      <input\n        {...props}\n        disabled={disabled}\n        type=\"text\"\n        inputMode=\"numeric\"\n        pattern={`[0-9]{${length}}`}\n        autoComplete=\"one-time-code\"\n        className=\"wx-otp-input\"\n        aria-label={props['aria-label'] ?? 'Verification code'}\n        value={content}\n        maxLength={length}\n        onChange={(event) => {\n          const next = event.currentTarget.value.replace(/[^0-9]/g, '').slice(0, length)\n          setContent(next)\n          setPosition(next.length)\n        }}\n        onFocus={(event) => setPosition(event.currentTarget.selectionStart ?? 0)}\n        onSelect={(event) => {\n          props.onSelect?.(event)\n          setPosition(event.currentTarget.selectionStart ?? 0)\n        }}\n      />\n      {Array.from({ length }, (_, index) => (\n        <span\n          key={index}\n          className=\"otp-slot otp-cell\"\n          aria-hidden=\"true\"\n          data-current={Math.min(position, length - 1) === index}\n        >\n          {content[index]}\n        </span>\n      ))}\n    </div>\n  )\n}\n",
+      "integrity": "1c42fe321e5f1672f1ccbf7282eb04699af88c3744244694a3d7293353df345f"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { InputOtp } from 'webxui/input-otp'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <InputOtp aria-label={\"Verification code\"} disabled={false} />\n  )\n}",
+      "source": "import { InputOtp } from '@/components/ui/input-otp'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <InputOtp aria-label={\"Verification code\"} disabled={false} />\n  )\n}"
+    }
+  ]
+}

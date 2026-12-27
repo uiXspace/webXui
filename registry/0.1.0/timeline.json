@@ -1,0 +1,69 @@
+{
+  "name": "timeline",
+  "title": "Activity Timeline",
+  "description": "Render an ordered audit feed with optional expandable event details.",
+  "exportName": "Timeline",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "2"
+  ],
+  "exports": [
+    "Timeline"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "timeline"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--fs-caption",
+    "--ui-muted"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "events",
+      "type": "readonly TimelineEvent[] | undefined",
+      "default": "sample",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Timeline'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Expandable Feed"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/timeline.md",
+  "source": "import type { ReactNode } from 'react'\n\nexport interface TimelineEvent {\n  id: string\n  title: string\n  time?: string\n  dateTime?: string\n  tone?: 'info' | 'good' | 'warn' | 'bad'\n  detail?: ReactNode\n}\n\nexport interface TimelineProps {\n  events?: readonly TimelineEvent[]\n  label?: string\n}\n\nconst sample: TimelineEvent[] = [\n  {\n    id: 'review',\n    title: 'Review approved',\n    time: '09:12',\n    tone: 'good',\n    detail: 'The requested changes passed review.',\n  },\n  {\n    id: 'test',\n    title: 'Checks running',\n    time: '09:04',\n    tone: 'info',\n    detail: 'Accessibility and browser checks are underway.',\n  },\n  {\n    id: 'draft',\n    title: 'Draft created',\n    time: '08:30',\n    detail: 'Initial implementation was submitted.',\n  },\n]\n\n/** Render an ordered audit feed with optional expandable event details. */\nexport function Timeline({ events = sample, label = 'Timeline' }: TimelineProps) {\n  return (\n    <ol className=\"tl-list xui-timeline\" aria-label={label}>\n      {events.map((event, index) => (\n        <li className=\"tl-item\" key={event.id}>\n          <div className=\"tl-rail\" aria-hidden=\"true\">\n            <i\n              className=\"tl-dot\"\n              style={{ backgroundColor: event.tone ? `var(--ui-${event.tone})` : undefined }}\n            />\n            {index !== events.length - 1 && <i className=\"tl-stem\" />}\n          </div>\n          <div>\n            {event.detail === undefined ? (\n              <strong>{event.title}</strong>\n            ) : (\n              <details>\n                <summary>{event.title}</summary>\n                <div className=\"xui-timeline-detail\">{event.detail}</div>\n              </details>\n            )}\n            {event.time && <time dateTime={event.dateTime}>{event.time}</time>}\n          </div>\n        </li>\n      ))}\n    </ol>\n  )\n}\n",
+  "files": [
+    {
+      "path": "timeline.tsx",
+      "type": "registry:file",
+      "content": "import type { ReactNode } from 'react'\n\nexport interface TimelineEvent {\n  id: string\n  title: string\n  time?: string\n  dateTime?: string\n  tone?: 'info' | 'good' | 'warn' | 'bad'\n  detail?: ReactNode\n}\n\nexport interface TimelineProps {\n  events?: readonly TimelineEvent[]\n  label?: string\n}\n\nconst sample: TimelineEvent[] = [\n  {\n    id: 'review',\n    title: 'Review approved',\n    time: '09:12',\n    tone: 'good',\n    detail: 'The requested changes passed review.',\n  },\n  {\n    id: 'test',\n    title: 'Checks running',\n    time: '09:04',\n    tone: 'info',\n    detail: 'Accessibility and browser checks are underway.',\n  },\n  {\n    id: 'draft',\n    title: 'Draft created',\n    time: '08:30',\n    detail: 'Initial implementation was submitted.',\n  },\n]\n\n/** Render an ordered audit feed with optional expandable event details. */\nexport function Timeline({ events = sample, label = 'Timeline' }: TimelineProps) {\n  return (\n    <ol className=\"tl-list xui-timeline\" aria-label={label}>\n      {events.map((event, index) => (\n        <li className=\"tl-item\" key={event.id}>\n          <div className=\"tl-rail\" aria-hidden=\"true\">\n            <i\n              className=\"tl-dot\"\n              style={{ backgroundColor: event.tone ? `var(--ui-${event.tone})` : undefined }}\n            />\n            {index !== events.length - 1 && <i className=\"tl-stem\" />}\n          </div>\n          <div>\n            {event.detail === undefined ? (\n              <strong>{event.title}</strong>\n            ) : (\n              <details>\n                <summary>{event.title}</summary>\n                <div className=\"xui-timeline-detail\">{event.detail}</div>\n              </details>\n            )}\n            {event.time && <time dateTime={event.dateTime}>{event.time}</time>}\n          </div>\n        </li>\n      ))}\n    </ol>\n  )\n}\n",
+      "integrity": "8c983a5a5539a4bbc6c739d0707aa1d375cbdaf19917a53f7511c8d912bfb317"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Timeline } from 'webxui/timeline'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Timeline label={\"Timeline\"} />\n  )\n}",
+      "source": "import { Timeline } from '@/components/ui/timeline'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Timeline label={\"Timeline\"} />\n  )\n}"
+    }
+  ]
+}

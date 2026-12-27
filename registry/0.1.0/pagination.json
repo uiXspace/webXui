@@ -1,0 +1,135 @@
+{
+  "name": "pagination",
+  "title": "Pagination",
+  "description": "Navigates pages with previous and next actions and a bounded set of numbered controls.",
+  "exportName": "Pagination",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Pagination"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button"
+  ],
+  "tags": [
+    "navigation",
+    "pagination"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--dur-snap",
+    "--ease-snap",
+    "--fs-label",
+    "--s4",
+    "--s5",
+    "--s6",
+    "--ui-dis-bg",
+    "--ui-dis-ink",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-hover",
+    "--ui-pri-ink",
+    "--ui-shadow-btn"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "count",
+      "type": "number",
+      "description": "Supplies the total number of pages.",
+      "required": true
+    },
+    {
+      "name": "page",
+      "type": "number | undefined",
+      "description": "Sets the active page, starting at one.",
+      "required": false
+    },
+    {
+      "name": "defaultPage",
+      "type": "number | undefined",
+      "description": "Sets the initial page in uncontrolled mode.",
+      "default": "1",
+      "required": false
+    },
+    {
+      "name": "onPageChange",
+      "type": "((page: number) => void) | undefined",
+      "description": "Receives the newly selected page.",
+      "required": false
+    },
+    {
+      "name": "pageSize",
+      "type": "number | undefined",
+      "description": "Provides a fixed page size to display the results range.",
+      "required": false
+    },
+    {
+      "name": "totalItems",
+      "type": "number | undefined",
+      "description": "Provides the overall result count for the last page readout.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Status changes are presented in a live region. Use short text that makes sense on its own."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Numbered Pages"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/pagination.md",
+  "source": "import type { ComponentPropsWithoutRef } from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\n\nexport interface PaginationProps extends ComponentPropsWithoutRef<'nav'> {\n  /** Supplies the total number of pages. */\n  count: number\n  /** Sets the active page, starting at one. */\n  page?: number\n  /** Sets the initial page in uncontrolled mode. */\n  defaultPage?: number\n  /** Receives the newly selected page. */\n  onPageChange?: (page: number) => void\n  /** Provides a fixed page size to display the results range. */\n  pageSize?: number\n  /** Provides the overall result count for the last page readout. */\n  totalItems?: number\n}\n\nfunction visiblePages(active: number, count: number) {\n  const pages = new Set([\n    1,\n    ...[active - 1, active, active + 1].filter((page) => page > 0 && page <= count),\n    count,\n  ])\n  return [...pages].sort((a, b) => a - b)\n}\n\n/** Navigates pages with previous and next actions and a bounded set of numbered controls. */\nexport function Pagination({\n  count,\n  page,\n  defaultPage = 1,\n  onPageChange,\n  pageSize,\n  totalItems,\n  className,\n  ...props\n}: PaginationProps) {\n  const [selected, setSelected] = useControllable(page, defaultPage, onPageChange)\n  const pageCount = Math.max(1, Math.floor(count))\n  const active = Math.max(1, Math.min(selected, pageCount))\n  const pages = visiblePages(active, pageCount)\n  return (\n    <nav\n      aria-label=\"Pagination\"\n      {...props}\n      className={['pag-wrap', 'wx-pagination', className].filter(Boolean).join(' ')}\n    >\n      {pageSize !== undefined && totalItems !== undefined && (\n        <span className=\"pag-range\" aria-live=\"polite\">\n          {totalItems === 0\n            ? '0 results'\n            : `${(active - 1) * pageSize + 1}–${Math.min(active * pageSize, totalItems)} of ${totalItems}`}\n        </span>\n      )}\n      <div className=\"pag-controls\">\n        <Button\n          size=\"sm\"\n          variant=\"secondary\"\n          className=\"pag-btn-nav\"\n          disabled={active === 1}\n          onClick={() => setSelected(active - 1)}\n        >\n          Previous\n        </Button>\n        {pages.map((number, index) => (\n          <span key={number} className=\"wx-page-number\">\n            {number - (pages[index - 1] ?? number) > 1 && <span aria-hidden=\"true\">…</span>}\n            <Button\n              size=\"sm\"\n              variant={number === active ? 'primary' : 'secondary'}\n              className=\"pag-btn-num\"\n              aria-label={`Page ${number}`}\n              aria-current={number === active ? 'page' : undefined}\n              onClick={() => setSelected(number)}\n            >\n              {number}\n            </Button>\n          </span>\n        ))}\n        <Button\n          size=\"sm\"\n          variant=\"secondary\"\n          className=\"pag-btn-nav\"\n          disabled={active === pageCount}\n          onClick={() => setSelected(active + 1)}\n        >\n          Next\n        </Button>\n      </div>\n    </nav>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "pagination.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef } from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\n\nexport interface PaginationProps extends ComponentPropsWithoutRef<'nav'> {\n  /** Supplies the total number of pages. */\n  count: number\n  /** Sets the active page, starting at one. */\n  page?: number\n  /** Sets the initial page in uncontrolled mode. */\n  defaultPage?: number\n  /** Receives the newly selected page. */\n  onPageChange?: (page: number) => void\n  /** Provides a fixed page size to display the results range. */\n  pageSize?: number\n  /** Provides the overall result count for the last page readout. */\n  totalItems?: number\n}\n\nfunction visiblePages(active: number, count: number) {\n  const pages = new Set([\n    1,\n    ...[active - 1, active, active + 1].filter((page) => page > 0 && page <= count),\n    count,\n  ])\n  return [...pages].sort((a, b) => a - b)\n}\n\n/** Navigates pages with previous and next actions and a bounded set of numbered controls. */\nexport function Pagination({\n  count,\n  page,\n  defaultPage = 1,\n  onPageChange,\n  pageSize,\n  totalItems,\n  className,\n  ...props\n}: PaginationProps) {\n  const [selected, setSelected] = useControllable(page, defaultPage, onPageChange)\n  const pageCount = Math.max(1, Math.floor(count))\n  const active = Math.max(1, Math.min(selected, pageCount))\n  const pages = visiblePages(active, pageCount)\n  return (\n    <nav\n      aria-label=\"Pagination\"\n      {...props}\n      className={['pag-wrap', 'wx-pagination', className].filter(Boolean).join(' ')}\n    >\n      {pageSize !== undefined && totalItems !== undefined && (\n        <span className=\"pag-range\" aria-live=\"polite\">\n          {totalItems === 0\n            ? '0 results'\n            : `${(active - 1) * pageSize + 1}–${Math.min(active * pageSize, totalItems)} of ${totalItems}`}\n        </span>\n      )}\n      <div className=\"pag-controls\">\n        <Button\n          size=\"sm\"\n          variant=\"secondary\"\n          className=\"pag-btn-nav\"\n          disabled={active === 1}\n          onClick={() => setSelected(active - 1)}\n        >\n          Previous\n        </Button>\n        {pages.map((number, index) => (\n          <span key={number} className=\"wx-page-number\">\n            {number - (pages[index - 1] ?? number) > 1 && <span aria-hidden=\"true\">…</span>}\n            <Button\n              size=\"sm\"\n              variant={number === active ? 'primary' : 'secondary'}\n              className=\"pag-btn-num\"\n              aria-label={`Page ${number}`}\n              aria-current={number === active ? 'page' : undefined}\n              onClick={() => setSelected(number)}\n            >\n              {number}\n            </Button>\n          </span>\n        ))}\n        <Button\n          size=\"sm\"\n          variant=\"secondary\"\n          className=\"pag-btn-nav\"\n          disabled={active === pageCount}\n          onClick={() => setSelected(active + 1)}\n        >\n          Next\n        </Button>\n      </div>\n    </nav>\n  )\n}\n",
+      "integrity": "ec83abefc07b2d2cbe786419393f3c6f95bf651170762b463ee13bc95201341c"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Pagination } from 'webxui/pagination'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Pagination count={8} defaultPage={1} />\n  )\n}",
+      "source": "import { Pagination } from '@/components/ui/pagination'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Pagination count={8} defaultPage={1} />\n  )\n}"
+    }
+  ]
+}

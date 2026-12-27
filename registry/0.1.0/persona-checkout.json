@@ -1,0 +1,56 @@
+{
+  "name": "persona-checkout",
+  "title": "Persona accessibility and i18n check",
+  "description": "Preview a labeled checkout section under text scaling, localization, and high contrast.",
+  "exportName": "PersonaCheckout",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "PersonaCheckout"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "card",
+    "persona-stress-test"
+  ],
+  "tags": [
+    "blocks",
+    "persona",
+    "checkout"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Persona accessibility and i18n check'",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/persona-checkout.md",
+  "source": "import { Card } from './card.js'\nimport { PersonaStressTest } from './persona-stress-test.js'\n\n/** Preview a labeled checkout section under text scaling, localization, and high contrast. */\nexport function PersonaCheckout({\n  title = 'Persona accessibility and i18n check',\n}: {\n  title?: string\n}) {\n  return (\n    <Card>\n      <PersonaStressTest title={title} />\n    </Card>\n  )\n}\n",
+  "files": [
+    {
+      "path": "persona-checkout.tsx",
+      "type": "registry:file",
+      "content": "import { Card } from './card.js'\nimport { PersonaStressTest } from './persona-stress-test.js'\n\n/** Preview a labeled checkout section under text scaling, localization, and high contrast. */\nexport function PersonaCheckout({\n  title = 'Persona accessibility and i18n check',\n}: {\n  title?: string\n}) {\n  return (\n    <Card>\n      <PersonaStressTest title={title} />\n    </Card>\n  )\n}\n",
+      "integrity": "bd0980903e1e94efd506d5d901b1e8128443652d03dfdc37196ba58993416d19"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { PersonaCheckout } from 'webxui/persona-checkout'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <PersonaCheckout />\n  )\n}",
+      "source": "import { PersonaCheckout } from '@/components/ui/persona-checkout'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <PersonaCheckout />\n  )\n}"
+    }
+  ]
+}

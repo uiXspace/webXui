@@ -1,0 +1,75 @@
+{
+  "name": "morphism-specimen",
+  "title": "Material Token Specimen",
+  "description": "Preview the current theme's material finishes and inspect the applicable CSS variables.",
+  "exportName": "MorphismSpecimen",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "3"
+  ],
+  "exports": [
+    "MorphismSpecimen"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "code-block"
+  ],
+  "tags": [
+    "data",
+    "morphism",
+    "specimen"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--m-blur",
+    "--m-sat",
+    "--m-shadow-raised",
+    "--m-shadow-recessed",
+    "--r-gap"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "tokenNames",
+      "type": "readonly string[] | undefined",
+      "default": "tokens",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Material specimens'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "6-Tile Live Specimen"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/morphism-specimen.md",
+  "source": "import { useRef, useState } from 'react'\nimport { CopyButton } from './code-block.js'\n\nexport interface MorphismSpecimenProps {\n  tokenNames?: readonly string[]\n  label?: string\n}\n\nconst specimens = [\n  ['extruded', 'Extruded'],\n  ['debossed', 'Debossed'],\n  ['glass', 'Glass'],\n  ['bead', 'Glossy bead'],\n  ['clay', 'Clay'],\n  ['neon', 'Neon rim'],\n]\nconst tokens = [\n  '--m-card2-grad',\n  '--m-well-grad',\n  '--m-shadow-raised',\n  '--m-shadow-recessed',\n  '--m-glass-a',\n  '--ui-pri',\n  '--ui-acc',\n]\n\n/** Preview the current theme's material finishes and inspect the applicable CSS variables. */\nexport function MorphismSpecimen({\n  tokenNames = tokens,\n  label = 'Material specimens',\n}: MorphismSpecimenProps) {\n  const section = useRef<HTMLElement>(null)\n  const [source, setSource] = useState<string>()\n  function inspect() {\n    if (!section.current) return\n    const styles = getComputedStyle(section.current)\n    const values = tokenNames.flatMap((token) => {\n      const value = styles.getPropertyValue(token).trim()\n      return value ? [`  ${token}: ${value};`] : []\n    })\n    setSource(`:root {\\n${values.join('\\n')}\\n}`)\n  }\n  return (\n    <section ref={section} className=\"xui-morphism-specimen\" aria-label={label}>\n      <div className=\"xui-spec-grid\">\n        {specimens.map(([finish, name]) => (\n          <figure key={finish} className={`xui-spec-tile t-${finish}`}>\n            {finish === 'bead' && <i className=\"xui-bead is-pearl\" aria-hidden=\"true\" />}\n            <figcaption>{name}</figcaption>\n          </figure>\n        ))}\n      </div>\n      <button type=\"button\" className=\"btn btn-sm\" onClick={inspect}>\n        Inspect CSS tokens\n      </button>\n      {source && (\n        <div>\n          <pre>\n            <code>{source}</code>\n          </pre>\n          <CopyButton value={source} />\n        </div>\n      )}\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "morphism-specimen.tsx",
+      "type": "registry:file",
+      "content": "import { useRef, useState } from 'react'\nimport { CopyButton } from './code-block.js'\n\nexport interface MorphismSpecimenProps {\n  tokenNames?: readonly string[]\n  label?: string\n}\n\nconst specimens = [\n  ['extruded', 'Extruded'],\n  ['debossed', 'Debossed'],\n  ['glass', 'Glass'],\n  ['bead', 'Glossy bead'],\n  ['clay', 'Clay'],\n  ['neon', 'Neon rim'],\n]\nconst tokens = [\n  '--m-card2-grad',\n  '--m-well-grad',\n  '--m-shadow-raised',\n  '--m-shadow-recessed',\n  '--m-glass-a',\n  '--ui-pri',\n  '--ui-acc',\n]\n\n/** Preview the current theme's material finishes and inspect the applicable CSS variables. */\nexport function MorphismSpecimen({\n  tokenNames = tokens,\n  label = 'Material specimens',\n}: MorphismSpecimenProps) {\n  const section = useRef<HTMLElement>(null)\n  const [source, setSource] = useState<string>()\n  function inspect() {\n    if (!section.current) return\n    const styles = getComputedStyle(section.current)\n    const values = tokenNames.flatMap((token) => {\n      const value = styles.getPropertyValue(token).trim()\n      return value ? [`  ${token}: ${value};`] : []\n    })\n    setSource(`:root {\\n${values.join('\\n')}\\n}`)\n  }\n  return (\n    <section ref={section} className=\"xui-morphism-specimen\" aria-label={label}>\n      <div className=\"xui-spec-grid\">\n        {specimens.map(([finish, name]) => (\n          <figure key={finish} className={`xui-spec-tile t-${finish}`}>\n            {finish === 'bead' && <i className=\"xui-bead is-pearl\" aria-hidden=\"true\" />}\n            <figcaption>{name}</figcaption>\n          </figure>\n        ))}\n      </div>\n      <button type=\"button\" className=\"btn btn-sm\" onClick={inspect}>\n        Inspect CSS tokens\n      </button>\n      {source && (\n        <div>\n          <pre>\n            <code>{source}</code>\n          </pre>\n          <CopyButton value={source} />\n        </div>\n      )}\n    </section>\n  )\n}\n",
+      "integrity": "c2aa23b381ae283b7b0fc21751d25a46dc073b426714c212daa16970cf4fc20c"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { MorphismSpecimen } from 'webxui/morphism-specimen'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <MorphismSpecimen label={\"Material specimens\"} />\n  )\n}",
+      "source": "import { MorphismSpecimen } from '@/components/ui/morphism-specimen'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <MorphismSpecimen label={\"Material specimens\"} />\n  )\n}"
+    }
+  ]
+}

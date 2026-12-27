@@ -1,0 +1,95 @@
+{
+  "name": "progress",
+  "title": "Progress",
+  "description": "Visualizes determinate or indeterminate progress with an accessible value.",
+  "exportName": "Progress",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "Progress"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "overlays",
+    "progress"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ease-glide",
+    "--prog-dur",
+    "--s5",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "value",
+      "type": "number | undefined",
+      "description": "Sets progress in the interval from zero to max. Omit it for indeterminate progress.",
+      "required": false
+    },
+    {
+      "name": "max",
+      "type": "number | undefined",
+      "description": "Sets the value that represents completion.",
+      "default": "100",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "description": "Associates a clear label with the progress indicator.",
+      "default": "'Progress'",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Grade & Scale",
+    "Compact Bars"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/progress.md",
+  "source": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface ProgressProps extends ComponentPropsWithoutRef<'div'> {\n  /** Sets progress in the interval from zero to max. Omit it for indeterminate progress. */\n  value?: number\n  /** Sets the value that represents completion. */\n  max?: number\n  /** Associates a clear label with the progress indicator. */\n  label?: string\n}\n\n/** Visualizes determinate or indeterminate progress with an accessible value. */\nexport function Progress({\n  value,\n  max = 100,\n  label = 'Progress',\n  className,\n  ...props\n}: ProgressProps) {\n  const upper = Number.isFinite(max) ? Math.max(1, max) : 100\n  const current =\n    value !== undefined && Number.isFinite(value) ? Math.min(upper, Math.max(0, value)) : undefined\n\n  return (\n    <div\n      aria-label={label}\n      {...props}\n      role=\"progressbar\"\n      aria-valuemin={0}\n      aria-valuemax={upper}\n      aria-valuenow={current}\n      className={['prog-track', 'wx-progress', className].filter(Boolean).join(' ')}\n      data-indeterminate={current === undefined || undefined}\n    >\n      <div\n        className=\"prog-fill\"\n        style={current === undefined ? undefined : { width: `${(current / upper) * 100}%` }}\n      />\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "progress.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface ProgressProps extends ComponentPropsWithoutRef<'div'> {\n  /** Sets progress in the interval from zero to max. Omit it for indeterminate progress. */\n  value?: number\n  /** Sets the value that represents completion. */\n  max?: number\n  /** Associates a clear label with the progress indicator. */\n  label?: string\n}\n\n/** Visualizes determinate or indeterminate progress with an accessible value. */\nexport function Progress({\n  value,\n  max = 100,\n  label = 'Progress',\n  className,\n  ...props\n}: ProgressProps) {\n  const upper = Number.isFinite(max) ? Math.max(1, max) : 100\n  const current =\n    value !== undefined && Number.isFinite(value) ? Math.min(upper, Math.max(0, value)) : undefined\n\n  return (\n    <div\n      aria-label={label}\n      {...props}\n      role=\"progressbar\"\n      aria-valuemin={0}\n      aria-valuemax={upper}\n      aria-valuenow={current}\n      className={['prog-track', 'wx-progress', className].filter(Boolean).join(' ')}\n      data-indeterminate={current === undefined || undefined}\n    >\n      <div\n        className=\"prog-fill\"\n        style={current === undefined ? undefined : { width: `${(current / upper) * 100}%` }}\n      />\n    </div>\n  )\n}\n",
+      "integrity": "29d659e1956167b6d79d883bb8dab80bfeab882add6a3178fe6193a1bfbf43d1"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Progress } from 'webxui/progress'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Progress label={\"Progress\"}>Progress</Progress>\n  )\n}",
+      "source": "import { Progress } from '@/components/ui/progress'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Progress label={\"Progress\"}>Progress</Progress>\n  )\n}"
+    }
+  ]
+}

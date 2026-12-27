@@ -1,0 +1,72 @@
+{
+  "name": "fee-burn-tracker",
+  "title": "Fee Burn by Project",
+  "description": "Compare fee consumption against earned progress and identify overrun projects.",
+  "exportName": "FeeBurnTracker",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "4"
+  ],
+  "exports": [
+    "FeeBurnTracker"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "fee",
+    "burn",
+    "tracker"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ease-glide",
+    "--ui-bad",
+    "--ui-muted",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "projects",
+      "type": "readonly FeeBurnProject[] | undefined",
+      "default": "projectsSample",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Fee burn by project'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Spend vs Progress"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/fee-burn-tracker.md",
+  "source": "export interface FeeBurnProject {\n  id: string\n  name: string\n  spent: number\n  done: number\n  detail?: string\n}\n\nexport interface FeeBurnTrackerProps {\n  projects?: readonly FeeBurnProject[]\n  label?: string\n}\n\nconst projectsSample = [\n  { id: 'library', name: 'City Library', spent: 71, done: 74 },\n  { id: 'gallery', name: 'North Gallery', spent: 63, done: 55 },\n  { id: 'studio', name: 'Studio expansion', spent: 48, done: 68 },\n]\n\nconst visible = (percentage: number) => Math.max(0, Math.min(100, percentage))\n\n/** Compare fee consumption against earned progress and identify overrun projects. */\nexport function FeeBurnTracker({\n  projects = projectsSample,\n  label = 'Fee burn by project',\n}: FeeBurnTrackerProps) {\n  return (\n    <section className=\"rp-chart-card xui-fee-burn\" aria-label={label}>\n      <header>\n        <strong>{label}</strong>\n        <span className=\"badge\">\n          {projects.filter((project) => project.spent > project.done).length} overrun\n        </span>\n      </header>\n      <ul className=\"burn-list\">\n        {projects.map((project) => (\n          <li\n            key={project.id}\n            className={`burn-row${project.spent > project.done ? ' is-over' : ''}`}\n          >\n            <div>\n              <strong>{project.name}</strong>\n              {project.detail && <small>{project.detail}</small>}\n            </div>\n            <div\n              className=\"burn-track-wrap\"\n              aria-label={`${project.spent}% billed, ${project.done}% complete`}\n            >\n              <div className=\"burn-track\">\n                <div className=\"burn-fill\" style={{ inlineSize: `${visible(project.spent)}%` }} />\n                <span\n                  className=\"burn-marker\"\n                  title={`${project.done}% complete`}\n                  style={{ insetInlineStart: `${visible(project.done)}%` }}\n                />\n              </div>\n            </div>\n            <span className={`badge ${project.spent > project.done ? 'badge-bad' : 'badge-good'}`}>\n              {project.spent}% / {project.done}%\n            </span>\n          </li>\n        ))}\n      </ul>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "fee-burn-tracker.tsx",
+      "type": "registry:file",
+      "content": "export interface FeeBurnProject {\n  id: string\n  name: string\n  spent: number\n  done: number\n  detail?: string\n}\n\nexport interface FeeBurnTrackerProps {\n  projects?: readonly FeeBurnProject[]\n  label?: string\n}\n\nconst projectsSample = [\n  { id: 'library', name: 'City Library', spent: 71, done: 74 },\n  { id: 'gallery', name: 'North Gallery', spent: 63, done: 55 },\n  { id: 'studio', name: 'Studio expansion', spent: 48, done: 68 },\n]\n\nconst visible = (percentage: number) => Math.max(0, Math.min(100, percentage))\n\n/** Compare fee consumption against earned progress and identify overrun projects. */\nexport function FeeBurnTracker({\n  projects = projectsSample,\n  label = 'Fee burn by project',\n}: FeeBurnTrackerProps) {\n  return (\n    <section className=\"rp-chart-card xui-fee-burn\" aria-label={label}>\n      <header>\n        <strong>{label}</strong>\n        <span className=\"badge\">\n          {projects.filter((project) => project.spent > project.done).length} overrun\n        </span>\n      </header>\n      <ul className=\"burn-list\">\n        {projects.map((project) => (\n          <li\n            key={project.id}\n            className={`burn-row${project.spent > project.done ? ' is-over' : ''}`}\n          >\n            <div>\n              <strong>{project.name}</strong>\n              {project.detail && <small>{project.detail}</small>}\n            </div>\n            <div\n              className=\"burn-track-wrap\"\n              aria-label={`${project.spent}% billed, ${project.done}% complete`}\n            >\n              <div className=\"burn-track\">\n                <div className=\"burn-fill\" style={{ inlineSize: `${visible(project.spent)}%` }} />\n                <span\n                  className=\"burn-marker\"\n                  title={`${project.done}% complete`}\n                  style={{ insetInlineStart: `${visible(project.done)}%` }}\n                />\n              </div>\n            </div>\n            <span className={`badge ${project.spent > project.done ? 'badge-bad' : 'badge-good'}`}>\n              {project.spent}% / {project.done}%\n            </span>\n          </li>\n        ))}\n      </ul>\n    </section>\n  )\n}\n",
+      "integrity": "a26ad3073552a642f08afc09ab64ae0f7a26d8bed695809fb8c04e25705b5e4b"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { FeeBurnTracker } from 'webxui/fee-burn-tracker'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <FeeBurnTracker label={\"Fee burn by project\"} />\n  )\n}",
+      "source": "import { FeeBurnTracker } from '@/components/ui/fee-burn-tracker'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <FeeBurnTracker label={\"Fee burn by project\"} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "name": "dropdown-menu",
+  "title": "Dropdown Menu",
+  "description": "Opens a popover of related actions with menu semantics and keyboard navigation.",
+  "exportName": "DropdownMenu",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "DropdownMenu"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "menu-list",
+    "popover"
+  ],
+  "tags": [
+    "overlays",
+    "dropdown",
+    "menu"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--ease-glide",
+    "--fs-label",
+    "--s2",
+    "--s4",
+    "--s5",
+    "--ui-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "description": "Supplies the menu trigger.",
+      "required": true
+    },
+    {
+      "name": "items",
+      "type": "readonly MenuItem[]",
+      "description": "Supplies the menu actions.",
+      "required": true
+    },
+    {
+      "name": "onSelect",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives an action value when selected.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets visibility in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Sets initial visibility in uncontrolled mode.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives a visibility change.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "description": "Provides the menu's accessible name.",
+      "default": "'Actions'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Actions Menu"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/dropdown-menu.md",
+  "source": "import { useRef, type ReactNode } from 'react'\nimport { useControllable } from './core-state.js'\nimport { MenuList, type MenuItem } from './menu-list.js'\nimport { Popover } from './popover.js'\n\nexport interface DropdownMenuProps {\n  /** Supplies the menu trigger. */\n  trigger: ReactNode\n  /** Supplies the menu actions. */\n  items: readonly MenuItem[]\n  /** Receives an action value when selected. */\n  onSelect?: (value: string) => void\n  /** Sets visibility in controlled mode. */\n  open?: boolean\n  /** Sets initial visibility in uncontrolled mode. */\n  defaultOpen?: boolean\n  /** Receives a visibility change. */\n  onOpenChange?: (open: boolean) => void\n  /** Provides the menu's accessible name. */\n  label?: string\n}\n\n/** Opens a popover of related actions with menu semantics and keyboard navigation. */\nexport function DropdownMenu({\n  trigger,\n  items,\n  onSelect,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  label = 'Actions',\n}: DropdownMenuProps) {\n  const root = useRef<HTMLDivElement>(null)\n  const [visible, setVisible] = useControllable(open, defaultOpen, onOpenChange)\n  return (\n    <div ref={root} className=\"wx-dropdown-menu\">\n      <Popover\n        trigger={trigger}\n        open={visible}\n        onOpenChange={setVisible}\n        role=\"menu\"\n        aria-label={label}\n      >\n        <MenuList\n          items={items}\n          onSelect={(value) => {\n            setVisible(false)\n            root.current?.querySelector<HTMLElement>('[aria-haspopup=\"menu\"]')?.focus()\n            onSelect?.(value)\n          }}\n        />\n      </Popover>\n    </div>\n  )\n}\n\nexport type { MenuItem }\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "dropdown-menu.tsx",
+      "type": "registry:file",
+      "content": "import { useRef, type ReactNode } from 'react'\nimport { useControllable } from './core-state.js'\nimport { MenuList, type MenuItem } from './menu-list.js'\nimport { Popover } from './popover.js'\n\nexport interface DropdownMenuProps {\n  /** Supplies the menu trigger. */\n  trigger: ReactNode\n  /** Supplies the menu actions. */\n  items: readonly MenuItem[]\n  /** Receives an action value when selected. */\n  onSelect?: (value: string) => void\n  /** Sets visibility in controlled mode. */\n  open?: boolean\n  /** Sets initial visibility in uncontrolled mode. */\n  defaultOpen?: boolean\n  /** Receives a visibility change. */\n  onOpenChange?: (open: boolean) => void\n  /** Provides the menu's accessible name. */\n  label?: string\n}\n\n/** Opens a popover of related actions with menu semantics and keyboard navigation. */\nexport function DropdownMenu({\n  trigger,\n  items,\n  onSelect,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  label = 'Actions',\n}: DropdownMenuProps) {\n  const root = useRef<HTMLDivElement>(null)\n  const [visible, setVisible] = useControllable(open, defaultOpen, onOpenChange)\n  return (\n    <div ref={root} className=\"wx-dropdown-menu\">\n      <Popover\n        trigger={trigger}\n        open={visible}\n        onOpenChange={setVisible}\n        role=\"menu\"\n        aria-label={label}\n      >\n        <MenuList\n          items={items}\n          onSelect={(value) => {\n            setVisible(false)\n            root.current?.querySelector<HTMLElement>('[aria-haspopup=\"menu\"]')?.focus()\n            onSelect?.(value)\n          }}\n        />\n      </Popover>\n    </div>\n  )\n}\n\nexport type { MenuItem }\n",
+      "integrity": "166ec620211ba56ffcbad628212123fa03f91ab36b3058b0d9131a72e14094b0"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { DropdownMenu } from 'webxui/dropdown-menu'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <DropdownMenu\n      trigger={\"Actions\"}\n      items={[{\"value\":\"edit\",\"label\":\"Edit project\"},{\"value\":\"duplicate\",\"label\":\"Duplicate\",\"shortcut\":\"⌘D\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]}\n      label={\"Actions\"}\n    />\n  )\n}",
+      "source": "import { DropdownMenu } from '@/components/ui/dropdown-menu'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <DropdownMenu\n      trigger={\"Actions\"}\n      items={[{\"value\":\"edit\",\"label\":\"Edit project\"},{\"value\":\"duplicate\",\"label\":\"Duplicate\",\"shortcut\":\"⌘D\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]}\n      label={\"Actions\"}\n    />\n  )\n}"
+    }
+  ]
+}

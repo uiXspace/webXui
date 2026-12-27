@@ -1,0 +1,79 @@
+{
+  "name": "budget-tracker",
+  "title": "Budget & Envelopes",
+  "description": "Track envelope limits and add expenses to the transaction ledger.",
+  "exportName": "BudgetTracker",
+  "category": "templates",
+  "type": "registry:page",
+  "tiers": [],
+  "exports": [
+    "BudgetTracker"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "grid",
+    "inline",
+    "input",
+    "metric-card",
+    "select",
+    "stack",
+    "typography"
+  ],
+  "tags": [
+    "templates",
+    "budget",
+    "tracker"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "initialEnvelopes",
+      "type": "readonly Envelope[] | undefined",
+      "default": "budgets",
+      "required": false
+    },
+    {
+      "name": "initialExpenses",
+      "type": "readonly Expense[] | undefined",
+      "default": "ledger",
+      "required": false
+    },
+    {
+      "name": "currency",
+      "type": "string | undefined",
+      "default": "'USD'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/budget-tracker.md",
+  "source": "import { useId, useState } from 'react'\nimport { Button } from './button.js'\nimport { Grid } from './grid.js'\nimport { Inline } from './inline.js'\nimport { Input } from './input.js'\nimport { MetricCard } from './metric-card.js'\nimport { Select } from './select.js'\nimport { Stack } from './stack.js'\nimport { Heading, Label, Text } from './typography.js'\n\nexport interface Envelope {\n  id: string\n  name: string\n  limit: number\n}\n\nexport interface Expense {\n  id: string\n  envelopeId: string\n  label: string\n  amount: number\n}\n\nconst budgets = [\n  { id: 'space', name: 'Studio', limit: 120000 },\n  { id: 'tools', name: 'Tools', limit: 45000 },\n  { id: 'team', name: 'Team', limit: 65000 },\n] satisfies Envelope[]\n\nconst ledger = [\n  { id: '1', envelopeId: 'space', label: 'Studio rent', amount: 95000 },\n  { id: '2', envelopeId: 'tools', label: 'Design subscription', amount: 5900 },\n  { id: '3', envelopeId: 'team', label: 'Team lunch', amount: 10400 },\n] satisfies Expense[]\n\n/** Edit envelope limits and track expenses. Represent currency amounts in cents. */\nexport function BudgetTracker({\n  initialEnvelopes = budgets,\n  initialExpenses = ledger,\n  currency = 'USD',\n}: {\n  initialEnvelopes?: readonly Envelope[]\n  initialExpenses?: readonly Expense[]\n  currency?: string\n}) {\n  const base = useId()\n  const [envelopes, setEnvelopes] = useState(initialEnvelopes)\n  const [expenses, setExpenses] = useState(initialExpenses)\n  const format = new Intl.NumberFormat(undefined, { style: 'currency', currency })\n  const total = expenses.reduce((sum, item) => sum + item.amount, 0)\n  const balance = envelopes.reduce((sum, item) => sum + item.limit, 0) - total\n  const money = (cents: number) => format.format(cents / 100)\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Heading level={2}>Budget & Envelopes</Heading>\n      <Grid columns={2}>\n        <MetricCard label=\"Total spent\" value={money(total)} />\n        <MetricCard label=\"Remaining budget\" value={money(balance)} />\n      </Grid>\n      <Grid columns={3}>\n        {envelopes.map((item) => {\n          const spent = expenses\n            .filter((expense) => expense.envelopeId === item.id)\n            .reduce((sum, expense) => sum + expense.amount, 0)\n          const input = base + '-' + item.id\n          return (\n            <Stack as=\"section\" className=\"card-box\" key={item.id} gap=\"sm\">\n              <Heading level={3}>{item.name}</Heading>\n              <Text>\n                {money(spent)} of {money(item.limit)}\n              </Text>\n              <meter\n                aria-label={item.name + ' budget used'}\n                max={Math.max(item.limit, 1)}\n                value={Math.min(spent, Math.max(item.limit, 1))}\n              />\n              <Label htmlFor={input}>Limit for {item.name}</Label>\n              <Input\n                id={input}\n                type=\"number\"\n                min=\"0\"\n                step=\"0.01\"\n                value={item.limit / 100}\n                onChange={(event) => {\n                  const next = Math.round(event.currentTarget.valueAsNumber * 100)\n                  if (Number.isFinite(next) && next >= 0) {\n                    setEnvelopes((current) =>\n                      current.map((envelope) =>\n                        envelope.id === item.id ? { ...envelope, limit: next } : envelope,\n                      ),\n                    )\n                  }\n                }}\n              />\n            </Stack>\n          )\n        })}\n      </Grid>\n      <Grid columns={2}>\n        <Stack as=\"section\" gap=\"sm\" className=\"card-box\">\n          <Heading level={3}>Transaction ledger</Heading>\n          <Stack as=\"ul\" gap=\"sm\">\n            {expenses.map((item) => (\n              <Inline as=\"li\" key={item.id} justify=\"between\">\n                <Text>{item.label}</Text>\n                <Text>{money(item.amount)}</Text>\n              </Inline>\n            ))}\n          </Stack>\n        </Stack>\n        <Stack\n          as=\"form\"\n          gap=\"sm\"\n          className=\"card-box\"\n          onSubmit={(event) => {\n            event.preventDefault()\n            const form = event.currentTarget\n            const data = new FormData(form)\n            const label = String(data.get('label') ?? '').trim()\n            const envelopeId = String(data.get('envelope') ?? '')\n            const amount = Math.round(Number(data.get('amount')) * 100)\n            if (\n              !label ||\n              !envelopes.some(({ id }) => id === envelopeId) ||\n              !Number.isSafeInteger(amount) ||\n              amount <= 0\n            )\n              return\n            setExpenses((current) => [\n              ...current,\n              { id: `${base}-${current.length}`, label, envelopeId, amount },\n            ])\n            form.reset()\n          }}\n        >\n          <Heading level={3}>Add an expense</Heading>\n          <Label htmlFor={base + '-label'}>Description</Label>\n          <Input name=\"label\" id={base + '-label'} required />\n          <Label htmlFor={base + '-envelope'}>Envelope</Label>\n          <Select\n            id={base + '-envelope'}\n            name=\"envelope\"\n            required\n            options={envelopes.map(({ id: value, name: label }) => ({ value, label }))}\n          />\n          <Label htmlFor={base + '-amount'}>Amount</Label>\n          <Input\n            id={base + '-amount'}\n            name=\"amount\"\n            type=\"number\"\n            min=\"0.01\"\n            step=\"0.01\"\n            required\n          />\n          <Button type=\"submit\" disabled={!envelopes.length}>\n            Add expense\n          </Button>\n        </Stack>\n      </Grid>\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "budget-tracker.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useState } from 'react'\nimport { Button } from './button.js'\nimport { Grid } from './grid.js'\nimport { Inline } from './inline.js'\nimport { Input } from './input.js'\nimport { MetricCard } from './metric-card.js'\nimport { Select } from './select.js'\nimport { Stack } from './stack.js'\nimport { Heading, Label, Text } from './typography.js'\n\nexport interface Envelope {\n  id: string\n  name: string\n  limit: number\n}\n\nexport interface Expense {\n  id: string\n  envelopeId: string\n  label: string\n  amount: number\n}\n\nconst budgets = [\n  { id: 'space', name: 'Studio', limit: 120000 },\n  { id: 'tools', name: 'Tools', limit: 45000 },\n  { id: 'team', name: 'Team', limit: 65000 },\n] satisfies Envelope[]\n\nconst ledger = [\n  { id: '1', envelopeId: 'space', label: 'Studio rent', amount: 95000 },\n  { id: '2', envelopeId: 'tools', label: 'Design subscription', amount: 5900 },\n  { id: '3', envelopeId: 'team', label: 'Team lunch', amount: 10400 },\n] satisfies Expense[]\n\n/** Edit envelope limits and track expenses. Represent currency amounts in cents. */\nexport function BudgetTracker({\n  initialEnvelopes = budgets,\n  initialExpenses = ledger,\n  currency = 'USD',\n}: {\n  initialEnvelopes?: readonly Envelope[]\n  initialExpenses?: readonly Expense[]\n  currency?: string\n}) {\n  const base = useId()\n  const [envelopes, setEnvelopes] = useState(initialEnvelopes)\n  const [expenses, setExpenses] = useState(initialExpenses)\n  const format = new Intl.NumberFormat(undefined, { style: 'currency', currency })\n  const total = expenses.reduce((sum, item) => sum + item.amount, 0)\n  const balance = envelopes.reduce((sum, item) => sum + item.limit, 0) - total\n  const money = (cents: number) => format.format(cents / 100)\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Heading level={2}>Budget & Envelopes</Heading>\n      <Grid columns={2}>\n        <MetricCard label=\"Total spent\" value={money(total)} />\n        <MetricCard label=\"Remaining budget\" value={money(balance)} />\n      </Grid>\n      <Grid columns={3}>\n        {envelopes.map((item) => {\n          const spent = expenses\n            .filter((expense) => expense.envelopeId === item.id)\n            .reduce((sum, expense) => sum + expense.amount, 0)\n          const input = base + '-' + item.id\n          return (\n            <Stack as=\"section\" className=\"card-box\" key={item.id} gap=\"sm\">\n              <Heading level={3}>{item.name}</Heading>\n              <Text>\n                {money(spent)} of {money(item.limit)}\n              </Text>\n              <meter\n                aria-label={item.name + ' budget used'}\n                max={Math.max(item.limit, 1)}\n                value={Math.min(spent, Math.max(item.limit, 1))}\n              />\n              <Label htmlFor={input}>Limit for {item.name}</Label>\n              <Input\n                id={input}\n                type=\"number\"\n                min=\"0\"\n                step=\"0.01\"\n                value={item.limit / 100}\n                onChange={(event) => {\n                  const next = Math.round(event.currentTarget.valueAsNumber * 100)\n                  if (Number.isFinite(next) && next >= 0) {\n                    setEnvelopes((current) =>\n                      current.map((envelope) =>\n                        envelope.id === item.id ? { ...envelope, limit: next } : envelope,\n                      ),\n                    )\n                  }\n                }}\n              />\n            </Stack>\n          )\n        })}\n      </Grid>\n      <Grid columns={2}>\n        <Stack as=\"section\" gap=\"sm\" className=\"card-box\">\n          <Heading level={3}>Transaction ledger</Heading>\n          <Stack as=\"ul\" gap=\"sm\">\n            {expenses.map((item) => (\n              <Inline as=\"li\" key={item.id} justify=\"between\">\n                <Text>{item.label}</Text>\n                <Text>{money(item.amount)}</Text>\n              </Inline>\n            ))}\n          </Stack>\n        </Stack>\n        <Stack\n          as=\"form\"\n          gap=\"sm\"\n          className=\"card-box\"\n          onSubmit={(event) => {\n            event.preventDefault()\n            const form = event.currentTarget\n            const data = new FormData(form)\n            const label = String(data.get('label') ?? '').trim()\n            const envelopeId = String(data.get('envelope') ?? '')\n            const amount = Math.round(Number(data.get('amount')) * 100)\n            if (\n              !label ||\n              !envelopes.some(({ id }) => id === envelopeId) ||\n              !Number.isSafeInteger(amount) ||\n              amount <= 0\n            )\n              return\n            setExpenses((current) => [\n              ...current,\n              { id: `${base}-${current.length}`, label, envelopeId, amount },\n            ])\n            form.reset()\n          }}\n        >\n          <Heading level={3}>Add an expense</Heading>\n          <Label htmlFor={base + '-label'}>Description</Label>\n          <Input name=\"label\" id={base + '-label'} required />\n          <Label htmlFor={base + '-envelope'}>Envelope</Label>\n          <Select\n            id={base + '-envelope'}\n            name=\"envelope\"\n            required\n            options={envelopes.map(({ id: value, name: label }) => ({ value, label }))}\n          />\n          <Label htmlFor={base + '-amount'}>Amount</Label>\n          <Input\n            id={base + '-amount'}\n            name=\"amount\"\n            type=\"number\"\n            min=\"0.01\"\n            step=\"0.01\"\n            required\n          />\n          <Button type=\"submit\" disabled={!envelopes.length}>\n            Add expense\n          </Button>\n        </Stack>\n      </Grid>\n    </Stack>\n  )\n}\n",
+      "integrity": "efb69099fc10b276440de8dba0648d667b8eac777550aa0645adac0d3bba4054"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { BudgetTracker } from 'webxui/budget-tracker'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <BudgetTracker />\n  )\n}",
+      "source": "import { BudgetTracker } from '@/components/ui/budget-tracker'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <BudgetTracker />\n  )\n}"
+    }
+  ]
+}

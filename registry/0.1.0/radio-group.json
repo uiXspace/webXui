@@ -1,0 +1,133 @@
+{
+  "name": "radio-group",
+  "title": "Radio Group",
+  "description": "Groups native radio buttons and supports the browser's arrow-key navigation.",
+  "exportName": "RadioGroup",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "RadioGroup"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "forms",
+    "radio",
+    "group"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--dur-snap",
+    "--ease-snap",
+    "--ease-spring",
+    "--fs-body",
+    "--fs-label",
+    "--s4",
+    "--s5",
+    "--s6",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-shadow-btn"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Names the group and optionally supplies a visible legend.",
+      "required": false
+    },
+    {
+      "name": "options",
+      "type": "readonly RadioOption[]",
+      "description": "Defines radio options and their labels.",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "description": "Sets the selected value in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "description": "Sets the initial selected value in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the selected radio value.",
+      "required": false
+    },
+    {
+      "name": "required",
+      "type": "boolean | undefined",
+      "description": "Prevents form submission until one radio is selected.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Clean Tonal Cards",
+    "Classic Circles",
+    "Horizontal Stack"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/radio-group.md",
+  "source": "import { useId, type ComponentPropsWithoutRef, type ReactNode } from 'react'\n\nexport interface RadioOption {\n  value: string\n  label: ReactNode\n  disabled?: boolean\n}\n\nexport interface RadioGroupProps extends Omit<ComponentPropsWithoutRef<'fieldset'>, 'onChange'> {\n  /** Names the group and optionally supplies a visible legend. */\n  label?: ReactNode\n  /** Defines radio options and their labels. */\n  options: readonly RadioOption[]\n  /** Sets the selected value in controlled mode. */\n  value?: string\n  /** Sets the initial selected value in uncontrolled mode. */\n  defaultValue?: string\n  /** Receives the selected radio value. */\n  onValueChange?: (value: string) => void\n  /** Prevents form submission until one radio is selected. */\n  required?: boolean\n}\n\n/** Groups native radio buttons and supports the browser's arrow-key navigation. */\nexport function RadioGroup({\n  label,\n  options,\n  value,\n  defaultValue,\n  onValueChange,\n  required,\n  name,\n  className,\n  ...props\n}: RadioGroupProps) {\n  const automaticName = useId()\n\n  return (\n    <fieldset {...props} className={['wx-radio-group', className].filter(Boolean).join(' ')}>\n      {label != null && <legend className=\"f-lbl\">{label}</legend>}\n      {options.map((option) => (\n        <label className=\"rd-row\" key={option.value}>\n          <input\n            type=\"radio\"\n            name={name ?? automaticName}\n            value={option.value}\n            disabled={option.disabled}\n            required={required}\n            checked={value === undefined ? undefined : option.value === value}\n            defaultChecked={value === undefined ? option.value === defaultValue : undefined}\n            onChange={() => onValueChange?.(option.value)}\n          />\n          <span className=\"rd-dot\" aria-hidden=\"true\" />\n          {option.label}\n        </label>\n      ))}\n    </fieldset>\n  )\n}\n",
+  "files": [
+    {
+      "path": "radio-group.tsx",
+      "type": "registry:file",
+      "content": "import { useId, type ComponentPropsWithoutRef, type ReactNode } from 'react'\n\nexport interface RadioOption {\n  value: string\n  label: ReactNode\n  disabled?: boolean\n}\n\nexport interface RadioGroupProps extends Omit<ComponentPropsWithoutRef<'fieldset'>, 'onChange'> {\n  /** Names the group and optionally supplies a visible legend. */\n  label?: ReactNode\n  /** Defines radio options and their labels. */\n  options: readonly RadioOption[]\n  /** Sets the selected value in controlled mode. */\n  value?: string\n  /** Sets the initial selected value in uncontrolled mode. */\n  defaultValue?: string\n  /** Receives the selected radio value. */\n  onValueChange?: (value: string) => void\n  /** Prevents form submission until one radio is selected. */\n  required?: boolean\n}\n\n/** Groups native radio buttons and supports the browser's arrow-key navigation. */\nexport function RadioGroup({\n  label,\n  options,\n  value,\n  defaultValue,\n  onValueChange,\n  required,\n  name,\n  className,\n  ...props\n}: RadioGroupProps) {\n  const automaticName = useId()\n\n  return (\n    <fieldset {...props} className={['wx-radio-group', className].filter(Boolean).join(' ')}>\n      {label != null && <legend className=\"f-lbl\">{label}</legend>}\n      {options.map((option) => (\n        <label className=\"rd-row\" key={option.value}>\n          <input\n            type=\"radio\"\n            name={name ?? automaticName}\n            value={option.value}\n            disabled={option.disabled}\n            required={required}\n            checked={value === undefined ? undefined : option.value === value}\n            defaultChecked={value === undefined ? option.value === defaultValue : undefined}\n            onChange={() => onValueChange?.(option.value)}\n          />\n          <span className=\"rd-dot\" aria-hidden=\"true\" />\n          {option.label}\n        </label>\n      ))}\n    </fieldset>\n  )\n}\n",
+      "integrity": "fa90e24cf41b56804e1959afc2f83473939f98c3d4a5c3baa08bfa79f3a19150"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { RadioGroup } from 'webxui/radio-group'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <RadioGroup\n      aria-label={\"Choose a plan\"}\n      options={[{\"value\":\"studio\",\"label\":\"Studio\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]}\n      defaultValue={\"studio\"}\n      name={\"plan\"}\n      disabled={false}\n    />\n  )\n}",
+      "source": "import { RadioGroup } from '@/components/ui/radio-group'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <RadioGroup\n      aria-label={\"Choose a plan\"}\n      options={[{\"value\":\"studio\",\"label\":\"Studio\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]}\n      defaultValue={\"studio\"}\n      name={\"plan\"}\n      disabled={false}\n    />\n  )\n}"
+    }
+  ]
+}

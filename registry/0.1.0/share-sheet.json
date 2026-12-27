@@ -1,0 +1,156 @@
+{
+  "name": "share-sheet",
+  "title": "Focused Share Sheet",
+  "description": "Present contacts, link scope, and a copyable URL in a bottom-anchored share sheet.",
+  "exportName": "ShareSheet",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "4"
+  ],
+  "exports": [
+    "ShareSheet"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "code-block",
+    "drawer"
+  ],
+  "tags": [
+    "overlays",
+    "share",
+    "sheet"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "url",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "contacts",
+      "type": "readonly ShareContact[] | undefined",
+      "default": "defaultContacts",
+      "required": false
+    },
+    {
+      "name": "defaultScope",
+      "type": "\"link\" | \"private\" | undefined",
+      "default": "'link'",
+      "options": [
+        "link",
+        "private"
+      ],
+      "required": false
+    },
+    {
+      "name": "onScopeChange",
+      "type": "((scope: \"private\" | \"link\") => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "onShare",
+      "type": "((contact: ShareContact) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "default": "'Share'",
+      "required": false
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "description": "Adds a footer of dialog actions.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets visibility in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Sets initial visibility in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives requests to open or close the dialog.",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Supplies optional instructions or context.",
+      "required": false
+    },
+    {
+      "name": "dismissOutside",
+      "type": "boolean | undefined",
+      "description": "Closes the dialog when a pointer clicks the backdrop.",
+      "required": false
+    },
+    {
+      "name": "showClose",
+      "type": "boolean | undefined",
+      "description": "Shows the standard close button in the header.",
+      "required": false
+    },
+    {
+      "name": "initialFocusRef",
+      "type": "RefObject<HTMLElement | null> | undefined",
+      "description": "Focuses a specific element inside the dialog after opening.",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name.",
+    "Give the dialog a descriptive title. Keep focusable actions inside the dialog and support Escape dismissal."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Quick Share"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/share-sheet.md",
+  "source": "import { useState, type ReactNode } from 'react'\nimport { Drawer, type DrawerProps } from './drawer.js'\nimport { CopyButton } from './code-block.js'\n\nexport interface ShareContact {\n  id: string\n  name: string\n  initials?: string\n}\n\nexport interface ShareSheetProps extends Omit<\n  DrawerProps,\n  'children' | 'title' | 'trigger' | 'side'\n> {\n  url?: string\n  contacts?: readonly ShareContact[]\n  defaultScope?: 'private' | 'link'\n  onScopeChange?: (scope: 'private' | 'link') => void\n  onShare?: (contact: ShareContact) => void\n  trigger?: ReactNode\n}\n\nconst defaultContacts = [\n  { id: 'ava', name: 'Ava' },\n  { id: 'leo', name: 'Leo' },\n  { id: 'ravi', name: 'Ravi' },\n]\n\n/** Present contacts, link scope, and a copyable URL in a bottom-anchored share sheet. */\nexport function ShareSheet({\n  url,\n  contacts = defaultContacts,\n  defaultScope = 'link',\n  onScopeChange,\n  onShare,\n  trigger = 'Share',\n  ...props\n}: ShareSheetProps) {\n  const [scope, setScope] = useState(defaultScope)\n  const [choice, setChoice] = useState<ShareContact>()\n  const link = url ?? (typeof window === 'undefined' ? '' : window.location.href)\n  return (\n    <Drawer {...props} side=\"bottom\" title=\"Share\" trigger={trigger}>\n      <div className=\"xui-share-sheet\">\n        {contacts.length > 0 && (\n          <div className=\"xui-share-contacts\" role=\"group\" aria-label=\"Recipients\">\n            {contacts.map((contact) => (\n              <button\n                className=\"btn\"\n                key={contact.id}\n                type=\"button\"\n                aria-pressed={contact.id === choice?.id}\n                onClick={() => {\n                  setChoice(contact)\n                  onShare?.(contact)\n                }}\n              >\n                <span className=\"avatar sm\" aria-hidden=\"true\">\n                  {contact.initials ?? contact.name.slice(0, 1).toUpperCase()}\n                </span>\n                {contact.name}\n              </button>\n            ))}\n          </div>\n        )}\n        <label>\n          Link scope{' '}\n          <select\n            value={scope}\n            onChange={(event) => {\n              const next = event.target.value === 'private' ? 'private' : 'link'\n              setScope(next)\n              onScopeChange?.(next)\n            }}\n          >\n            <option value=\"private\">Restricted</option>\n            <option value=\"link\">Anyone with the link</option>\n          </select>\n        </label>\n        <CopyButton label=\"Copy link\" value={link} />\n      </div>\n    </Drawer>\n  )\n}\n",
+  "files": [
+    {
+      "path": "share-sheet.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ReactNode } from 'react'\nimport { Drawer, type DrawerProps } from './drawer.js'\nimport { CopyButton } from './code-block.js'\n\nexport interface ShareContact {\n  id: string\n  name: string\n  initials?: string\n}\n\nexport interface ShareSheetProps extends Omit<\n  DrawerProps,\n  'children' | 'title' | 'trigger' | 'side'\n> {\n  url?: string\n  contacts?: readonly ShareContact[]\n  defaultScope?: 'private' | 'link'\n  onScopeChange?: (scope: 'private' | 'link') => void\n  onShare?: (contact: ShareContact) => void\n  trigger?: ReactNode\n}\n\nconst defaultContacts = [\n  { id: 'ava', name: 'Ava' },\n  { id: 'leo', name: 'Leo' },\n  { id: 'ravi', name: 'Ravi' },\n]\n\n/** Present contacts, link scope, and a copyable URL in a bottom-anchored share sheet. */\nexport function ShareSheet({\n  url,\n  contacts = defaultContacts,\n  defaultScope = 'link',\n  onScopeChange,\n  onShare,\n  trigger = 'Share',\n  ...props\n}: ShareSheetProps) {\n  const [scope, setScope] = useState(defaultScope)\n  const [choice, setChoice] = useState<ShareContact>()\n  const link = url ?? (typeof window === 'undefined' ? '' : window.location.href)\n  return (\n    <Drawer {...props} side=\"bottom\" title=\"Share\" trigger={trigger}>\n      <div className=\"xui-share-sheet\">\n        {contacts.length > 0 && (\n          <div className=\"xui-share-contacts\" role=\"group\" aria-label=\"Recipients\">\n            {contacts.map((contact) => (\n              <button\n                className=\"btn\"\n                key={contact.id}\n                type=\"button\"\n                aria-pressed={contact.id === choice?.id}\n                onClick={() => {\n                  setChoice(contact)\n                  onShare?.(contact)\n                }}\n              >\n                <span className=\"avatar sm\" aria-hidden=\"true\">\n                  {contact.initials ?? contact.name.slice(0, 1).toUpperCase()}\n                </span>\n                {contact.name}\n              </button>\n            ))}\n          </div>\n        )}\n        <label>\n          Link scope{' '}\n          <select\n            value={scope}\n            onChange={(event) => {\n              const next = event.target.value === 'private' ? 'private' : 'link'\n              setScope(next)\n              onScopeChange?.(next)\n            }}\n          >\n            <option value=\"private\">Restricted</option>\n            <option value=\"link\">Anyone with the link</option>\n          </select>\n        </label>\n        <CopyButton label=\"Copy link\" value={link} />\n      </div>\n    </Drawer>\n  )\n}\n",
+      "integrity": "24f507e6f40f3677fefd291de58b7b30c8522f4f4eeed471ce722b8611b7e159"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ShareSheet } from 'webxui/share-sheet'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ShareSheet />\n  )\n}",
+      "source": "import { ShareSheet } from '@/components/ui/share-sheet'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ShareSheet />\n  )\n}"
+    }
+  ]
+}

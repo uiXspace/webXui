@@ -1,0 +1,96 @@
+{
+  "name": "marquee",
+  "title": "Infinite Marquee",
+  "description": "Loop repeated, noninteractive display content with pause and direction controls.",
+  "exportName": "Marquee",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "Marquee"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "marquee"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--pill-r",
+    "--s3",
+    "--ui-ink",
+    "--xui-marquee-duration"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "['Design tokens', 'React', 'TypeScript', 'Motion', 'Open source'].map((word) => (\n    <span key={word}>{word}</span>\n  ))",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Highlights'",
+      "required": false
+    },
+    {
+      "name": "speed",
+      "type": "number | undefined",
+      "default": "22",
+      "required": false
+    },
+    {
+      "name": "reverse",
+      "type": "boolean | undefined",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "dual",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "controls",
+      "type": "boolean | undefined",
+      "default": "true",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Dual Seamless Loop"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/marquee.md",
+  "source": "import { useState, type CSSProperties, type ReactNode } from 'react'\n\nexport interface MarqueeProps {\n  children?: ReactNode\n  label?: string\n  speed?: number\n  reverse?: boolean\n  dual?: boolean\n  controls?: boolean\n}\n\nfunction disableDuplicate(element: HTMLDivElement | null) {\n  element?.setAttribute('inert', '')\n}\n\n/** Loop repeated, noninteractive display content with pause and direction controls. */\nexport function Marquee({\n  children = ['Design tokens', 'React', 'TypeScript', 'Motion', 'Open source'].map((word) => (\n    <span key={word}>{word}</span>\n  )),\n  label = 'Highlights',\n  speed = 22,\n  reverse = false,\n  dual = true,\n  controls = true,\n}: MarqueeProps) {\n  const [backward, setBackward] = useState(reverse)\n  const [paused, setPaused] = useState(false)\n  function track(second: boolean) {\n    return (\n      <div className=\"xui-marquee-track\" data-backward={backward !== second}>\n        <div>{children}</div>\n        <div aria-hidden=\"true\" ref={disableDuplicate}>\n          {children}\n        </div>\n      </div>\n    )\n  }\n  return (\n    <section\n      className=\"xui-marquee\"\n      aria-label={label}\n      data-paused={paused}\n      style={{ '--xui-marquee-duration': `${Math.max(1, speed)}s` } as CSSProperties}\n    >\n      <div className=\"xui-marquee-window\">\n        {track(false)}\n        {dual && (\n          <div aria-hidden=\"true\" ref={disableDuplicate}>\n            {track(true)}\n          </div>\n        )}\n      </div>\n      {controls && (\n        <div className=\"xui-marquee-controls\">\n          <button\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={paused}\n            onClick={() => setPaused(!paused)}\n          >\n            {paused ? 'Resume' : 'Pause'}\n          </button>\n          <button\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={backward}\n            onClick={() => setBackward(!backward)}\n          >\n            Reverse\n          </button>\n        </div>\n      )}\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "marquee.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type CSSProperties, type ReactNode } from 'react'\n\nexport interface MarqueeProps {\n  children?: ReactNode\n  label?: string\n  speed?: number\n  reverse?: boolean\n  dual?: boolean\n  controls?: boolean\n}\n\nfunction disableDuplicate(element: HTMLDivElement | null) {\n  element?.setAttribute('inert', '')\n}\n\n/** Loop repeated, noninteractive display content with pause and direction controls. */\nexport function Marquee({\n  children = ['Design tokens', 'React', 'TypeScript', 'Motion', 'Open source'].map((word) => (\n    <span key={word}>{word}</span>\n  )),\n  label = 'Highlights',\n  speed = 22,\n  reverse = false,\n  dual = true,\n  controls = true,\n}: MarqueeProps) {\n  const [backward, setBackward] = useState(reverse)\n  const [paused, setPaused] = useState(false)\n  function track(second: boolean) {\n    return (\n      <div className=\"xui-marquee-track\" data-backward={backward !== second}>\n        <div>{children}</div>\n        <div aria-hidden=\"true\" ref={disableDuplicate}>\n          {children}\n        </div>\n      </div>\n    )\n  }\n  return (\n    <section\n      className=\"xui-marquee\"\n      aria-label={label}\n      data-paused={paused}\n      style={{ '--xui-marquee-duration': `${Math.max(1, speed)}s` } as CSSProperties}\n    >\n      <div className=\"xui-marquee-window\">\n        {track(false)}\n        {dual && (\n          <div aria-hidden=\"true\" ref={disableDuplicate}>\n            {track(true)}\n          </div>\n        )}\n      </div>\n      {controls && (\n        <div className=\"xui-marquee-controls\">\n          <button\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={paused}\n            onClick={() => setPaused(!paused)}\n          >\n            {paused ? 'Resume' : 'Pause'}\n          </button>\n          <button\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={backward}\n            onClick={() => setBackward(!backward)}\n          >\n            Reverse\n          </button>\n        </div>\n      )}\n    </section>\n  )\n}\n",
+      "integrity": "807a887d370064ccc9efaa2da6089a24f6db0f2b5e4e874f9a80ddc42a7a9b4a"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Marquee } from 'webxui/marquee'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Marquee label={\"Highlights\"}>Infinite Marquee</Marquee>\n  )\n}",
+      "source": "import { Marquee } from '@/components/ui/marquee'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Marquee label={\"Highlights\"}>Infinite Marquee</Marquee>\n  )\n}"
+    }
+  ]
+}

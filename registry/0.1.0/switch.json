@@ -1,0 +1,119 @@
+{
+  "name": "switch",
+  "title": "Switch",
+  "description": "Controls a binary setting using native form behavior and switch semantics.",
+  "exportName": "Switch",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3"
+  ],
+  "exports": [
+    "Switch"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "forms",
+    "switch"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ease-glide",
+    "--fs-body",
+    "--fs-caption",
+    "--fs-label",
+    "--s2",
+    "--s5",
+    "--sw-dur",
+    "--sw-ease",
+    "--sw-h",
+    "--sw-knob",
+    "--sw-pad",
+    "--sw-w",
+    "--ui-pri",
+    "--ui-pri-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Adds a visible label to the switch.",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+      "description": "Chooses a switch track size.",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Sizes & Speed",
+    "Settings List"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/switch.md",
+  "source": "import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'\n\nexport interface SwitchProps extends Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'size'> {\n  /** Adds a visible label to the switch. */\n  label?: ReactNode\n  /** Chooses a switch track size. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\n/** Controls a binary setting using native form behavior and switch semantics. */\nexport const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(\n  { label, size = 'md', className, ...props },\n  ref,\n) {\n  return (\n    <label className={['sw', size, className].filter(Boolean).join(' ')}>\n      <input {...props} ref={ref} type=\"checkbox\" role=\"switch\" />\n      <span className=\"sw-track\" aria-hidden=\"true\" />\n      {label}\n    </label>\n  )\n})\n",
+  "files": [
+    {
+      "path": "switch.tsx",
+      "type": "registry:file",
+      "content": "import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'\n\nexport interface SwitchProps extends Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'size'> {\n  /** Adds a visible label to the switch. */\n  label?: ReactNode\n  /** Chooses a switch track size. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\n/** Controls a binary setting using native form behavior and switch semantics. */\nexport const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(\n  { label, size = 'md', className, ...props },\n  ref,\n) {\n  return (\n    <label className={['sw', size, className].filter(Boolean).join(' ')}>\n      <input {...props} ref={ref} type=\"checkbox\" role=\"switch\" />\n      <span className=\"sw-track\" aria-hidden=\"true\" />\n      {label}\n    </label>\n  )\n})\n",
+      "integrity": "e3ca7a3f0d2eab2085c9e9ea800ec0dda105fb8098f60e3f4bc9dd0bdf2083dc"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Switch } from 'webxui/switch'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Switch\n      label={\"Enable notifications\"}\n      defaultChecked\n      disabled={false}\n      size={\"md\"}\n    />\n  )\n}",
+      "source": "import { Switch } from '@/components/ui/switch'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Switch\n      label={\"Enable notifications\"}\n      defaultChecked\n      disabled={false}\n      size={\"md\"}\n    />\n  )\n}"
+    }
+  ]
+}

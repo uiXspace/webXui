@@ -1,0 +1,63 @@
+{
+  "name": "menu-list",
+  "title": "Menu List",
+  "description": "Renders keyboard-navigable actions inside a menu container.",
+  "exportName": "MenuList",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "MenuList"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button"
+  ],
+  "tags": [
+    "primitives",
+    "menu",
+    "list"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly MenuItem[]",
+      "required": true
+    },
+    {
+      "name": "onSelect",
+      "type": "(value: string) => void",
+      "required": true
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/menu-list.md",
+  "source": "import { useRef, type KeyboardEvent, type ReactNode } from 'react'\nimport { Button } from './button.js'\n\nexport interface MenuItem {\n  value: string\n  label: ReactNode\n  disabled?: boolean\n  shortcut?: string\n}\n\n/** Renders keyboard-navigable actions inside a menu container. */\nexport function MenuList({\n  items,\n  onSelect,\n}: {\n  items: readonly MenuItem[]\n  onSelect: (value: string) => void\n}) {\n  const list = useRef<HTMLDivElement>(null)\n\n  function navigate(event: KeyboardEvent<HTMLDivElement>) {\n    const buttons = [\n      ...(list.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []),\n    ]\n    if (!buttons.length) return\n    const current = buttons.findIndex((button) => button === document.activeElement)\n    const indices = {\n      ArrowDown: (current + 1) % buttons.length,\n      ArrowUp: current < 0 ? buttons.length - 1 : (current - 1 + buttons.length) % buttons.length,\n      Home: 0,\n      End: buttons.length - 1,\n    }\n    const index = indices[event.key as keyof typeof indices]\n    if (index !== undefined) {\n      event.preventDefault()\n      buttons[index]?.focus()\n    } else if (\n      event.key.length === 1 &&\n      event.key !== ' ' &&\n      !event.altKey &&\n      !event.ctrlKey &&\n      !event.metaKey\n    ) {\n      const prefix = event.key.toLocaleLowerCase()\n      const following = [...buttons.slice(current + 1), ...buttons.slice(0, current + 1)]\n      const match = following.find((button) =>\n        button.textContent?.trim().toLocaleLowerCase().startsWith(prefix),\n      )\n      if (match) {\n        event.preventDefault()\n        match.focus()\n      }\n    }\n  }\n\n  return (\n    <div ref={list} role=\"presentation\" className=\"wx-menu-list\" onKeyDown={navigate}>\n      {items.map((item) => (\n        <Button\n          key={item.value}\n          variant=\"ghost\"\n          className=\"dd-item\"\n          role=\"menuitem\"\n          disabled={item.disabled}\n          tabIndex={-1}\n          onClick={() => onSelect(item.value)}\n        >\n          {item.label}\n          {item.shortcut && <kbd>{item.shortcut}</kbd>}\n        </Button>\n      ))}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "menu-list.tsx",
+      "type": "registry:file",
+      "content": "import { useRef, type KeyboardEvent, type ReactNode } from 'react'\nimport { Button } from './button.js'\n\nexport interface MenuItem {\n  value: string\n  label: ReactNode\n  disabled?: boolean\n  shortcut?: string\n}\n\n/** Renders keyboard-navigable actions inside a menu container. */\nexport function MenuList({\n  items,\n  onSelect,\n}: {\n  items: readonly MenuItem[]\n  onSelect: (value: string) => void\n}) {\n  const list = useRef<HTMLDivElement>(null)\n\n  function navigate(event: KeyboardEvent<HTMLDivElement>) {\n    const buttons = [\n      ...(list.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []),\n    ]\n    if (!buttons.length) return\n    const current = buttons.findIndex((button) => button === document.activeElement)\n    const indices = {\n      ArrowDown: (current + 1) % buttons.length,\n      ArrowUp: current < 0 ? buttons.length - 1 : (current - 1 + buttons.length) % buttons.length,\n      Home: 0,\n      End: buttons.length - 1,\n    }\n    const index = indices[event.key as keyof typeof indices]\n    if (index !== undefined) {\n      event.preventDefault()\n      buttons[index]?.focus()\n    } else if (\n      event.key.length === 1 &&\n      event.key !== ' ' &&\n      !event.altKey &&\n      !event.ctrlKey &&\n      !event.metaKey\n    ) {\n      const prefix = event.key.toLocaleLowerCase()\n      const following = [...buttons.slice(current + 1), ...buttons.slice(0, current + 1)]\n      const match = following.find((button) =>\n        button.textContent?.trim().toLocaleLowerCase().startsWith(prefix),\n      )\n      if (match) {\n        event.preventDefault()\n        match.focus()\n      }\n    }\n  }\n\n  return (\n    <div ref={list} role=\"presentation\" className=\"wx-menu-list\" onKeyDown={navigate}>\n      {items.map((item) => (\n        <Button\n          key={item.value}\n          variant=\"ghost\"\n          className=\"dd-item\"\n          role=\"menuitem\"\n          disabled={item.disabled}\n          tabIndex={-1}\n          onClick={() => onSelect(item.value)}\n        >\n          {item.label}\n          {item.shortcut && <kbd>{item.shortcut}</kbd>}\n        </Button>\n      ))}\n    </div>\n  )\n}\n",
+      "integrity": "f5da6b0ed6941f7d4df5a15bc8e65b21c6afd8863064a5bc16967d2a6306d130"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { MenuList } from 'webxui/menu-list'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <MenuList items={[{\"value\":\"edit\",\"label\":\"Edit project\"},{\"value\":\"duplicate\",\"label\":\"Duplicate\",\"shortcut\":\"⌘D\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]} onSelect={(value) => console.info(value)} />\n  )\n}",
+      "source": "import { MenuList } from '@/components/ui/menu-list'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <MenuList items={[{\"value\":\"edit\",\"label\":\"Edit project\"},{\"value\":\"duplicate\",\"label\":\"Duplicate\",\"shortcut\":\"⌘D\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]} onSelect={(value) => console.info(value)} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "name": "quota-meter",
+  "title": "Quota & Usage Meter",
+  "description": "Show separate contributors to a quota and transition to warning tone near capacity.",
+  "exportName": "QuotaMeter",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "QuotaMeter"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "tags": [
+    "overlays",
+    "quota",
+    "meter"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--pill-r",
+    "--s2",
+    "--s4",
+    "--ui-bad",
+    "--ui-warn"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "segments",
+      "type": "readonly QuotaSegment[] | undefined",
+      "default": "preview",
+      "required": false
+    },
+    {
+      "name": "limit",
+      "type": "number | undefined",
+      "default": "100",
+      "required": false
+    },
+    {
+      "name": "warningAt",
+      "type": "number | undefined",
+      "default": "0.8",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Storage quota'",
+      "required": false
+    },
+    {
+      "name": "unit",
+      "type": "string | undefined",
+      "default": "'GB'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Tier Breakdown"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/quota-meter.md",
+  "source": "export interface QuotaSegment {\n  label: string\n  value: number\n  color?: string\n}\n\nexport interface QuotaMeterProps {\n  segments?: readonly QuotaSegment[]\n  limit?: number\n  warningAt?: number\n  label?: string\n  unit?: string\n}\n\nconst preview = [\n  { label: 'Files', value: 38 },\n  { label: 'Media', value: 25 },\n  { label: 'Exports', value: 14 },\n]\nconst tones = [1, 2, 3, 4, 5]\n\n/** Show separate contributors to a quota and transition to warning tone near capacity. */\nexport function QuotaMeter({\n  segments = preview,\n  limit = 100,\n  warningAt = 0.8,\n  label = 'Storage quota',\n  unit = 'GB',\n}: QuotaMeterProps) {\n  const usage = segments.reduce((total, segment) => total + Math.max(0, segment.value), 0)\n  const ratio = limit > 0 ? usage / limit : 0\n  const status = ratio >= 1 ? 'exceeded' : ratio >= warningAt ? 'warning' : 'normal'\n  function color(segment: QuotaSegment, index: number) {\n    return segment.color ?? `var(--ui-c${tones[index % tones.length]})`\n  }\n  return (\n    <section className=\"xui-quota-meter\" aria-label={label} data-status={status}>\n      <header>\n        <strong>{label}</strong>\n        <output>\n          {usage.toLocaleString()} / {limit.toLocaleString()} {unit}\n        </output>\n      </header>\n      <div\n        className=\"xui-quota-track\"\n        role=\"meter\"\n        aria-label={label}\n        aria-valuemin={0}\n        aria-valuemax={100}\n        aria-valuenow={Math.min(100, ratio * 100)}\n        aria-valuetext={`${usage} of ${limit} ${unit}`}\n      >\n        {segments.map((segment, index) => (\n          <span\n            key={index}\n            aria-hidden=\"true\"\n            style={{\n              background: color(segment, index),\n              inlineSize: limit > 0 ? `${(Math.max(0, segment.value) / limit) * 100}%` : 0,\n            }}\n          />\n        ))}\n      </div>\n      <ul>\n        {segments.map((segment, index) => (\n          <li key={index}>\n            <i aria-hidden=\"true\" style={{ background: color(segment, index) }} /> {segment.label} ·{' '}\n            {segment.value} {unit}\n          </li>\n        ))}\n      </ul>\n      {status !== 'normal' && (\n        <p>{status === 'exceeded' ? 'Quota reached' : 'Approaching quota'}</p>\n      )}\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "quota-meter.tsx",
+      "type": "registry:file",
+      "content": "export interface QuotaSegment {\n  label: string\n  value: number\n  color?: string\n}\n\nexport interface QuotaMeterProps {\n  segments?: readonly QuotaSegment[]\n  limit?: number\n  warningAt?: number\n  label?: string\n  unit?: string\n}\n\nconst preview = [\n  { label: 'Files', value: 38 },\n  { label: 'Media', value: 25 },\n  { label: 'Exports', value: 14 },\n]\nconst tones = [1, 2, 3, 4, 5]\n\n/** Show separate contributors to a quota and transition to warning tone near capacity. */\nexport function QuotaMeter({\n  segments = preview,\n  limit = 100,\n  warningAt = 0.8,\n  label = 'Storage quota',\n  unit = 'GB',\n}: QuotaMeterProps) {\n  const usage = segments.reduce((total, segment) => total + Math.max(0, segment.value), 0)\n  const ratio = limit > 0 ? usage / limit : 0\n  const status = ratio >= 1 ? 'exceeded' : ratio >= warningAt ? 'warning' : 'normal'\n  function color(segment: QuotaSegment, index: number) {\n    return segment.color ?? `var(--ui-c${tones[index % tones.length]})`\n  }\n  return (\n    <section className=\"xui-quota-meter\" aria-label={label} data-status={status}>\n      <header>\n        <strong>{label}</strong>\n        <output>\n          {usage.toLocaleString()} / {limit.toLocaleString()} {unit}\n        </output>\n      </header>\n      <div\n        className=\"xui-quota-track\"\n        role=\"meter\"\n        aria-label={label}\n        aria-valuemin={0}\n        aria-valuemax={100}\n        aria-valuenow={Math.min(100, ratio * 100)}\n        aria-valuetext={`${usage} of ${limit} ${unit}`}\n      >\n        {segments.map((segment, index) => (\n          <span\n            key={index}\n            aria-hidden=\"true\"\n            style={{\n              background: color(segment, index),\n              inlineSize: limit > 0 ? `${(Math.max(0, segment.value) / limit) * 100}%` : 0,\n            }}\n          />\n        ))}\n      </div>\n      <ul>\n        {segments.map((segment, index) => (\n          <li key={index}>\n            <i aria-hidden=\"true\" style={{ background: color(segment, index) }} /> {segment.label} ·{' '}\n            {segment.value} {unit}\n          </li>\n        ))}\n      </ul>\n      {status !== 'normal' && (\n        <p>{status === 'exceeded' ? 'Quota reached' : 'Approaching quota'}</p>\n      )}\n    </section>\n  )\n}\n",
+      "integrity": "e1d2bf770cd600cd6ce593c908bb09b282be056937681f773600f34c6aaa52ba"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { QuotaMeter } from 'webxui/quota-meter'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <QuotaMeter label={\"Storage quota\"} />\n  )\n}",
+      "source": "import { QuotaMeter } from '@/components/ui/quota-meter'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <QuotaMeter label={\"Storage quota\"} />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "name": "text",
+  "title": "Text",
+  "description": "Styles inline or block text using the shared typography scale.",
+  "exportName": "Text",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Text"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "typography"
+  ],
+  "tags": [
+    "primitives",
+    "text"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "as",
+      "type": "T | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"body\" | \"caption\" | \"label\" | \"lead\" | \"mono\" | undefined",
+      "description": "Chooses the text hierarchy independently of the semantic element.",
+      "default": "'body'",
+      "options": [
+        "body",
+        "caption",
+        "label",
+        "lead",
+        "mono"
+      ],
+      "required": false
+    },
+    {
+      "name": "tone",
+      "type": "\"default\" | \"danger\" | \"muted\" | \"subtle\" | \"success\" | undefined",
+      "description": "Chooses the semantic foreground color.",
+      "default": "'default'",
+      "options": [
+        "default",
+        "danger",
+        "muted",
+        "subtle",
+        "success"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "body",
+        "caption",
+        "label",
+        "lead",
+        "mono"
+      ]
+    }
+  ],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/text.md",
+  "source": "export { Text, type TextProps } from './typography.js'\n",
+  "files": [
+    {
+      "path": "text.ts",
+      "type": "registry:file",
+      "content": "export { Text, type TextProps } from './typography.js'\n",
+      "integrity": "24d89b2d5bc02460fa3f4468ed6657a9333c84f80bd4a3298a555e0da6f36621"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Text } from 'webxui/text'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Text variant={\"body\"} tone={\"default\"}>Use type to establish a clear hierarchy.</Text>\n  )\n}",
+      "source": "import { Text } from '@/components/ui/text'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Text variant={\"body\"} tone={\"default\"}>Use type to establish a clear hierarchy.</Text>\n  )\n}"
+    }
+  ]
+}

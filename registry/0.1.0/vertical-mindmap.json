@@ -1,0 +1,148 @@
+{
+  "name": "vertical-mindmap",
+  "title": "Vertical Node Layout",
+  "description": "Explore a mind map organized from top to bottom.",
+  "exportName": "VerticalMindmap",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "VerticalMindmap"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "mind-map"
+  ],
+  "tags": [
+    "data",
+    "vertical",
+    "mindmap"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "line",
+      "type": "MindMapLine | undefined",
+      "options": [
+        "solid",
+        "double",
+        "dotted",
+        "dashed"
+      ],
+      "required": false
+    },
+    {
+      "name": "onSelect",
+      "type": "((id: string | null) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "root",
+      "type": "MindMapNode | undefined",
+      "required": false
+    },
+    {
+      "name": "shape",
+      "type": "MindMapShape | undefined",
+      "options": [
+        "circle",
+        "rect",
+        "squircle",
+        "square",
+        "rhombus"
+      ],
+      "required": false
+    },
+    {
+      "name": "defaultShape",
+      "type": "MindMapShape | undefined",
+      "options": [
+        "circle",
+        "rect",
+        "squircle",
+        "square",
+        "rhombus"
+      ],
+      "required": false
+    },
+    {
+      "name": "onShapeChange",
+      "type": "((shape: MindMapShape) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultLine",
+      "type": "MindMapLine | undefined",
+      "options": [
+        "solid",
+        "double",
+        "dotted",
+        "dashed"
+      ],
+      "required": false
+    },
+    {
+      "name": "onLineChange",
+      "type": "((line: MindMapLine) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "appearanceControls",
+      "type": "boolean | undefined",
+      "description": "Shows the shape and line options. Defaults to the branch controls setting.",
+      "required": false
+    },
+    {
+      "name": "controls",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "selected",
+      "type": "string | null | undefined",
+      "required": false
+    },
+    {
+      "name": "collapsed",
+      "type": "ReadonlySet<string> | undefined",
+      "required": false
+    },
+    {
+      "name": "onCollapsedChange",
+      "type": "((ids: ReadonlySet<string>) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/vertical-mindmap.md",
+  "source": "import { MindMap, type MindMapProps } from './mind-map.js'\n\n/** Render a mind map flowing from top to bottom. */\nexport function VerticalMindmap(props: Omit<MindMapProps, 'orientation'>) {\n  return <MindMap controls {...props} orientation=\"vertical\" />\n}\n",
+  "files": [
+    {
+      "path": "vertical-mindmap.tsx",
+      "type": "registry:file",
+      "content": "import { MindMap, type MindMapProps } from './mind-map.js'\n\n/** Render a mind map flowing from top to bottom. */\nexport function VerticalMindmap(props: Omit<MindMapProps, 'orientation'>) {\n  return <MindMap controls {...props} orientation=\"vertical\" />\n}\n",
+      "integrity": "4a89e2a5c43f183d52bb688fcfdd1494000af8fe3bd739c8eaeadaf5ed2a65b0"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { VerticalMindmap } from 'webxui/vertical-mindmap'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <VerticalMindmap\n      root={{\"id\":\"root\",\"label\":\"Design system\",\"children\":[{\"id\":\"tokens\",\"label\":\"Tokens\"},{\"id\":\"components\",\"label\":\"Components\"}]}}\n      line={\"solid\"}\n      shape={\"circle\"}\n    />\n  )\n}",
+      "source": "import { VerticalMindmap } from '@/components/ui/vertical-mindmap'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <VerticalMindmap\n      root={{\"id\":\"root\",\"label\":\"Design system\",\"children\":[{\"id\":\"tokens\",\"label\":\"Tokens\"},{\"id\":\"components\",\"label\":\"Components\"}]}}\n      line={\"solid\"}\n      shape={\"circle\"}\n    />\n  )\n}"
+    }
+  ]
+}

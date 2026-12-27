@@ -1,0 +1,153 @@
+{
+  "name": "combobox",
+  "title": "Combobox",
+  "description": "Filters one or more choices and supports selection with a pointer or the arrow and Enter keys.",
+  "exportName": "Combobox",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Combobox"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "input",
+    "select"
+  ],
+  "tags": [
+    "forms",
+    "combobox"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--ease-snap",
+    "--fs-caption",
+    "--fs-label",
+    "--pill-r",
+    "--s2",
+    "--s3",
+    "--s4",
+    "--s5",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-shadow-btn",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "options",
+      "type": "readonly SelectOption[]",
+      "description": "Supplies searchable choices.",
+      "required": true
+    },
+    {
+      "name": "emptyText",
+      "type": "string | undefined",
+      "description": "Displays a message when the search has no matches.",
+      "default": "'No matches'",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "HTMLInputTypeAttribute | undefined",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "string | readonly string[] | undefined",
+      "description": "Sets the selected option value when controlled.\nSets the selected option values when controlled.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | readonly string[] | undefined",
+      "description": "Sets the initial selected value when uncontrolled.\nSets the initial selected values when uncontrolled.",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | ((value: readonly string[]) => void) | undefined",
+      "description": "Receives the option's value when a choice is made or cleared.\nReceives the selected option values after a change.",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Multi-Select Chips",
+    "Single Search"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/combobox.md",
+  "source": "import {\n  useEffect,\n  useId,\n  useRef,\n  useState,\n  type ComponentPropsWithoutRef,\n  type KeyboardEvent,\n} from 'react'\nimport { Button } from './button.js'\nimport { Input } from './input.js'\nimport { useControllable } from './core-state.js'\nimport type { SelectOption } from './select.js'\n\ninterface ComboboxOptions extends Omit<\n  ComponentPropsWithoutRef<'input'>,\n  'value' | 'defaultValue' | 'onChange'\n> {\n  /** Supplies searchable choices. */\n  options: readonly SelectOption[]\n  /** Displays a message when the search has no matches. */\n  emptyText?: string\n}\n\ntype SingleCombobox = {\n  multiple?: false\n  /** Sets the selected option value when controlled. */\n  value?: string\n  /** Sets the initial selected value when uncontrolled. */\n  defaultValue?: string\n  /** Receives the option's value when a choice is made or cleared. */\n  onValueChange?: (value: string) => void\n}\n\ntype MultiCombobox = {\n  /** Allows adding or removing multiple choices from one list. */\n  multiple: true\n  /** Sets the selected option values when controlled. */\n  value?: readonly string[]\n  /** Sets the initial selected values when uncontrolled. */\n  defaultValue?: readonly string[]\n  /** Receives the selected option values after a change. */\n  onValueChange?: (value: readonly string[]) => void\n}\n\nexport type ComboboxProps = ComboboxOptions & (SingleCombobox | MultiCombobox)\n\n/** Filters one or more choices and supports selection with a pointer or the arrow and Enter keys. */\nexport function Combobox({\n  options,\n  value,\n  defaultValue,\n  multiple,\n  onValueChange,\n  emptyText = 'No matches',\n  disabled,\n  required,\n  className,\n  name,\n  ...props\n}: ComboboxProps) {\n  const id = useId()\n  const input = useRef<HTMLInputElement>(null)\n  const [selected, setSelected] = useControllable<string | readonly string[]>(\n    value,\n    defaultValue ?? (multiple ? [] : ''),\n  )\n  const [query, setQuery] = useState<string>()\n  const [active, setActive] = useState(-1)\n  const [open, setOpen] = useState(false)\n  const picked = typeof selected === 'string' ? (selected ? [selected] : []) : selected\n  const label = options.find((option) => option.value === picked[0])?.label ?? ''\n  const text = query ?? (multiple ? '' : label)\n  const filtered = options.filter((option) =>\n    option.label.toLocaleLowerCase().includes((query ?? '').trim().toLocaleLowerCase()),\n  )\n  const needsSelection = !!required && picked.length === 0\n\n  useEffect(() => {\n    input.current?.setCustomValidity(needsSelection ? 'Choose an option.' : '')\n  }, [needsSelection])\n\n  function toggle(option: string) {\n    if (!multiple) return\n    const next = picked.includes(option)\n      ? picked.filter((value) => value !== option)\n      : [...picked, option]\n    setSelected(next)\n    onValueChange?.(next)\n  }\n\n  function choose(option: SelectOption) {\n    if (option.disabled) return\n    if (multiple) {\n      toggle(option.value)\n    } else {\n      setSelected(option.value)\n      onValueChange?.(option.value)\n      setOpen(false)\n    }\n    setQuery(undefined)\n    setActive(-1)\n  }\n\n  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {\n    props.onKeyDown?.(event)\n    if (event.defaultPrevented) return\n    if (event.key === 'Escape' && open) {\n      event.preventDefault()\n      setOpen(false)\n      setQuery(undefined)\n    } else if (event.key === 'Enter' && open && filtered[active] && !filtered[active].disabled) {\n      event.preventDefault()\n      choose(filtered[active])\n    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {\n      event.preventDefault()\n      setOpen(true)\n      const step = event.key === 'ArrowDown' ? 1 : -1\n      let next = active < 0 && step === -1 ? 0 : active\n      for (let count = 0; count < filtered.length; count += 1) {\n        next = (next + step + filtered.length) % filtered.length\n        if (!filtered[next].disabled) {\n          setActive(next)\n          break\n        }\n      }\n    }\n  }\n\n  return (\n    <div className={['wx-combobox', className].filter(Boolean).join(' ')}>\n      <Input\n        {...props}\n        ref={input}\n        role=\"combobox\"\n        autoComplete=\"off\"\n        aria-autocomplete=\"list\"\n        aria-expanded={open && !disabled}\n        aria-controls={`${id}-options`}\n        aria-activedescendant={open && filtered[active] ? `${id}-option-${active}` : undefined}\n        required={required && !multiple}\n        aria-required={required || undefined}\n        disabled={disabled}\n        value={text}\n        onKeyDown={onKeyDown}\n        onFocus={(event) => {\n          props.onFocus?.(event)\n          setOpen(true)\n          setActive(-1)\n        }}\n        onBlur={(event) => {\n          props.onBlur?.(event)\n          setOpen(false)\n          setQuery(undefined)\n        }}\n        onChange={(event) => {\n          const next = event.currentTarget.value\n          setQuery(next)\n          setActive(-1)\n          setOpen(true)\n          if (!multiple && next === '') {\n            setSelected('')\n            onValueChange?.('')\n          }\n        }}\n      />\n      {name &&\n        (multiple ? (\n          picked.map((option) => (\n            <input type=\"hidden\" key={option} name={name} value={option} disabled={disabled} />\n          ))\n        ) : (\n          <input type=\"hidden\" name={name} value={picked[0] ?? ''} disabled={disabled} />\n        ))}\n      <div\n        id={`${id}-options`}\n        className=\"wx-combobox-list\"\n        role=\"listbox\"\n        aria-label={props['aria-label'] ?? 'Options'}\n        aria-multiselectable={multiple || undefined}\n        hidden={!open || disabled}\n      >\n        {filtered.length === 0 && <p role=\"status\">{emptyText}</p>}\n        {filtered.map((option, index) => (\n          <div\n            key={option.value}\n            id={`${id}-option-${index}`}\n            role=\"option\"\n            aria-selected={picked.includes(option.value)}\n            aria-disabled={option.disabled || undefined}\n            className=\"dd-item\"\n            data-active={active === index}\n            onMouseDown={(event) => event.preventDefault()}\n            onClick={() => choose(option)}\n          >\n            {option.label}\n            {picked.includes(option.value) && <span aria-hidden=\"true\">✓</span>}\n          </div>\n        ))}\n      </div>\n      {multiple && !!picked.length && (\n        <div className=\"wx-combobox-selected\" role=\"group\" aria-label=\"Selected options\">\n          {picked.map((option) => {\n            const item = options.find((choice) => choice.value === option)\n            const text = item?.label ?? option\n            return (\n              <Button\n                key={option}\n                variant=\"soft\"\n                size=\"xs\"\n                pill\n                aria-label={`Remove ${text}`}\n                disabled={disabled || item?.disabled}\n                onClick={() => {\n                  toggle(option)\n                  input.current?.focus()\n                }}\n              >\n                {text} ×\n              </Button>\n            )\n          })}\n        </div>\n      )}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "combobox.tsx",
+      "type": "registry:file",
+      "content": "import {\n  useEffect,\n  useId,\n  useRef,\n  useState,\n  type ComponentPropsWithoutRef,\n  type KeyboardEvent,\n} from 'react'\nimport { Button } from './button.js'\nimport { Input } from './input.js'\nimport { useControllable } from './core-state.js'\nimport type { SelectOption } from './select.js'\n\ninterface ComboboxOptions extends Omit<\n  ComponentPropsWithoutRef<'input'>,\n  'value' | 'defaultValue' | 'onChange'\n> {\n  /** Supplies searchable choices. */\n  options: readonly SelectOption[]\n  /** Displays a message when the search has no matches. */\n  emptyText?: string\n}\n\ntype SingleCombobox = {\n  multiple?: false\n  /** Sets the selected option value when controlled. */\n  value?: string\n  /** Sets the initial selected value when uncontrolled. */\n  defaultValue?: string\n  /** Receives the option's value when a choice is made or cleared. */\n  onValueChange?: (value: string) => void\n}\n\ntype MultiCombobox = {\n  /** Allows adding or removing multiple choices from one list. */\n  multiple: true\n  /** Sets the selected option values when controlled. */\n  value?: readonly string[]\n  /** Sets the initial selected values when uncontrolled. */\n  defaultValue?: readonly string[]\n  /** Receives the selected option values after a change. */\n  onValueChange?: (value: readonly string[]) => void\n}\n\nexport type ComboboxProps = ComboboxOptions & (SingleCombobox | MultiCombobox)\n\n/** Filters one or more choices and supports selection with a pointer or the arrow and Enter keys. */\nexport function Combobox({\n  options,\n  value,\n  defaultValue,\n  multiple,\n  onValueChange,\n  emptyText = 'No matches',\n  disabled,\n  required,\n  className,\n  name,\n  ...props\n}: ComboboxProps) {\n  const id = useId()\n  const input = useRef<HTMLInputElement>(null)\n  const [selected, setSelected] = useControllable<string | readonly string[]>(\n    value,\n    defaultValue ?? (multiple ? [] : ''),\n  )\n  const [query, setQuery] = useState<string>()\n  const [active, setActive] = useState(-1)\n  const [open, setOpen] = useState(false)\n  const picked = typeof selected === 'string' ? (selected ? [selected] : []) : selected\n  const label = options.find((option) => option.value === picked[0])?.label ?? ''\n  const text = query ?? (multiple ? '' : label)\n  const filtered = options.filter((option) =>\n    option.label.toLocaleLowerCase().includes((query ?? '').trim().toLocaleLowerCase()),\n  )\n  const needsSelection = !!required && picked.length === 0\n\n  useEffect(() => {\n    input.current?.setCustomValidity(needsSelection ? 'Choose an option.' : '')\n  }, [needsSelection])\n\n  function toggle(option: string) {\n    if (!multiple) return\n    const next = picked.includes(option)\n      ? picked.filter((value) => value !== option)\n      : [...picked, option]\n    setSelected(next)\n    onValueChange?.(next)\n  }\n\n  function choose(option: SelectOption) {\n    if (option.disabled) return\n    if (multiple) {\n      toggle(option.value)\n    } else {\n      setSelected(option.value)\n      onValueChange?.(option.value)\n      setOpen(false)\n    }\n    setQuery(undefined)\n    setActive(-1)\n  }\n\n  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {\n    props.onKeyDown?.(event)\n    if (event.defaultPrevented) return\n    if (event.key === 'Escape' && open) {\n      event.preventDefault()\n      setOpen(false)\n      setQuery(undefined)\n    } else if (event.key === 'Enter' && open && filtered[active] && !filtered[active].disabled) {\n      event.preventDefault()\n      choose(filtered[active])\n    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {\n      event.preventDefault()\n      setOpen(true)\n      const step = event.key === 'ArrowDown' ? 1 : -1\n      let next = active < 0 && step === -1 ? 0 : active\n      for (let count = 0; count < filtered.length; count += 1) {\n        next = (next + step + filtered.length) % filtered.length\n        if (!filtered[next].disabled) {\n          setActive(next)\n          break\n        }\n      }\n    }\n  }\n\n  return (\n    <div className={['wx-combobox', className].filter(Boolean).join(' ')}>\n      <Input\n        {...props}\n        ref={input}\n        role=\"combobox\"\n        autoComplete=\"off\"\n        aria-autocomplete=\"list\"\n        aria-expanded={open && !disabled}\n        aria-controls={`${id}-options`}\n        aria-activedescendant={open && filtered[active] ? `${id}-option-${active}` : undefined}\n        required={required && !multiple}\n        aria-required={required || undefined}\n        disabled={disabled}\n        value={text}\n        onKeyDown={onKeyDown}\n        onFocus={(event) => {\n          props.onFocus?.(event)\n          setOpen(true)\n          setActive(-1)\n        }}\n        onBlur={(event) => {\n          props.onBlur?.(event)\n          setOpen(false)\n          setQuery(undefined)\n        }}\n        onChange={(event) => {\n          const next = event.currentTarget.value\n          setQuery(next)\n          setActive(-1)\n          setOpen(true)\n          if (!multiple && next === '') {\n            setSelected('')\n            onValueChange?.('')\n          }\n        }}\n      />\n      {name &&\n        (multiple ? (\n          picked.map((option) => (\n            <input type=\"hidden\" key={option} name={name} value={option} disabled={disabled} />\n          ))\n        ) : (\n          <input type=\"hidden\" name={name} value={picked[0] ?? ''} disabled={disabled} />\n        ))}\n      <div\n        id={`${id}-options`}\n        className=\"wx-combobox-list\"\n        role=\"listbox\"\n        aria-label={props['aria-label'] ?? 'Options'}\n        aria-multiselectable={multiple || undefined}\n        hidden={!open || disabled}\n      >\n        {filtered.length === 0 && <p role=\"status\">{emptyText}</p>}\n        {filtered.map((option, index) => (\n          <div\n            key={option.value}\n            id={`${id}-option-${index}`}\n            role=\"option\"\n            aria-selected={picked.includes(option.value)}\n            aria-disabled={option.disabled || undefined}\n            className=\"dd-item\"\n            data-active={active === index}\n            onMouseDown={(event) => event.preventDefault()}\n            onClick={() => choose(option)}\n          >\n            {option.label}\n            {picked.includes(option.value) && <span aria-hidden=\"true\">✓</span>}\n          </div>\n        ))}\n      </div>\n      {multiple && !!picked.length && (\n        <div className=\"wx-combobox-selected\" role=\"group\" aria-label=\"Selected options\">\n          {picked.map((option) => {\n            const item = options.find((choice) => choice.value === option)\n            const text = item?.label ?? option\n            return (\n              <Button\n                key={option}\n                variant=\"soft\"\n                size=\"xs\"\n                pill\n                aria-label={`Remove ${text}`}\n                disabled={disabled || item?.disabled}\n                onClick={() => {\n                  toggle(option)\n                  input.current?.focus()\n                }}\n              >\n                {text} ×\n              </Button>\n            )\n          })}\n        </div>\n      )}\n    </div>\n  )\n}\n",
+      "integrity": "1936b2b93f31bba359626ff7f025adf89c32bf9e99142c58f387c1aa6c323653"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Combobox } from 'webxui/combobox'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Combobox\n      options={[{\"value\":\"studio\",\"label\":\"Studio\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]}\n      placeholder={\"Choose a plan…\"}\n      multiple={false}\n    />\n  )\n}",
+      "source": "import { Combobox } from '@/components/ui/combobox'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Combobox\n      options={[{\"value\":\"studio\",\"label\":\"Studio\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]}\n      placeholder={\"Choose a plan…\"}\n      multiple={false}\n    />\n  )\n}"
+    },
+    {
+      "title": "Multiple choices",
+      "npm": "import { Combobox } from 'webxui/combobox'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Combobox\n      options={[{\"value\":\"studio\",\"label\":\"Studio\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]}\n      placeholder={\"Choose a plan…\"}\n      multiple\n    />\n  )\n}",
+      "source": "import { Combobox } from '@/components/ui/combobox'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Combobox\n      options={[{\"value\":\"studio\",\"label\":\"Studio\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]}\n      placeholder={\"Choose a plan…\"}\n      multiple\n    />\n  )\n}"
+    }
+  ]
+}

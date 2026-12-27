@@ -1,0 +1,149 @@
+{
+  "name": "obsidian-rail",
+  "title": "Floating Icon Rail",
+  "description": "Renders the reference's machined navigation rail, sliding ceramic marker, and accessible tooltips.",
+  "exportName": "ObsidianRail",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "3",
+    "4"
+  ],
+  "exports": [
+    "ObsidianRail"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "navigation-item",
+    "tooltip"
+  ],
+  "tags": [
+    "navigation",
+    "obsidian",
+    "rail"
+  ],
+  "utilities": [
+    "core-state.ts",
+    "core-indicator.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--dur-glide",
+    "--ease-spring",
+    "--m-obsidian-bg",
+    "--m-obsidian-rim",
+    "--m-obsidian-shadow"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "brand",
+      "type": "ReactNode",
+      "description": "Displays the rail's brand mark.",
+      "required": false
+    },
+    {
+      "name": "items",
+      "type": "readonly NavigationChoice[]",
+      "description": "Supplies the rail's icon navigation choices.",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "description": "Sets the active item in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "description": "Sets the initial active item in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the new navigation value.",
+      "required": false
+    },
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\" | undefined",
+      "description": "Chooses the arrangement of the rail.",
+      "default": "'vertical'",
+      "options": [
+        "horizontal",
+        "vertical"
+      ],
+      "required": false
+    },
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "description": "Supplies an optional secondary action, such as a theme toggle.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "orientation",
+      "options": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Vertical Dock",
+    "Horizontal Dock"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/obsidian-rail.md",
+  "source": "import { useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'\nimport { useControllable } from './core-state.js'\nimport { useMovingIndicator } from './core-indicator.js'\nimport { NavigationItem, type NavigationChoice } from './navigation-item.js'\nimport { Tooltip } from './tooltip.js'\n\nexport interface ObsidianRailProps extends ComponentPropsWithoutRef<'nav'> {\n  /** Displays the rail's brand mark. */\n  brand?: ReactNode\n  /** Supplies the rail's icon navigation choices. */\n  items: readonly NavigationChoice[]\n  /** Sets the active item in controlled mode. */\n  value?: string\n  /** Sets the initial active item in uncontrolled mode. */\n  defaultValue?: string\n  /** Receives the new navigation value. */\n  onValueChange?: (value: string) => void\n  /** Chooses the arrangement of the rail. */\n  orientation?: 'vertical' | 'horizontal'\n  /** Supplies an optional secondary action, such as a theme toggle. */\n  action?: ReactNode\n}\n\n/** Renders the reference's machined navigation rail, sliding ceramic marker, and accessible tooltips. */\nexport function ObsidianRail({\n  brand,\n  items,\n  value,\n  defaultValue,\n  onValueChange,\n  orientation = 'vertical',\n  action,\n  className,\n  ...props\n}: ObsidianRailProps) {\n  const track = useRef<HTMLDivElement>(null)\n  const [active, setActive] = useControllable(\n    value,\n    defaultValue ?? items[0]?.value ?? '',\n    onValueChange,\n  )\n  const indicator = useMovingIndicator(track, '[data-active=\"true\"]', active, items.length)\n\n  return (\n    <nav\n      aria-label=\"Workspace rail\"\n      {...props}\n      className={['xui-obsidian-rail', orientation === 'horizontal' && 'is-horizontal', className]\n        .filter(Boolean)\n        .join(' ')}\n    >\n      {brand != null && <span className=\"xui-rail-brand\">{brand}</span>}\n      <div className=\"xui-rail-track\" ref={track}>\n        <span\n          aria-hidden=\"true\"\n          className=\"xui-rail-pill\"\n          hidden={!indicator.width}\n          style={{ transform: `translate(${indicator.left}px, ${indicator.top}px)` }}\n        />\n        {items.map((item) => (\n          <Tooltip\n            key={item.value}\n            content={item.label}\n            side={orientation === 'horizontal' ? 'top' : 'bottom'}\n          >\n            <NavigationItem\n              item={item}\n              active={item.value === active}\n              onSelect={setActive}\n              showLabel={item.icon == null}\n              className={`xui-rail-btn${item.value === active ? ' active' : ''}`}\n            />\n          </Tooltip>\n        ))}\n      </div>\n      {action}\n    </nav>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "core-indicator.ts",
+      "type": "registry:file",
+      "content": "import { useEffect, useState, type RefObject } from 'react'\n\nconst initial = { left: 0, top: 0, width: 0, height: 0 }\n\n/** Measures the current item for animated nav and tab indicators. */\nexport function useMovingIndicator(\n  track: RefObject<HTMLElement | null>,\n  selector: string,\n  activeKey: string,\n  count: number,\n) {\n  const [position, setPosition] = useState(initial)\n\n  useEffect(() => {\n    const root = track.current\n    const current = root?.querySelector<HTMLElement>(selector)\n    if (!root || !current) {\n      setPosition(initial)\n      return\n    }\n\n    function measure() {\n      if (!current || !root) return\n      const item = current.getBoundingClientRect()\n      const bounds = root.getBoundingClientRect()\n      const scaleX = root.offsetWidth && bounds.width ? bounds.width / root.offsetWidth : 1\n      const scaleY = root.offsetHeight && bounds.height ? bounds.height / root.offsetHeight : 1\n      const directlyPositioned = current.offsetParent === root\n      const next = {\n        left: directlyPositioned\n          ? current.offsetLeft\n          : (item.left - bounds.left) / scaleX + root.scrollLeft - root.clientLeft,\n        top: directlyPositioned\n          ? current.offsetTop\n          : (item.top - bounds.top) / scaleY + root.scrollTop - root.clientTop,\n        width: directlyPositioned ? current.offsetWidth : item.width / scaleX,\n        height: directlyPositioned ? current.offsetHeight : item.height / scaleY,\n      }\n      setPosition((previous) =>\n        previous.left === next.left &&\n        previous.top === next.top &&\n        previous.width === next.width &&\n        previous.height === next.height\n          ? previous\n          : next,\n      )\n    }\n\n    measure()\n    if (typeof ResizeObserver === 'undefined') return\n    const resize = new ResizeObserver(measure)\n    resize.observe(root)\n    for (const item of root.children) resize.observe(item)\n    return () => resize.disconnect()\n  }, [track, selector, activeKey, count])\n\n  return position\n}\n",
+      "integrity": "7c192627ede57f61e38042398a91bba59b48d7042a379a537ecafe6f50282acb"
+    },
+    {
+      "path": "obsidian-rail.tsx",
+      "type": "registry:file",
+      "content": "import { useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'\nimport { useControllable } from './core-state.js'\nimport { useMovingIndicator } from './core-indicator.js'\nimport { NavigationItem, type NavigationChoice } from './navigation-item.js'\nimport { Tooltip } from './tooltip.js'\n\nexport interface ObsidianRailProps extends ComponentPropsWithoutRef<'nav'> {\n  /** Displays the rail's brand mark. */\n  brand?: ReactNode\n  /** Supplies the rail's icon navigation choices. */\n  items: readonly NavigationChoice[]\n  /** Sets the active item in controlled mode. */\n  value?: string\n  /** Sets the initial active item in uncontrolled mode. */\n  defaultValue?: string\n  /** Receives the new navigation value. */\n  onValueChange?: (value: string) => void\n  /** Chooses the arrangement of the rail. */\n  orientation?: 'vertical' | 'horizontal'\n  /** Supplies an optional secondary action, such as a theme toggle. */\n  action?: ReactNode\n}\n\n/** Renders the reference's machined navigation rail, sliding ceramic marker, and accessible tooltips. */\nexport function ObsidianRail({\n  brand,\n  items,\n  value,\n  defaultValue,\n  onValueChange,\n  orientation = 'vertical',\n  action,\n  className,\n  ...props\n}: ObsidianRailProps) {\n  const track = useRef<HTMLDivElement>(null)\n  const [active, setActive] = useControllable(\n    value,\n    defaultValue ?? items[0]?.value ?? '',\n    onValueChange,\n  )\n  const indicator = useMovingIndicator(track, '[data-active=\"true\"]', active, items.length)\n\n  return (\n    <nav\n      aria-label=\"Workspace rail\"\n      {...props}\n      className={['xui-obsidian-rail', orientation === 'horizontal' && 'is-horizontal', className]\n        .filter(Boolean)\n        .join(' ')}\n    >\n      {brand != null && <span className=\"xui-rail-brand\">{brand}</span>}\n      <div className=\"xui-rail-track\" ref={track}>\n        <span\n          aria-hidden=\"true\"\n          className=\"xui-rail-pill\"\n          hidden={!indicator.width}\n          style={{ transform: `translate(${indicator.left}px, ${indicator.top}px)` }}\n        />\n        {items.map((item) => (\n          <Tooltip\n            key={item.value}\n            content={item.label}\n            side={orientation === 'horizontal' ? 'top' : 'bottom'}\n          >\n            <NavigationItem\n              item={item}\n              active={item.value === active}\n              onSelect={setActive}\n              showLabel={item.icon == null}\n              className={`xui-rail-btn${item.value === active ? ' active' : ''}`}\n            />\n          </Tooltip>\n        ))}\n      </div>\n      {action}\n    </nav>\n  )\n}\n",
+      "integrity": "3326e1205f00a6a91bb58fd0fd1a6ac29eefc590b37bc22373c66356f77b5cc2"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ObsidianRail } from 'webxui/obsidian-rail'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ObsidianRail\n      brand={\"X\"}\n      items={[{\"value\":\"overview\",\"label\":\"Overview\",\"icon\":\"⌂\"},{\"value\":\"activity\",\"label\":\"Activity\",\"icon\":\"◷\"},{\"value\":\"settings\",\"label\":\"Settings\",\"icon\":\"⚙\"}]}\n      defaultValue={\"overview\"}\n      orientation={\"vertical\"}\n    />\n  )\n}",
+      "source": "import { ObsidianRail } from '@/components/ui/obsidian-rail'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ObsidianRail\n      brand={\"X\"}\n      items={[{\"value\":\"overview\",\"label\":\"Overview\",\"icon\":\"⌂\"},{\"value\":\"activity\",\"label\":\"Activity\",\"icon\":\"◷\"},{\"value\":\"settings\",\"label\":\"Settings\",\"icon\":\"⚙\"}]}\n      defaultValue={\"overview\"}\n      orientation={\"vertical\"}\n    />\n  )\n}"
+    }
+  ]
+}

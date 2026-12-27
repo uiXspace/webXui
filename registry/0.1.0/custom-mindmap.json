@@ -1,0 +1,164 @@
+{
+  "name": "custom-mindmap",
+  "title": "Custom Layout Mind Map",
+  "description": "Edit a freeform graph with positioned nodes.",
+  "exportName": "CustomMindmap",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "parseMindMapJson",
+    "CustomMindmap"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "mind-map"
+  ],
+  "tags": [
+    "data",
+    "custom",
+    "mindmap"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "defaultJson",
+      "type": "string | undefined",
+      "default": "sample",
+      "required": false
+    },
+    {
+      "name": "json",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "onJsonChange",
+      "type": "((json: string) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "line",
+      "type": "MindMapLine | undefined",
+      "options": [
+        "solid",
+        "double",
+        "dotted",
+        "dashed"
+      ],
+      "required": false
+    },
+    {
+      "name": "onSelect",
+      "type": "((id: string | null) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "shape",
+      "type": "MindMapShape | undefined",
+      "options": [
+        "circle",
+        "rect",
+        "squircle",
+        "square",
+        "rhombus"
+      ],
+      "required": false
+    },
+    {
+      "name": "defaultShape",
+      "type": "MindMapShape | undefined",
+      "options": [
+        "circle",
+        "rect",
+        "squircle",
+        "square",
+        "rhombus"
+      ],
+      "required": false
+    },
+    {
+      "name": "onShapeChange",
+      "type": "((shape: MindMapShape) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultLine",
+      "type": "MindMapLine | undefined",
+      "options": [
+        "solid",
+        "double",
+        "dotted",
+        "dashed"
+      ],
+      "required": false
+    },
+    {
+      "name": "onLineChange",
+      "type": "((line: MindMapLine) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "appearanceControls",
+      "type": "boolean | undefined",
+      "description": "Shows the shape and line options. Defaults to the branch controls setting.",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "controls",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "selected",
+      "type": "string | null | undefined",
+      "required": false
+    },
+    {
+      "name": "collapsed",
+      "type": "ReadonlySet<string> | undefined",
+      "required": false
+    },
+    {
+      "name": "onCollapsedChange",
+      "type": "((ids: ReadonlySet<string>) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/custom-mindmap.md",
+  "source": "import { useEffect, useId, useMemo, useState } from 'react'\nimport { countMindMapNodes, MindMap, type MindMapNode, type MindMapProps } from './mind-map.js'\n\n/** Validate a JSON-encoded hierarchy and assign stable path IDs when omitted. */\nexport function parseMindMapJson(raw: string): MindMapNode {\n  const ids = new Set<string>()\n  function read(input: unknown, path: string): MindMapNode {\n    if (!input || typeof input !== 'object') throw new Error(`Node ${path} must be an object.`)\n    const { id = path, label, notes, children } = input as Record<string, unknown>\n    if (typeof id !== 'string' || !id || ids.has(id))\n      throw new Error(`Node ${path} must have a unique string ID.`)\n    if (typeof label !== 'string' || !label.trim())\n      throw new Error(`Node ${path} must have a label.`)\n    if (\n      notes !== undefined &&\n      (!Array.isArray(notes) || !notes.every((note) => typeof note === 'string'))\n    ) {\n      throw new Error(`Notes on ${path} must be strings.`)\n    }\n    if (children !== undefined && !Array.isArray(children))\n      throw new Error(`Children of ${path} must be an array.`)\n    ids.add(id)\n    return {\n      id,\n      label,\n      notes,\n      children: children?.map((child: unknown, index: number) => read(child, `${path}.${index}`)),\n    }\n  }\n  return read(JSON.parse(raw), '0')\n}\n\nconst sample = JSON.stringify(\n  {\n    label: 'Launch',\n    children: [\n      {\n        label: 'Design',\n        notes: ['Review UI', 'AA Check'],\n        children: [{ label: 'Theme' }, { label: 'Squircles' }],\n      },\n      { label: 'Build', notes: ['API Ready'], children: [{ label: 'Parser' }, { label: 'Tests' }] },\n      { label: 'Ship', notes: ['Go Live'], children: [{ label: 'QA' }, { label: 'Docs' }] },\n    ],\n  },\n  null,\n  2,\n)\n\nexport interface CustomMindmapProps extends Omit<MindMapProps, 'root' | 'orientation'> {\n  defaultJson?: string\n  json?: string\n  onJsonChange?: (json: string) => void\n}\n\n/** Preview a JSON hierarchy with live validation and orientation switching. */\nexport function CustomMindmap({\n  defaultJson = sample,\n  json,\n  onJsonChange,\n  appearanceControls = true,\n  ...mapProps\n}: CustomMindmapProps) {\n  const editorId = useId()\n  const [input, setInput] = useState(defaultJson)\n  const [vertical, setVertical] = useState(false)\n  const value = json ?? input\n  const [lastValid, setLastValid] = useState<MindMapNode>()\n  const result = useMemo(() => {\n    try {\n      const root = parseMindMapJson(value)\n      return { root, feedback: `Valid JSON · ${countMindMapNodes(root)} nodes` }\n    } catch (error) {\n      return { feedback: error instanceof Error ? error.message : 'Invalid JSON' }\n    }\n  }, [value])\n  const root = result.root ?? lastValid\n  useEffect(() => {\n    if (result.root) setLastValid(result.root)\n  }, [result])\n  return (\n    <div className=\"mm-split\">\n      <div className=\"mm-editor\">\n        <label htmlFor={editorId}>JSON schema</label>\n        <textarea\n          id={editorId}\n          className=\"mm-textarea\"\n          spellCheck={false}\n          value={value}\n          aria-invalid={!result.root}\n          onChange={(event) => {\n            setInput(event.target.value)\n            onJsonChange?.(event.target.value)\n          }}\n        />\n        <output className=\"mm-status-pill\">{result.feedback}</output>\n        <button className=\"btn btn-sm\" type=\"button\" onClick={() => setVertical(!vertical)}>\n          Switch {vertical ? 'horizontal' : 'vertical'}\n        </button>\n      </div>\n      {root && (\n        <MindMap\n          {...mapProps}\n          appearanceControls={appearanceControls}\n          root={root}\n          orientation={vertical ? 'vertical' : 'horizontal'}\n        />\n      )}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "custom-mindmap.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useId, useMemo, useState } from 'react'\nimport { countMindMapNodes, MindMap, type MindMapNode, type MindMapProps } from './mind-map.js'\n\n/** Validate a JSON-encoded hierarchy and assign stable path IDs when omitted. */\nexport function parseMindMapJson(raw: string): MindMapNode {\n  const ids = new Set<string>()\n  function read(input: unknown, path: string): MindMapNode {\n    if (!input || typeof input !== 'object') throw new Error(`Node ${path} must be an object.`)\n    const { id = path, label, notes, children } = input as Record<string, unknown>\n    if (typeof id !== 'string' || !id || ids.has(id))\n      throw new Error(`Node ${path} must have a unique string ID.`)\n    if (typeof label !== 'string' || !label.trim())\n      throw new Error(`Node ${path} must have a label.`)\n    if (\n      notes !== undefined &&\n      (!Array.isArray(notes) || !notes.every((note) => typeof note === 'string'))\n    ) {\n      throw new Error(`Notes on ${path} must be strings.`)\n    }\n    if (children !== undefined && !Array.isArray(children))\n      throw new Error(`Children of ${path} must be an array.`)\n    ids.add(id)\n    return {\n      id,\n      label,\n      notes,\n      children: children?.map((child: unknown, index: number) => read(child, `${path}.${index}`)),\n    }\n  }\n  return read(JSON.parse(raw), '0')\n}\n\nconst sample = JSON.stringify(\n  {\n    label: 'Launch',\n    children: [\n      {\n        label: 'Design',\n        notes: ['Review UI', 'AA Check'],\n        children: [{ label: 'Theme' }, { label: 'Squircles' }],\n      },\n      { label: 'Build', notes: ['API Ready'], children: [{ label: 'Parser' }, { label: 'Tests' }] },\n      { label: 'Ship', notes: ['Go Live'], children: [{ label: 'QA' }, { label: 'Docs' }] },\n    ],\n  },\n  null,\n  2,\n)\n\nexport interface CustomMindmapProps extends Omit<MindMapProps, 'root' | 'orientation'> {\n  defaultJson?: string\n  json?: string\n  onJsonChange?: (json: string) => void\n}\n\n/** Preview a JSON hierarchy with live validation and orientation switching. */\nexport function CustomMindmap({\n  defaultJson = sample,\n  json,\n  onJsonChange,\n  appearanceControls = true,\n  ...mapProps\n}: CustomMindmapProps) {\n  const editorId = useId()\n  const [input, setInput] = useState(defaultJson)\n  const [vertical, setVertical] = useState(false)\n  const value = json ?? input\n  const [lastValid, setLastValid] = useState<MindMapNode>()\n  const result = useMemo(() => {\n    try {\n      const root = parseMindMapJson(value)\n      return { root, feedback: `Valid JSON · ${countMindMapNodes(root)} nodes` }\n    } catch (error) {\n      return { feedback: error instanceof Error ? error.message : 'Invalid JSON' }\n    }\n  }, [value])\n  const root = result.root ?? lastValid\n  useEffect(() => {\n    if (result.root) setLastValid(result.root)\n  }, [result])\n  return (\n    <div className=\"mm-split\">\n      <div className=\"mm-editor\">\n        <label htmlFor={editorId}>JSON schema</label>\n        <textarea\n          id={editorId}\n          className=\"mm-textarea\"\n          spellCheck={false}\n          value={value}\n          aria-invalid={!result.root}\n          onChange={(event) => {\n            setInput(event.target.value)\n            onJsonChange?.(event.target.value)\n          }}\n        />\n        <output className=\"mm-status-pill\">{result.feedback}</output>\n        <button className=\"btn btn-sm\" type=\"button\" onClick={() => setVertical(!vertical)}>\n          Switch {vertical ? 'horizontal' : 'vertical'}\n        </button>\n      </div>\n      {root && (\n        <MindMap\n          {...mapProps}\n          appearanceControls={appearanceControls}\n          root={root}\n          orientation={vertical ? 'vertical' : 'horizontal'}\n        />\n      )}\n    </div>\n  )\n}\n",
+      "integrity": "07f506e39da083064bc1ccee3d07577bd22c0091d2e284a3308b52f4a550a31a"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { CustomMindmap } from 'webxui/custom-mindmap'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <CustomMindmap line={\"solid\"} shape={\"circle\"} />\n  )\n}",
+      "source": "import { CustomMindmap } from '@/components/ui/custom-mindmap'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <CustomMindmap line={\"solid\"} shape={\"circle\"} />\n  )\n}"
+    }
+  ]
+}

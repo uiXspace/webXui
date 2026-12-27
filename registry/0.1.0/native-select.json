@@ -1,0 +1,94 @@
+{
+  "name": "native-select",
+  "title": "Native Select",
+  "description": "Selects one or more values with the platform's native picker and form support.",
+  "exportName": "NativeSelect",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "2"
+  ],
+  "exports": [
+    "NativeSelect"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "select"
+  ],
+  "tags": [
+    "forms",
+    "native",
+    "select"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "options",
+      "type": "readonly SelectOption[] | undefined",
+      "description": "Supplies options. Use children for optgroups and custom option markup.",
+      "required": false
+    },
+    {
+      "name": "placeholder",
+      "type": "string | undefined",
+      "description": "Prompts a choice in a single-select input.",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the string value of the selected option.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Standard",
+    "Compact Filter"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/native-select.md",
+  "source": "export {\n  Select as NativeSelect,\n  type SelectProps as NativeSelectProps,\n  type SelectOption,\n} from './select.js'\n",
+  "files": [
+    {
+      "path": "native-select.ts",
+      "type": "registry:file",
+      "content": "export {\n  Select as NativeSelect,\n  type SelectProps as NativeSelectProps,\n  type SelectOption,\n} from './select.js'\n",
+      "integrity": "213af66b00bf0c2d40c046695208229cfe7a207eb9475b75af9d0094d1756268"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { NativeSelect } from 'webxui/native-select'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <NativeSelect\n      aria-label={\"Choose a plan\"}\n      options={[{\"value\":\"studio\",\"label\":\"Studio\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]}\n      defaultValue={\"studio\"}\n      disabled={false}\n    />\n  )\n}",
+      "source": "import { NativeSelect } from '@/components/ui/native-select'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <NativeSelect\n      aria-label={\"Choose a plan\"}\n      options={[{\"value\":\"studio\",\"label\":\"Studio\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]}\n      defaultValue={\"studio\"}\n      disabled={false}\n    />\n  )\n}"
+    }
+  ]
+}

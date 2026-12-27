@@ -1,0 +1,95 @@
+{
+  "name": "separator",
+  "title": "Separator",
+  "description": "Separates adjacent regions visually and, when requested, semantically.",
+  "exportName": "Separator",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Separator"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "separator"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--s4"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\" | undefined",
+      "description": "Sets the divider orientation.",
+      "default": "'horizontal'",
+      "options": [
+        "horizontal",
+        "vertical"
+      ],
+      "required": false
+    },
+    {
+      "name": "decorative",
+      "type": "boolean | undefined",
+      "description": "Hides purely visual dividers from assistive technologies.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "orientation",
+      "options": [
+        "horizontal",
+        "vertical"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Horizontal & Vertical"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/separator.md",
+  "source": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface SeparatorProps extends ComponentPropsWithoutRef<'hr'> {\n  /** Sets the divider orientation. */\n  orientation?: 'horizontal' | 'vertical'\n  /** Hides purely visual dividers from assistive technologies. */\n  decorative?: boolean\n}\n\n/** Separates adjacent regions visually and, when requested, semantically. */\nexport function Separator({\n  orientation = 'horizontal',\n  decorative = false,\n  className,\n  ...props\n}: SeparatorProps) {\n  return (\n    <hr\n      {...props}\n      className={['wx-separator', className].filter(Boolean).join(' ')}\n      data-orientation={orientation}\n      role={decorative ? 'presentation' : 'separator'}\n      aria-orientation={decorative ? undefined : orientation}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "separator.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface SeparatorProps extends ComponentPropsWithoutRef<'hr'> {\n  /** Sets the divider orientation. */\n  orientation?: 'horizontal' | 'vertical'\n  /** Hides purely visual dividers from assistive technologies. */\n  decorative?: boolean\n}\n\n/** Separates adjacent regions visually and, when requested, semantically. */\nexport function Separator({\n  orientation = 'horizontal',\n  decorative = false,\n  className,\n  ...props\n}: SeparatorProps) {\n  return (\n    <hr\n      {...props}\n      className={['wx-separator', className].filter(Boolean).join(' ')}\n      data-orientation={orientation}\n      role={decorative ? 'presentation' : 'separator'}\n      aria-orientation={decorative ? undefined : orientation}\n    />\n  )\n}\n",
+      "integrity": "4dd6ec62d1d14ab3836e5e97c8c55e2701feac899e6ff2b8d188deae6a3f59f5"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Separator } from 'webxui/separator'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Separator orientation={\"horizontal\"} />\n  )\n}",
+      "source": "import { Separator } from '@/components/ui/separator'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Separator orientation={\"horizontal\"} />\n  )\n}"
+    }
+  ]
+}

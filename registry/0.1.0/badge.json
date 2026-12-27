@@ -1,0 +1,132 @@
+{
+  "name": "badge",
+  "title": "Badge",
+  "description": "Displays a short status or label using the current theme.",
+  "exportName": "Badge",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Badge"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "badge"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--dur-snap",
+    "--fs-caption",
+    "--pill-r",
+    "--s4",
+    "--s6",
+    "--ui-acc-soft",
+    "--ui-acc-soft-ink",
+    "--ui-bad",
+    "--ui-bad-ink",
+    "--ui-bad-soft",
+    "--ui-good",
+    "--ui-good-ink",
+    "--ui-good-soft",
+    "--ui-info-ink",
+    "--ui-info-soft",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-warn",
+    "--ui-warn-ink",
+    "--ui-warn-soft"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "variant",
+      "type": "\"default\" | \"info\" | \"good\" | \"warn\" | \"bad\" | \"solid\" | \"primary\" | \"accent\" | \"tertiary\" | \"quaternary\" | \"outline\" | undefined",
+      "description": "Chooses a semantic color treatment.",
+      "default": "'default'",
+      "options": [
+        "default",
+        "info",
+        "good",
+        "warn",
+        "bad",
+        "solid",
+        "primary",
+        "accent",
+        "tertiary",
+        "quaternary",
+        "outline"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "default",
+        "info",
+        "good",
+        "warn",
+        "bad",
+        "solid",
+        "primary",
+        "accent",
+        "tertiary",
+        "quaternary",
+        "outline"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Semantic Soft",
+    "Solid & Steady Dot"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/badge.md",
+  "source": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface BadgeProps extends ComponentPropsWithoutRef<'span'> {\n  /** Chooses a semantic color treatment. */\n  variant?:\n    | 'default'\n    | 'primary'\n    | 'solid'\n    | 'accent'\n    | 'tertiary'\n    | 'quaternary'\n    | 'good'\n    | 'warn'\n    | 'info'\n    | 'bad'\n    | 'outline'\n}\n\n/** Displays a short status or label using the current theme. */\nexport function Badge({ variant = 'default', className, ...props }: BadgeProps) {\n  return (\n    <span\n      {...props}\n      className={['badge', variant !== 'default' && `badge-${variant}`, className]\n        .filter(Boolean)\n        .join(' ')}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "badge.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface BadgeProps extends ComponentPropsWithoutRef<'span'> {\n  /** Chooses a semantic color treatment. */\n  variant?:\n    | 'default'\n    | 'primary'\n    | 'solid'\n    | 'accent'\n    | 'tertiary'\n    | 'quaternary'\n    | 'good'\n    | 'warn'\n    | 'info'\n    | 'bad'\n    | 'outline'\n}\n\n/** Displays a short status or label using the current theme. */\nexport function Badge({ variant = 'default', className, ...props }: BadgeProps) {\n  return (\n    <span\n      {...props}\n      className={['badge', variant !== 'default' && `badge-${variant}`, className]\n        .filter(Boolean)\n        .join(' ')}\n    />\n  )\n}\n",
+      "integrity": "421d9438e2f6d2f2ae5f0d343f9350478debb563db73623656eb920dec98e8a4"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Badge } from 'webxui/badge'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Badge variant={\"warn\"}>In review</Badge>\n  )\n}",
+      "source": "import { Badge } from '@/components/ui/badge'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Badge variant={\"warn\"}>In review</Badge>\n  )\n}"
+    }
+  ]
+}

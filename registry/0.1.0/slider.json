@@ -1,0 +1,84 @@
+{
+  "name": "slider",
+  "title": "Slider",
+  "description": "Selects a bounded numeric value using native keyboard and pointer input.",
+  "exportName": "Slider",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "Slider"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "forms",
+    "slider"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--s5",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "onValueChange",
+      "type": "((value: number) => void) | undefined",
+      "description": "Receives the numeric value after mouse, touch, or keyboard input.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Single + Dual Range",
+    "Step Presets"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/slider.md",
+  "source": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\n\nexport interface SliderProps extends Omit<ComponentPropsWithoutRef<'input'>, 'type'> {\n  /** Receives the numeric value after mouse, touch, or keyboard input. */\n  onValueChange?: (value: number) => void\n}\n\n/** Selects a bounded numeric value using native keyboard and pointer input. */\nexport const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(\n  { className, onChange, onValueChange, ...props },\n  ref,\n) {\n  return (\n    <input\n      {...props}\n      ref={ref}\n      type=\"range\"\n      className={['range', className].filter(Boolean).join(' ')}\n      onChange={(event) => {\n        onChange?.(event)\n        onValueChange?.(event.currentTarget.valueAsNumber)\n      }}\n    />\n  )\n})\n",
+  "files": [
+    {
+      "path": "slider.tsx",
+      "type": "registry:file",
+      "content": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\n\nexport interface SliderProps extends Omit<ComponentPropsWithoutRef<'input'>, 'type'> {\n  /** Receives the numeric value after mouse, touch, or keyboard input. */\n  onValueChange?: (value: number) => void\n}\n\n/** Selects a bounded numeric value using native keyboard and pointer input. */\nexport const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(\n  { className, onChange, onValueChange, ...props },\n  ref,\n) {\n  return (\n    <input\n      {...props}\n      ref={ref}\n      type=\"range\"\n      className={['range', className].filter(Boolean).join(' ')}\n      onChange={(event) => {\n        onChange?.(event)\n        onValueChange?.(event.currentTarget.valueAsNumber)\n      }}\n    />\n  )\n})\n",
+      "integrity": "0cfe44237f6ae24d637e11fa57627e6d89c79b1a0e0dff881153bf9f465a6dbd"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Slider } from 'webxui/slider'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Slider\n      aria-label={\"Volume\"}\n      min={0}\n      max={100}\n      defaultValue={40}\n      disabled={false}\n    />\n  )\n}",
+      "source": "import { Slider } from '@/components/ui/slider'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Slider\n      aria-label={\"Volume\"}\n      min={0}\n      max={100}\n      defaultValue={40}\n      disabled={false}\n    />\n  )\n}"
+    }
+  ]
+}

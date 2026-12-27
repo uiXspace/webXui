@@ -1,0 +1,97 @@
+{
+  "name": "star-rating",
+  "title": "Star Rating",
+  "description": "A keyboard-operable star rating with a hover preview and textual sentiment.",
+  "exportName": "StarRating",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "StarRating"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "typography"
+  ],
+  "tags": [
+    "forms",
+    "star",
+    "rating"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ease-spring",
+    "--s6",
+    "--ui-warn"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "value",
+      "type": "number | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "number | undefined",
+      "default": "0",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: number) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "default": "'Rating'",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "default": "false",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Interactive + Label"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/star-rating.md",
+  "source": "import { useId, useState } from 'react'\nimport { useControllable } from './core-state.js'\nimport { Text } from './typography.js'\n\nconst sentiments = ['Poor', 'Fair', 'Good', 'Great', 'Excellent']\n/** A keyboard-operable star rating with a hover preview and textual sentiment. */\nexport function StarRating({\n  value,\n  defaultValue = 0,\n  onValueChange,\n  label = 'Rating',\n  disabled = false,\n}: {\n  value?: number\n  defaultValue?: number\n  onValueChange?: (value: number) => void\n  label?: string\n  disabled?: boolean\n}) {\n  const name = useId()\n  const [selected, choose] = useControllable(value, defaultValue, onValueChange)\n  const [hovered, preview] = useState<number | null>(null)\n  const shown = hovered ?? selected\n  return (\n    <fieldset className=\"wx-star-rating\" disabled={disabled} onPointerLeave={() => preview(null)}>\n      <legend className=\"f-lbl\">{label}</legend>\n      <div className=\"wx-star-options\">\n        {sentiments.map((sentiment, index) => {\n          const rating = index + 1\n          return (\n            <label\n              className=\"wx-star\"\n              data-selected={rating <= shown}\n              key={sentiment}\n              onPointerEnter={() => {\n                if (!disabled) preview(rating)\n              }}\n            >\n              <input\n                name={name}\n                type=\"radio\"\n                checked={selected === rating}\n                onChange={() => choose(rating)}\n                aria-label={`${rating} of 5 · ${sentiment}`}\n              />\n              <span aria-hidden=\"true\">★</span>\n            </label>\n          )\n        })}\n      </div>\n      <Text variant=\"caption\" tone=\"muted\">\n        {sentiments[shown - 1] ?? 'Choose a rating'}\n      </Text>\n    </fieldset>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "star-rating.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useState } from 'react'\nimport { useControllable } from './core-state.js'\nimport { Text } from './typography.js'\n\nconst sentiments = ['Poor', 'Fair', 'Good', 'Great', 'Excellent']\n/** A keyboard-operable star rating with a hover preview and textual sentiment. */\nexport function StarRating({\n  value,\n  defaultValue = 0,\n  onValueChange,\n  label = 'Rating',\n  disabled = false,\n}: {\n  value?: number\n  defaultValue?: number\n  onValueChange?: (value: number) => void\n  label?: string\n  disabled?: boolean\n}) {\n  const name = useId()\n  const [selected, choose] = useControllable(value, defaultValue, onValueChange)\n  const [hovered, preview] = useState<number | null>(null)\n  const shown = hovered ?? selected\n  return (\n    <fieldset className=\"wx-star-rating\" disabled={disabled} onPointerLeave={() => preview(null)}>\n      <legend className=\"f-lbl\">{label}</legend>\n      <div className=\"wx-star-options\">\n        {sentiments.map((sentiment, index) => {\n          const rating = index + 1\n          return (\n            <label\n              className=\"wx-star\"\n              data-selected={rating <= shown}\n              key={sentiment}\n              onPointerEnter={() => {\n                if (!disabled) preview(rating)\n              }}\n            >\n              <input\n                name={name}\n                type=\"radio\"\n                checked={selected === rating}\n                onChange={() => choose(rating)}\n                aria-label={`${rating} of 5 · ${sentiment}`}\n              />\n              <span aria-hidden=\"true\">★</span>\n            </label>\n          )\n        })}\n      </div>\n      <Text variant=\"caption\" tone=\"muted\">\n        {sentiments[shown - 1] ?? 'Choose a rating'}\n      </Text>\n    </fieldset>\n  )\n}\n",
+      "integrity": "5f25aea5c694eae881365650555df67b8eadc103889fbe5150ddfaf0130e7c1c"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { StarRating } from 'webxui/star-rating'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <StarRating label={\"Rating\"} disabled={false} />\n  )\n}",
+      "source": "import { StarRating } from '@/components/ui/star-rating'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <StarRating label={\"Rating\"} disabled={false} />\n  )\n}"
+    }
+  ]
+}

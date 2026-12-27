@@ -1,0 +1,114 @@
+{
+  "name": "button-state-matrix",
+  "title": "Button Sizing & 6-State Matrix",
+  "description": "Displays the six interaction states of a primary or secondary button.",
+  "exportName": "ButtonStateMatrix",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "ButtonStateMatrix"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "spinner"
+  ],
+  "tags": [
+    "actions",
+    "button",
+    "state",
+    "matrix"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--r-sec",
+    "--s4",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-pri-soft"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "variant",
+      "type": "\"primary\" | \"secondary\" | undefined",
+      "description": "Chooses the reference's primary or secondary control dimensions.",
+      "default": "'primary'",
+      "options": [
+        "primary",
+        "secondary"
+      ],
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "description": "Supplies the action text repeated across the specimens.",
+      "default": "'Continue'",
+      "required": false
+    },
+    {
+      "name": "onActivate",
+      "type": "((state: (typeof states)[number]) => void) | undefined",
+      "description": "Receives activation of an enabled specimen.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "primary",
+        "secondary"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Primary 48px (6 states)",
+    "Secondary 44px (6 states)"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/button-state-matrix.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Button } from './button.js'\nimport { Spinner } from './spinner.js'\n\nconst states = ['Default', 'Hover', 'Pressed', 'Focus', 'Disabled', 'Loading'] as const\n\nexport interface ButtonStateMatrixProps extends ComponentPropsWithoutRef<'div'> {\n  /** Chooses the reference's primary or secondary control dimensions. */\n  variant?: 'primary' | 'secondary'\n  /** Supplies the action text repeated across the specimens. */\n  label?: ReactNode\n  /** Receives activation of an enabled specimen. */\n  onActivate?: (state: (typeof states)[number]) => void\n}\n\n/** Displays the six interaction states of a primary or secondary button. */\nexport function ButtonStateMatrix({\n  variant = 'primary',\n  label = 'Continue',\n  onActivate,\n  className,\n  ...props\n}: ButtonStateMatrixProps) {\n  return (\n    <div {...props} className={['bsm-grid', className].filter(Boolean).join(' ')}>\n      {states.map((state) => (\n        <div className=\"bsm-cell\" key={state}>\n          <Button\n            variant={variant}\n            className={[\n              'bsm-btn',\n              variant === 'primary' && 'is-primary',\n              `is-${state.toLowerCase()}`,\n            ].join(' ')}\n            aria-label={typeof label === 'string' ? `${label}: ${state}` : state}\n            disabled={state === 'Disabled' || state === 'Loading'}\n            aria-busy={state === 'Loading' || undefined}\n            onClick={() => onActivate?.(state)}\n          >\n            {state === 'Loading' && <Spinner size=\"sm\" />}\n            {label}\n          </Button>\n          <span className=\"bsm-cap\">{state}</span>\n        </div>\n      ))}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "button-state-matrix.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Button } from './button.js'\nimport { Spinner } from './spinner.js'\n\nconst states = ['Default', 'Hover', 'Pressed', 'Focus', 'Disabled', 'Loading'] as const\n\nexport interface ButtonStateMatrixProps extends ComponentPropsWithoutRef<'div'> {\n  /** Chooses the reference's primary or secondary control dimensions. */\n  variant?: 'primary' | 'secondary'\n  /** Supplies the action text repeated across the specimens. */\n  label?: ReactNode\n  /** Receives activation of an enabled specimen. */\n  onActivate?: (state: (typeof states)[number]) => void\n}\n\n/** Displays the six interaction states of a primary or secondary button. */\nexport function ButtonStateMatrix({\n  variant = 'primary',\n  label = 'Continue',\n  onActivate,\n  className,\n  ...props\n}: ButtonStateMatrixProps) {\n  return (\n    <div {...props} className={['bsm-grid', className].filter(Boolean).join(' ')}>\n      {states.map((state) => (\n        <div className=\"bsm-cell\" key={state}>\n          <Button\n            variant={variant}\n            className={[\n              'bsm-btn',\n              variant === 'primary' && 'is-primary',\n              `is-${state.toLowerCase()}`,\n            ].join(' ')}\n            aria-label={typeof label === 'string' ? `${label}: ${state}` : state}\n            disabled={state === 'Disabled' || state === 'Loading'}\n            aria-busy={state === 'Loading' || undefined}\n            onClick={() => onActivate?.(state)}\n          >\n            {state === 'Loading' && <Spinner size=\"sm\" />}\n            {label}\n          </Button>\n          <span className=\"bsm-cap\">{state}</span>\n        </div>\n      ))}\n    </div>\n  )\n}\n",
+      "integrity": "549a394bf9e2e2136b7c72a57639591ea437fee6fcfb6f7b89b14f99880acad7"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ButtonStateMatrix } from 'webxui/button-state-matrix'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ButtonStateMatrix variant={\"primary\"}>Button Sizing & 6-State Matrix</ButtonStateMatrix>\n  )\n}",
+      "source": "import { ButtonStateMatrix } from '@/components/ui/button-state-matrix'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ButtonStateMatrix variant={\"primary\"}>Button Sizing & 6-State Matrix</ButtonStateMatrix>\n  )\n}"
+    }
+  ]
+}

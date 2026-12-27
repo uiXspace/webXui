@@ -1,0 +1,72 @@
+{
+  "name": "deal-pipeline",
+  "title": "CRM & Deal Pipeline",
+  "description": "Move deals between stages and add new opportunities.",
+  "exportName": "DealPipeline",
+  "category": "templates",
+  "type": "registry:page",
+  "tiers": [],
+  "exports": [
+    "DealPipeline"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "grid",
+    "input",
+    "select",
+    "stack",
+    "tabs",
+    "typography"
+  ],
+  "tags": [
+    "templates",
+    "deal",
+    "pipeline"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "initialDeals",
+      "type": "readonly Deal[] | undefined",
+      "default": "seed",
+      "required": false
+    },
+    {
+      "name": "currency",
+      "type": "string | undefined",
+      "default": "'USD'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/deal-pipeline.md",
+  "source": "import { useId, useState } from 'react'\nimport { Button } from './button.js'\nimport { Grid } from './grid.js'\nimport { Input } from './input.js'\nimport { Select } from './select.js'\nimport { Stack } from './stack.js'\nimport { Tabs } from './tabs.js'\nimport { Heading, Label, Text } from './typography.js'\n\nconst stages = [\n  { value: 'new', label: 'New' },\n  { value: 'qualified', label: 'Qualified' },\n  { value: 'proposal', label: 'Proposal' },\n  { value: 'won', label: 'Won' },\n]\nexport interface Deal {\n  id: string\n  title: string\n  amount: number\n  stage: string\n}\nconst seed: Deal[] = [\n  { id: '1', title: 'Atelier redesign', amount: 18000, stage: 'new' },\n  { id: '2', title: 'Design system audit', amount: 13200, stage: 'qualified' },\n  { id: '3', title: 'Onboarding project', amount: 8600, stage: 'proposal' },\n  { id: '4', title: 'Research sprint', amount: 5600, stage: 'won' },\n]\n\n/** Track opportunities in a board or list with keyboard-accessible stage changes. */\nexport function DealPipeline({\n  initialDeals = seed,\n  currency = 'USD',\n}: {\n  initialDeals?: readonly Deal[]\n  currency?: string\n}) {\n  const id = useId()\n  const [deals, setDeals] = useState(initialDeals)\n  const amountFormat = new Intl.NumberFormat(undefined, {\n    style: 'currency',\n    currency,\n    maximumFractionDigits: 0,\n  })\n\n  function move(dealId: string, stage: string) {\n    if (!stages.some((item) => item.value === stage)) return\n    setDeals((current) => current.map((deal) => (deal.id === dealId ? { ...deal, stage } : deal)))\n  }\n\n  function item(deal: Deal) {\n    return (\n      <Stack\n        as=\"li\"\n        className=\"card-box\"\n        key={deal.id}\n        gap=\"xs\"\n        draggable\n        onDragStart={(event) => event.dataTransfer.setData('text/plain', deal.id)}\n      >\n        <Text as=\"strong\">{deal.title}</Text>\n        <Text>{amountFormat.format(deal.amount)}</Text>\n        <Select\n          aria-label={`Stage for ${deal.title}`}\n          options={stages}\n          value={deal.stage}\n          onValueChange={(stage) => move(deal.id, stage)}\n        />\n      </Stack>\n    )\n  }\n\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Heading level={2}>CRM & Deal Pipeline</Heading>\n      <Tabs\n        label=\"Pipeline view\"\n        variant=\"pill\"\n        items={[\n          {\n            value: 'board',\n            label: 'Board',\n            content: (\n              <Grid columns={4}>\n                {stages.map((stage) => (\n                  <Stack\n                    as=\"section\"\n                    key={stage.value}\n                    onDragOver={(event) => event.preventDefault()}\n                    onDrop={(event) => {\n                      event.preventDefault()\n                      move(event.dataTransfer.getData('text/plain'), stage.value)\n                    }}\n                  >\n                    <Heading level={3}>{stage.label}</Heading>\n                    <Stack as=\"ul\" gap=\"sm\">\n                      {deals.filter((deal) => deal.stage === stage.value).map(item)}\n                    </Stack>\n                  </Stack>\n                ))}\n              </Grid>\n            ),\n          },\n          {\n            value: 'list',\n            label: 'List',\n            content: (\n              <Stack as=\"ul\" gap=\"sm\">\n                {deals.map(item)}\n              </Stack>\n            ),\n          },\n        ]}\n      />\n      <Stack\n        as=\"form\"\n        className=\"card-box\"\n        onSubmit={(event) => {\n          event.preventDefault()\n          const form = event.currentTarget\n          const data = new FormData(form)\n          const title = String(data.get('title') ?? '').trim()\n          const amount = Number(data.get('amount'))\n          if (!title || !Number.isFinite(amount) || amount < 0) return\n          setDeals((current) => [\n            ...current,\n            { id: `${id}-${current.length}`, title, amount, stage: 'new' },\n          ])\n          form.reset()\n        }}\n      >\n        <Heading level={3}>New deal</Heading>\n        <Label htmlFor={id + '-title'}>Deal name</Label>\n        <Input id={id + '-title'} name=\"title\" required />\n        <Label htmlFor={id + '-amount'}>Deal value</Label>\n        <Input id={id + '-amount'} name=\"amount\" type=\"number\" min=\"0\" required />\n        <Button type=\"submit\">Add deal</Button>\n      </Stack>\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "deal-pipeline.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useState } from 'react'\nimport { Button } from './button.js'\nimport { Grid } from './grid.js'\nimport { Input } from './input.js'\nimport { Select } from './select.js'\nimport { Stack } from './stack.js'\nimport { Tabs } from './tabs.js'\nimport { Heading, Label, Text } from './typography.js'\n\nconst stages = [\n  { value: 'new', label: 'New' },\n  { value: 'qualified', label: 'Qualified' },\n  { value: 'proposal', label: 'Proposal' },\n  { value: 'won', label: 'Won' },\n]\nexport interface Deal {\n  id: string\n  title: string\n  amount: number\n  stage: string\n}\nconst seed: Deal[] = [\n  { id: '1', title: 'Atelier redesign', amount: 18000, stage: 'new' },\n  { id: '2', title: 'Design system audit', amount: 13200, stage: 'qualified' },\n  { id: '3', title: 'Onboarding project', amount: 8600, stage: 'proposal' },\n  { id: '4', title: 'Research sprint', amount: 5600, stage: 'won' },\n]\n\n/** Track opportunities in a board or list with keyboard-accessible stage changes. */\nexport function DealPipeline({\n  initialDeals = seed,\n  currency = 'USD',\n}: {\n  initialDeals?: readonly Deal[]\n  currency?: string\n}) {\n  const id = useId()\n  const [deals, setDeals] = useState(initialDeals)\n  const amountFormat = new Intl.NumberFormat(undefined, {\n    style: 'currency',\n    currency,\n    maximumFractionDigits: 0,\n  })\n\n  function move(dealId: string, stage: string) {\n    if (!stages.some((item) => item.value === stage)) return\n    setDeals((current) => current.map((deal) => (deal.id === dealId ? { ...deal, stage } : deal)))\n  }\n\n  function item(deal: Deal) {\n    return (\n      <Stack\n        as=\"li\"\n        className=\"card-box\"\n        key={deal.id}\n        gap=\"xs\"\n        draggable\n        onDragStart={(event) => event.dataTransfer.setData('text/plain', deal.id)}\n      >\n        <Text as=\"strong\">{deal.title}</Text>\n        <Text>{amountFormat.format(deal.amount)}</Text>\n        <Select\n          aria-label={`Stage for ${deal.title}`}\n          options={stages}\n          value={deal.stage}\n          onValueChange={(stage) => move(deal.id, stage)}\n        />\n      </Stack>\n    )\n  }\n\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Heading level={2}>CRM & Deal Pipeline</Heading>\n      <Tabs\n        label=\"Pipeline view\"\n        variant=\"pill\"\n        items={[\n          {\n            value: 'board',\n            label: 'Board',\n            content: (\n              <Grid columns={4}>\n                {stages.map((stage) => (\n                  <Stack\n                    as=\"section\"\n                    key={stage.value}\n                    onDragOver={(event) => event.preventDefault()}\n                    onDrop={(event) => {\n                      event.preventDefault()\n                      move(event.dataTransfer.getData('text/plain'), stage.value)\n                    }}\n                  >\n                    <Heading level={3}>{stage.label}</Heading>\n                    <Stack as=\"ul\" gap=\"sm\">\n                      {deals.filter((deal) => deal.stage === stage.value).map(item)}\n                    </Stack>\n                  </Stack>\n                ))}\n              </Grid>\n            ),\n          },\n          {\n            value: 'list',\n            label: 'List',\n            content: (\n              <Stack as=\"ul\" gap=\"sm\">\n                {deals.map(item)}\n              </Stack>\n            ),\n          },\n        ]}\n      />\n      <Stack\n        as=\"form\"\n        className=\"card-box\"\n        onSubmit={(event) => {\n          event.preventDefault()\n          const form = event.currentTarget\n          const data = new FormData(form)\n          const title = String(data.get('title') ?? '').trim()\n          const amount = Number(data.get('amount'))\n          if (!title || !Number.isFinite(amount) || amount < 0) return\n          setDeals((current) => [\n            ...current,\n            { id: `${id}-${current.length}`, title, amount, stage: 'new' },\n          ])\n          form.reset()\n        }}\n      >\n        <Heading level={3}>New deal</Heading>\n        <Label htmlFor={id + '-title'}>Deal name</Label>\n        <Input id={id + '-title'} name=\"title\" required />\n        <Label htmlFor={id + '-amount'}>Deal value</Label>\n        <Input id={id + '-amount'} name=\"amount\" type=\"number\" min=\"0\" required />\n        <Button type=\"submit\">Add deal</Button>\n      </Stack>\n    </Stack>\n  )\n}\n",
+      "integrity": "2958c5cfb906a439ae7c460076fcc9b2c2c593aac439078671c153541292244a"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { DealPipeline } from 'webxui/deal-pipeline'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <DealPipeline />\n  )\n}",
+      "source": "import { DealPipeline } from '@/components/ui/deal-pipeline'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <DealPipeline />\n  )\n}"
+    }
+  ]
+}

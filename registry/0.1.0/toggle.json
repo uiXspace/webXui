@@ -1,0 +1,122 @@
+{
+  "name": "toggle",
+  "title": "Toggle",
+  "description": "Toggles a binary action using accessible pressed-button semantics.",
+  "exportName": "Toggle",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "3"
+  ],
+  "exports": [
+    "Toggle"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "actions",
+    "toggle"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--dur-snap",
+    "--fs-label",
+    "--s4",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-shadow-btn"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "pressed",
+      "type": "boolean | undefined",
+      "description": "Sets the pressed state when controlled.",
+      "required": false
+    },
+    {
+      "name": "defaultPressed",
+      "type": "boolean | undefined",
+      "description": "Supplies the initial pressed state when uncontrolled.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "onPressedChange",
+      "type": "((pressed: boolean) => void) | undefined",
+      "description": "Receives the new pressed state after interaction.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"button\" | \"submit\" | \"reset\" | undefined",
+      "default": "'button'",
+      "options": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Icon Formatting",
+    "Filter Chips"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/toggle.md",
+  "source": "import type { ComponentPropsWithoutRef } from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface ToggleProps extends Omit<ComponentPropsWithoutRef<'button'>, 'aria-pressed'> {\n  /** Sets the pressed state when controlled. */\n  pressed?: boolean\n  /** Supplies the initial pressed state when uncontrolled. */\n  defaultPressed?: boolean\n  /** Receives the new pressed state after interaction. */\n  onPressedChange?: (pressed: boolean) => void\n}\n\n/** Toggles a binary action using accessible pressed-button semantics. */\nexport function Toggle({\n  pressed,\n  defaultPressed = false,\n  onPressedChange,\n  className,\n  type = 'button',\n  onClick,\n  ...props\n}: ToggleProps) {\n  const [active, setActive] = useControllable(pressed, defaultPressed, onPressedChange)\n  return (\n    <button\n      {...props}\n      type={type}\n      className={['tgl-btn', className].filter(Boolean).join(' ')}\n      aria-pressed={active}\n      onClick={(event) => {\n        onClick?.(event)\n        if (!event.defaultPrevented) setActive(!active)\n      }}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "toggle.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef } from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface ToggleProps extends Omit<ComponentPropsWithoutRef<'button'>, 'aria-pressed'> {\n  /** Sets the pressed state when controlled. */\n  pressed?: boolean\n  /** Supplies the initial pressed state when uncontrolled. */\n  defaultPressed?: boolean\n  /** Receives the new pressed state after interaction. */\n  onPressedChange?: (pressed: boolean) => void\n}\n\n/** Toggles a binary action using accessible pressed-button semantics. */\nexport function Toggle({\n  pressed,\n  defaultPressed = false,\n  onPressedChange,\n  className,\n  type = 'button',\n  onClick,\n  ...props\n}: ToggleProps) {\n  const [active, setActive] = useControllable(pressed, defaultPressed, onPressedChange)\n  return (\n    <button\n      {...props}\n      type={type}\n      className={['tgl-btn', className].filter(Boolean).join(' ')}\n      aria-pressed={active}\n      onClick={(event) => {\n        onClick?.(event)\n        if (!event.defaultPrevented) setActive(!active)\n      }}\n    />\n  )\n}\n",
+      "integrity": "eadc0c7bb6790f24041198bac65328d902907b6e194f50c2410901ce7ba1b191"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Toggle } from 'webxui/toggle'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Toggle disabled={false}>Toggle</Toggle>\n  )\n}",
+      "source": "import { Toggle } from '@/components/ui/toggle'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Toggle disabled={false}>Toggle</Toggle>\n  )\n}"
+    }
+  ]
+}

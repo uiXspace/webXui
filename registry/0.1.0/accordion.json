@@ -1,0 +1,94 @@
+{
+  "name": "accordion",
+  "title": "Accordion",
+  "description": "Arranges related disclosures into an accordion.",
+  "exportName": "Accordion",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Accordion"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "collapsible"
+  ],
+  "tags": [
+    "navigation",
+    "accordion"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--dur-glide",
+    "--ease-glide",
+    "--fs-body",
+    "--s2",
+    "--ui-ink",
+    "--ui-muted"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly { value: string; title: ReactNode; content: ReactNode; }[]",
+      "description": "Supplies the disclosure headings and rendered panel contents.",
+      "required": true
+    },
+    {
+      "name": "multiple",
+      "type": "boolean | undefined",
+      "description": "Controls whether multiple items may be opened simultaneously.",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "readonly string[] | undefined",
+      "description": "Supplies the initial open items.",
+      "default": "[]",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Single Expand",
+    "Multi Expand"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/accordion.md",
+  "source": "import { useId, type ComponentPropsWithoutRef, type ReactNode } from 'react'\nimport { Collapsible } from './collapsible.js'\n\nexport interface AccordionProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {\n  /** Supplies the disclosure headings and rendered panel contents. */\n  items: readonly { value: string; title: ReactNode; content: ReactNode }[]\n  /** Controls whether multiple items may be opened simultaneously. */\n  multiple?: boolean\n  /** Supplies the initial open items. */\n  defaultValue?: readonly string[]\n}\n\n/** Arranges related disclosures into an accordion. */\nexport function Accordion({\n  items,\n  multiple = false,\n  defaultValue = [],\n  className,\n  ...props\n}: AccordionProps) {\n  const id = useId()\n  return (\n    <div {...props} className={['wx-accordion', className].filter(Boolean).join(' ')}>\n      {items.map((item) => (\n        <Collapsible\n          key={item.value}\n          title={item.title}\n          name={multiple ? undefined : id}\n          defaultOpen={defaultValue.includes(item.value)}\n        >\n          {item.content}\n        </Collapsible>\n      ))}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "accordion.tsx",
+      "type": "registry:file",
+      "content": "import { useId, type ComponentPropsWithoutRef, type ReactNode } from 'react'\nimport { Collapsible } from './collapsible.js'\n\nexport interface AccordionProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {\n  /** Supplies the disclosure headings and rendered panel contents. */\n  items: readonly { value: string; title: ReactNode; content: ReactNode }[]\n  /** Controls whether multiple items may be opened simultaneously. */\n  multiple?: boolean\n  /** Supplies the initial open items. */\n  defaultValue?: readonly string[]\n}\n\n/** Arranges related disclosures into an accordion. */\nexport function Accordion({\n  items,\n  multiple = false,\n  defaultValue = [],\n  className,\n  ...props\n}: AccordionProps) {\n  const id = useId()\n  return (\n    <div {...props} className={['wx-accordion', className].filter(Boolean).join(' ')}>\n      {items.map((item) => (\n        <Collapsible\n          key={item.value}\n          title={item.title}\n          name={multiple ? undefined : id}\n          defaultOpen={defaultValue.includes(item.value)}\n        >\n          {item.content}\n        </Collapsible>\n      ))}\n    </div>\n  )\n}\n",
+      "integrity": "0a9b6b66982c1e0a47ecbe064c24169eb7c26aebdf9b0ae8924d096860185b47"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Accordion } from 'webxui/accordion'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Accordion items={[{\"value\":\"install\",\"title\":\"Installation\",\"content\":\"Install the package or add source files.\"},{\"value\":\"usage\",\"title\":\"Usage\",\"content\":\"Configure the component through its public API.\"}]} multiple={false} />\n  )\n}",
+      "source": "import { Accordion } from '@/components/ui/accordion'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Accordion items={[{\"value\":\"install\",\"title\":\"Installation\",\"content\":\"Install the package or add source files.\"},{\"value\":\"usage\",\"title\":\"Usage\",\"content\":\"Configure the component through its public API.\"}]} multiple={false} />\n  )\n}"
+    }
+  ]
+}

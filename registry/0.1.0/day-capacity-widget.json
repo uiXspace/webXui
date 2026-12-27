@@ -1,0 +1,73 @@
+{
+  "name": "day-capacity-widget",
+  "title": "Day Capacity & Free Room",
+  "description": "Summarize one day's booking capacity and sort team members by available hours.",
+  "exportName": "DayCapacityWidget",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "DayCapacityWidget"
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "tags": [
+    "data",
+    "day",
+    "capacity",
+    "widget"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-outer",
+    "--s2"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "day",
+      "type": "string | undefined",
+      "default": "'Tuesday'",
+      "required": false
+    },
+    {
+      "name": "people",
+      "type": "readonly CapacityPerson[] | undefined",
+      "default": "team",
+      "required": false
+    },
+    {
+      "name": "sessions",
+      "type": "readonly CapacitySession[] | undefined",
+      "default": "schedule",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Numbers & Free Room"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/day-capacity-widget.md",
+  "source": "export interface CapacityPerson {\n  id: string\n  name: string\n  hours: number\n}\n\nexport interface CapacitySession {\n  person: string\n  hours: number\n  kind?: 'site' | 'studio'\n  status?: 'booked' | 'penciled' | 'done'\n}\n\nexport interface DayCapacityWidgetProps {\n  day?: string\n  people?: readonly CapacityPerson[]\n  sessions?: readonly CapacitySession[]\n}\n\nconst team = [\n  { id: 'l', name: 'Lucia', hours: 7 },\n  { id: 'm', name: 'Maren', hours: 8 },\n  { id: 'k', name: 'Kofi', hours: 8 },\n  { id: 'r', name: 'Ravi', hours: 7.5 },\n]\n\nconst schedule: CapacitySession[] = [\n  { person: 'l', hours: 4, kind: 'site' },\n  { person: 'm', hours: 6, kind: 'site' },\n  { person: 'k', hours: 4, status: 'penciled' },\n  { person: 'r', hours: 5 },\n]\n\n/** Summarize one day's booking capacity and sort team members by available hours. */\nexport function DayCapacityWidget({\n  day = 'Tuesday',\n  people = team,\n  sessions = schedule,\n}: DayCapacityWidgetProps) {\n  const booked = sessions.reduce((sum, session) => sum + session.hours, 0)\n  const capacity = people.reduce((sum, person) => sum + person.hours, 0)\n  const ratio = capacity ? Math.round((booked / capacity) * 100) : 0\n  const workload = people\n    .map((person) => {\n      const used = sessions\n        .filter((session) => session.person === person.id)\n        .reduce((sum, session) => sum + session.hours, 0)\n      return { ...person, used, free: Math.max(0, person.hours - used) }\n    })\n    .sort((a, b) => b.free - a.free)\n  const metrics = [\n    ['Sessions', sessions.length],\n    ['Site visits', sessions.filter((session) => session.kind === 'site').length],\n    ['Penciled', sessions.filter((session) => session.status === 'penciled').length],\n    ['Free', `${Math.max(0, capacity - booked)}h`],\n  ] as const\n  return (\n    <section className=\"pl-side-col xui-day-capacity\" aria-label={`${day} capacity`}>\n      <article className=\"cap-card\">\n        <header>\n          <strong>{day} in numbers</strong>\n          <span className=\"badge\">{ratio}%</span>\n        </header>\n        <div>\n          <strong className=\"cap-big\">{booked}h</strong>\n          <p>of {capacity}h booked</p>\n        </div>\n        <dl className=\"cap-sub-grid\">\n          {metrics.map(([name, value]) => (\n            <div key={name} className=\"cap-mini\">\n              <dt>{name}</dt>\n              <dd>{value}</dd>\n            </div>\n          ))}\n        </dl>\n      </article>\n      <article className=\"cap-card\">\n        <strong>Still has room</strong>\n        <p>Free hours on {day}</p>\n        <ul>\n          {workload.map((person) => (\n            <li className=\"cap-person-row\" key={person.id}>\n              <span className=\"avatar sm\" aria-hidden=\"true\">\n                {person.name[0]}\n              </span>\n              <div>\n                {person.name}\n                <div className=\"cap-person-bar\">\n                  <i\n                    style={{\n                      inlineSize: `${person.hours ? Math.min(100, (person.used / person.hours) * 100) : 0}%`,\n                    }}\n                  />\n                </div>\n              </div>\n              <strong>{person.free}h free</strong>\n            </li>\n          ))}\n        </ul>\n      </article>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "day-capacity-widget.tsx",
+      "type": "registry:file",
+      "content": "export interface CapacityPerson {\n  id: string\n  name: string\n  hours: number\n}\n\nexport interface CapacitySession {\n  person: string\n  hours: number\n  kind?: 'site' | 'studio'\n  status?: 'booked' | 'penciled' | 'done'\n}\n\nexport interface DayCapacityWidgetProps {\n  day?: string\n  people?: readonly CapacityPerson[]\n  sessions?: readonly CapacitySession[]\n}\n\nconst team = [\n  { id: 'l', name: 'Lucia', hours: 7 },\n  { id: 'm', name: 'Maren', hours: 8 },\n  { id: 'k', name: 'Kofi', hours: 8 },\n  { id: 'r', name: 'Ravi', hours: 7.5 },\n]\n\nconst schedule: CapacitySession[] = [\n  { person: 'l', hours: 4, kind: 'site' },\n  { person: 'm', hours: 6, kind: 'site' },\n  { person: 'k', hours: 4, status: 'penciled' },\n  { person: 'r', hours: 5 },\n]\n\n/** Summarize one day's booking capacity and sort team members by available hours. */\nexport function DayCapacityWidget({\n  day = 'Tuesday',\n  people = team,\n  sessions = schedule,\n}: DayCapacityWidgetProps) {\n  const booked = sessions.reduce((sum, session) => sum + session.hours, 0)\n  const capacity = people.reduce((sum, person) => sum + person.hours, 0)\n  const ratio = capacity ? Math.round((booked / capacity) * 100) : 0\n  const workload = people\n    .map((person) => {\n      const used = sessions\n        .filter((session) => session.person === person.id)\n        .reduce((sum, session) => sum + session.hours, 0)\n      return { ...person, used, free: Math.max(0, person.hours - used) }\n    })\n    .sort((a, b) => b.free - a.free)\n  const metrics = [\n    ['Sessions', sessions.length],\n    ['Site visits', sessions.filter((session) => session.kind === 'site').length],\n    ['Penciled', sessions.filter((session) => session.status === 'penciled').length],\n    ['Free', `${Math.max(0, capacity - booked)}h`],\n  ] as const\n  return (\n    <section className=\"pl-side-col xui-day-capacity\" aria-label={`${day} capacity`}>\n      <article className=\"cap-card\">\n        <header>\n          <strong>{day} in numbers</strong>\n          <span className=\"badge\">{ratio}%</span>\n        </header>\n        <div>\n          <strong className=\"cap-big\">{booked}h</strong>\n          <p>of {capacity}h booked</p>\n        </div>\n        <dl className=\"cap-sub-grid\">\n          {metrics.map(([name, value]) => (\n            <div key={name} className=\"cap-mini\">\n              <dt>{name}</dt>\n              <dd>{value}</dd>\n            </div>\n          ))}\n        </dl>\n      </article>\n      <article className=\"cap-card\">\n        <strong>Still has room</strong>\n        <p>Free hours on {day}</p>\n        <ul>\n          {workload.map((person) => (\n            <li className=\"cap-person-row\" key={person.id}>\n              <span className=\"avatar sm\" aria-hidden=\"true\">\n                {person.name[0]}\n              </span>\n              <div>\n                {person.name}\n                <div className=\"cap-person-bar\">\n                  <i\n                    style={{\n                      inlineSize: `${person.hours ? Math.min(100, (person.used / person.hours) * 100) : 0}%`,\n                    }}\n                  />\n                </div>\n              </div>\n              <strong>{person.free}h free</strong>\n            </li>\n          ))}\n        </ul>\n      </article>\n    </section>\n  )\n}\n",
+      "integrity": "28a4d25d0fe386735724a228ae13c1fe0fa64b0a4a771c9805dee8bd70802f9a"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { DayCapacityWidget } from 'webxui/day-capacity-widget'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <DayCapacityWidget />\n  )\n}",
+      "source": "import { DayCapacityWidget } from '@/components/ui/day-capacity-widget'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <DayCapacityWidget />\n  )\n}"
+    }
+  ]
+}

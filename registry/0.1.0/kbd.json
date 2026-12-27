@@ -1,0 +1,74 @@
+{
+  "name": "kbd",
+  "title": "Kbd",
+  "description": "Displays a key or shortcut using native keyboard semantics.",
+  "exportName": "Kbd",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "Kbd"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "actions",
+    "kbd"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--font-mono",
+    "--fs-caption",
+    "--s5",
+    "--ui-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Shortcuts",
+    "With Labels"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/kbd.md",
+  "source": "import type { ComponentPropsWithRef } from 'react'\n\n/** Displays a key or shortcut using native keyboard semantics. */\nexport function Kbd({ className, ...props }: ComponentPropsWithRef<'kbd'>) {\n  return <kbd {...props} className={['kbd', className].filter(Boolean).join(' ')} />\n}\n",
+  "files": [
+    {
+      "path": "kbd.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithRef } from 'react'\n\n/** Displays a key or shortcut using native keyboard semantics. */\nexport function Kbd({ className, ...props }: ComponentPropsWithRef<'kbd'>) {\n  return <kbd {...props} className={['kbd', className].filter(Boolean).join(' ')} />\n}\n",
+      "integrity": "1ea8fe4ad825ca043c7e5540c05502f60e0bb1b87cdb53aa545d966e4f4d364b"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Kbd } from 'webxui/kbd'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Kbd>⌘K</Kbd>\n  )\n}",
+      "source": "import { Kbd } from '@/components/ui/kbd'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Kbd>⌘K</Kbd>\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "name": "alert",
+  "title": "Alert",
+  "description": "Provides important feedback, with assertive announcements only for errors.",
+  "exportName": "Alert",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "2",
+    "4"
+  ],
+  "exports": [
+    "Alert"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "icon-button"
+  ],
+  "tags": [
+    "overlays",
+    "alert"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--fs-body",
+    "--s4",
+    "--ui-bad-ink",
+    "--ui-bad-soft",
+    "--ui-good-ink",
+    "--ui-good-soft",
+    "--ui-info-ink",
+    "--ui-info-soft",
+    "--ui-ink",
+    "--ui-warn-ink",
+    "--ui-warn-soft"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "variant",
+      "type": "\"default\" | \"info\" | \"good\" | \"warn\" | \"bad\" | undefined",
+      "description": "Describes the emphasis and urgency of the message.",
+      "default": "'default'",
+      "options": [
+        "default",
+        "info",
+        "good",
+        "warn",
+        "bad"
+      ],
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Supplies a short visible message title.",
+      "required": false
+    },
+    {
+      "name": "onDismiss",
+      "type": "(() => void) | undefined",
+      "description": "Adds a dismiss button whose action is controlled by the owner.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "default",
+        "info",
+        "good",
+        "warn",
+        "bad"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "All Tones + Dismiss",
+    "Error Banner"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/alert.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { IconButton } from './icon-button.js'\n\nexport interface AlertProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {\n  /** Describes the emphasis and urgency of the message. */\n  variant?: 'default' | 'info' | 'good' | 'warn' | 'bad'\n  /** Supplies a short visible message title. */\n  title?: ReactNode\n  /** Adds a dismiss button whose action is controlled by the owner. */\n  onDismiss?: () => void\n}\n\n/** Provides important feedback, with assertive announcements only for errors. */\nexport function Alert({\n  variant = 'default',\n  title,\n  children,\n  onDismiss,\n  className,\n  ...props\n}: AlertProps) {\n  return (\n    <div\n      role={variant === 'bad' ? 'alert' : 'status'}\n      {...props}\n      className={['alert', variant, className].filter(Boolean).join(' ')}\n    >\n      <div>\n        {title != null && <strong>{title}</strong>}\n        {children != null && <div>{children}</div>}\n      </div>\n      {onDismiss && (\n        <IconButton size=\"xs\" aria-label=\"Dismiss alert\" onClick={onDismiss}>\n          ×\n        </IconButton>\n      )}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "alert.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { IconButton } from './icon-button.js'\n\nexport interface AlertProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {\n  /** Describes the emphasis and urgency of the message. */\n  variant?: 'default' | 'info' | 'good' | 'warn' | 'bad'\n  /** Supplies a short visible message title. */\n  title?: ReactNode\n  /** Adds a dismiss button whose action is controlled by the owner. */\n  onDismiss?: () => void\n}\n\n/** Provides important feedback, with assertive announcements only for errors. */\nexport function Alert({\n  variant = 'default',\n  title,\n  children,\n  onDismiss,\n  className,\n  ...props\n}: AlertProps) {\n  return (\n    <div\n      role={variant === 'bad' ? 'alert' : 'status'}\n      {...props}\n      className={['alert', variant, className].filter(Boolean).join(' ')}\n    >\n      <div>\n        {title != null && <strong>{title}</strong>}\n        {children != null && <div>{children}</div>}\n      </div>\n      {onDismiss && (\n        <IconButton size=\"xs\" aria-label=\"Dismiss alert\" onClick={onDismiss}>\n          ×\n        </IconButton>\n      )}\n    </div>\n  )\n}\n",
+      "integrity": "95d688c46509f8ec7e21cd7bc454359a839b382cabf34cb3dc39c2d23443d11b"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Alert } from 'webxui/alert'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Alert title={\"Changes pending\"} variant={\"default\"}>Review the configuration before continuing.</Alert>\n  )\n}",
+      "source": "import { Alert } from '@/components/ui/alert'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Alert title={\"Changes pending\"} variant={\"default\"}>Review the configuration before continuing.</Alert>\n  )\n}"
+    }
+  ]
+}

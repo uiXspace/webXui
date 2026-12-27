@@ -1,0 +1,80 @@
+{
+  "name": "rolling-kpi-hero",
+  "title": "Inverted Hero KPI & Roll-Up",
+  "description": "Show an inverted lead metric alongside supporting metrics with rolling values.",
+  "exportName": "RollingKpiHero",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "RollingKpiHero"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "number-rollup"
+  ],
+  "tags": [
+    "data",
+    "rolling",
+    "kpi",
+    "hero"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-outer",
+    "--gap-grid",
+    "--s2",
+    "--ui-pri",
+    "--ui-pri-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "groups",
+      "type": "readonly KpiGroup[] | undefined",
+      "default": "sample",
+      "required": false
+    },
+    {
+      "name": "active",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "onActiveChange",
+      "type": "((label: string) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Metric Switcher Roll-Up"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/rolling-kpi-hero.md",
+  "source": "import { useState, type ReactNode } from 'react'\nimport { NumberRollup } from './number-rollup.js'\n\nexport interface KpiMetric {\n  label: string\n  value: number\n  detail?: ReactNode\n  format?: Intl.NumberFormatOptions\n  progress?: number\n}\n\nexport interface KpiGroup {\n  label: string\n  metrics: readonly KpiMetric[]\n}\n\nexport interface RollingKpiHeroProps {\n  groups?: readonly KpiGroup[]\n  active?: string\n  onActiveChange?: (label: string) => void\n}\n\nconst sample = [\n  {\n    label: 'Hours',\n    metrics: [\n      { label: 'Total hours', value: 1462, detail: '↗ +12%' },\n      { label: 'Best week', value: 162, detail: 'Week 11' },\n      { label: 'Latest week', value: 149, detail: 'Week 12' },\n      {\n        label: 'Hours per person',\n        value: 24.4,\n        format: { maximumFractionDigits: 1 },\n        detail: 'Weekly average',\n      },\n    ],\n  },\n  {\n    label: 'Projects',\n    metrics: [\n      { label: 'Projects shipped', value: 42, detail: '↗ +17%' },\n      { label: 'Best week', value: 8, detail: 'Week 10' },\n      { label: 'Latest week', value: 6, detail: 'Week 12' },\n      { label: 'Completion rate', value: 0.89, format: { style: 'percent' }, progress: 89 },\n    ],\n  },\n] satisfies KpiGroup[]\n\n/** Show an inverted lead metric alongside supporting metrics with rolling values. */\nexport function RollingKpiHero({ groups = sample, active, onActiveChange }: RollingKpiHeroProps) {\n  const [selection, setSelection] = useState(groups[0]?.label)\n  const group = groups.find((group) => group.label === (active ?? selection)) ?? groups[0]\n  return (\n    <section className=\"xui-kpi-strip\" aria-label=\"Key performance indicators\">\n      <div className=\"xui-kpi-options\" role=\"group\" aria-label=\"Metric group\">\n        {groups.map((groupItem) => (\n          <button\n            key={groupItem.label}\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={groupItem.label === group?.label}\n            onClick={() => {\n              setSelection(groupItem.label)\n              onActiveChange?.(groupItem.label)\n            }}\n          >\n            {groupItem.label}\n          </button>\n        ))}\n      </div>\n      <div className=\"st-kpi-grid\">\n        {group?.metrics.map((metric, index) => (\n          <article key={index} className={`st-kpi-card${index === 0 ? ' is-hero' : ''}`}>\n            <strong className=\"st-kpi-lbl\">{metric.label}</strong>\n            <div className=\"st-kpi-val\">\n              <NumberRollup value={metric.value} format={metric.format} />\n            </div>\n            {metric.detail && <div className=\"st-kpi-foot\">{metric.detail}</div>}\n            {metric.progress !== undefined && (\n              <progress aria-label={`${metric.label} progress`} max={100} value={metric.progress} />\n            )}\n          </article>\n        ))}\n      </div>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "rolling-kpi-hero.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ReactNode } from 'react'\nimport { NumberRollup } from './number-rollup.js'\n\nexport interface KpiMetric {\n  label: string\n  value: number\n  detail?: ReactNode\n  format?: Intl.NumberFormatOptions\n  progress?: number\n}\n\nexport interface KpiGroup {\n  label: string\n  metrics: readonly KpiMetric[]\n}\n\nexport interface RollingKpiHeroProps {\n  groups?: readonly KpiGroup[]\n  active?: string\n  onActiveChange?: (label: string) => void\n}\n\nconst sample = [\n  {\n    label: 'Hours',\n    metrics: [\n      { label: 'Total hours', value: 1462, detail: '↗ +12%' },\n      { label: 'Best week', value: 162, detail: 'Week 11' },\n      { label: 'Latest week', value: 149, detail: 'Week 12' },\n      {\n        label: 'Hours per person',\n        value: 24.4,\n        format: { maximumFractionDigits: 1 },\n        detail: 'Weekly average',\n      },\n    ],\n  },\n  {\n    label: 'Projects',\n    metrics: [\n      { label: 'Projects shipped', value: 42, detail: '↗ +17%' },\n      { label: 'Best week', value: 8, detail: 'Week 10' },\n      { label: 'Latest week', value: 6, detail: 'Week 12' },\n      { label: 'Completion rate', value: 0.89, format: { style: 'percent' }, progress: 89 },\n    ],\n  },\n] satisfies KpiGroup[]\n\n/** Show an inverted lead metric alongside supporting metrics with rolling values. */\nexport function RollingKpiHero({ groups = sample, active, onActiveChange }: RollingKpiHeroProps) {\n  const [selection, setSelection] = useState(groups[0]?.label)\n  const group = groups.find((group) => group.label === (active ?? selection)) ?? groups[0]\n  return (\n    <section className=\"xui-kpi-strip\" aria-label=\"Key performance indicators\">\n      <div className=\"xui-kpi-options\" role=\"group\" aria-label=\"Metric group\">\n        {groups.map((groupItem) => (\n          <button\n            key={groupItem.label}\n            type=\"button\"\n            className=\"btn btn-sm\"\n            aria-pressed={groupItem.label === group?.label}\n            onClick={() => {\n              setSelection(groupItem.label)\n              onActiveChange?.(groupItem.label)\n            }}\n          >\n            {groupItem.label}\n          </button>\n        ))}\n      </div>\n      <div className=\"st-kpi-grid\">\n        {group?.metrics.map((metric, index) => (\n          <article key={index} className={`st-kpi-card${index === 0 ? ' is-hero' : ''}`}>\n            <strong className=\"st-kpi-lbl\">{metric.label}</strong>\n            <div className=\"st-kpi-val\">\n              <NumberRollup value={metric.value} format={metric.format} />\n            </div>\n            {metric.detail && <div className=\"st-kpi-foot\">{metric.detail}</div>}\n            {metric.progress !== undefined && (\n              <progress aria-label={`${metric.label} progress`} max={100} value={metric.progress} />\n            )}\n          </article>\n        ))}\n      </div>\n    </section>\n  )\n}\n",
+      "integrity": "bbcec4505b3082faee121a9daf9d025261ded8e8beb5ab3fecab21caa43a27e7"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { RollingKpiHero } from 'webxui/rolling-kpi-hero'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <RollingKpiHero />\n  )\n}",
+      "source": "import { RollingKpiHero } from '@/components/ui/rolling-kpi-hero'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <RollingKpiHero />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "name": "pricing-flip",
+  "title": "Pricing Tier Flip",
+  "description": "Compare monthly and annual plan rates with animated value changes.",
+  "exportName": "PricingFlip",
+  "category": "data",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "PricingFlip"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "number-rollup"
+  ],
+  "tags": [
+    "data",
+    "pricing",
+    "flip"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ui-pri",
+    "--ui-pri-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "plans",
+      "type": "readonly PricingPlan[] | undefined",
+      "default": "preview",
+      "required": false
+    },
+    {
+      "name": "currency",
+      "type": "string | undefined",
+      "default": "'USD'",
+      "required": false
+    },
+    {
+      "name": "defaultAnnual",
+      "type": "boolean | undefined",
+      "default": "false",
+      "required": false
+    },
+    {
+      "name": "annual",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "onAnnualChange",
+      "type": "((annual: boolean) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Annual Toggle"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/pricing-flip.md",
+  "source": "import { useState, type ReactNode } from 'react'\nimport { NumberRollup } from './number-rollup.js'\n\nexport interface PricingPlan {\n  name: string\n  monthly: number\n  annualMonthly: number\n  description?: string\n  features?: readonly string[]\n  action?: ReactNode\n  featured?: boolean\n}\n\nexport interface PricingFlipProps {\n  plans?: readonly PricingPlan[]\n  currency?: string\n  defaultAnnual?: boolean\n  annual?: boolean\n  onAnnualChange?: (annual: boolean) => void\n}\n\nconst preview = [\n  {\n    name: 'Starter',\n    monthly: 12,\n    annualMonthly: 10,\n    features: ['One workspace', 'Community support'],\n  },\n  {\n    name: 'Studio',\n    monthly: 34,\n    annualMonthly: 28,\n    features: ['Five workspaces', 'Priority support'],\n    featured: true,\n  },\n  {\n    name: 'Team',\n    monthly: 72,\n    annualMonthly: 60,\n    features: ['Unlimited workspaces', 'Shared billing'],\n  },\n]\n\n/** Compare monthly and annual plan rates with animated value changes. */\nexport function PricingFlip({\n  plans = preview,\n  currency = 'USD',\n  defaultAnnual = false,\n  annual,\n  onAnnualChange,\n}: PricingFlipProps) {\n  const [localAnnual, setAnnual] = useState(defaultAnnual)\n  const current = annual ?? localAnnual\n  return (\n    <section className=\"xui-pricing-flip\" aria-label=\"Pricing plans\">\n      <div role=\"group\" aria-label=\"Billing interval\" className=\"xui-pricing-controls\">\n        {[false, true].map((option) => (\n          <button\n            className=\"btn btn-sm\"\n            type=\"button\"\n            key={String(option)}\n            aria-pressed={current === option}\n            onClick={() => {\n              setAnnual(option)\n              onAnnualChange?.(option)\n            }}\n          >\n            {option ? 'Annual' : 'Monthly'}\n          </button>\n        ))}\n      </div>\n      <div className=\"price-grid\">\n        {plans.map((plan) => (\n          <article className={`price-card${plan.featured ? ' featured' : ''}`} key={plan.name}>\n            <strong>{plan.name}</strong>\n            <p>\n              <NumberRollup\n                value={current ? plan.annualMonthly : plan.monthly}\n                format={{ style: 'currency', currency, maximumFractionDigits: 0 }}\n              />{' '}\n              / month\n            </p>\n            {plan.description && <p>{plan.description}</p>}\n            {plan.features && (\n              <ul>\n                {plan.features.map((feature) => (\n                  <li key={feature}>{feature}</li>\n                ))}\n              </ul>\n            )}\n            {plan.action}\n          </article>\n        ))}\n      </div>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "pricing-flip.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type ReactNode } from 'react'\nimport { NumberRollup } from './number-rollup.js'\n\nexport interface PricingPlan {\n  name: string\n  monthly: number\n  annualMonthly: number\n  description?: string\n  features?: readonly string[]\n  action?: ReactNode\n  featured?: boolean\n}\n\nexport interface PricingFlipProps {\n  plans?: readonly PricingPlan[]\n  currency?: string\n  defaultAnnual?: boolean\n  annual?: boolean\n  onAnnualChange?: (annual: boolean) => void\n}\n\nconst preview = [\n  {\n    name: 'Starter',\n    monthly: 12,\n    annualMonthly: 10,\n    features: ['One workspace', 'Community support'],\n  },\n  {\n    name: 'Studio',\n    monthly: 34,\n    annualMonthly: 28,\n    features: ['Five workspaces', 'Priority support'],\n    featured: true,\n  },\n  {\n    name: 'Team',\n    monthly: 72,\n    annualMonthly: 60,\n    features: ['Unlimited workspaces', 'Shared billing'],\n  },\n]\n\n/** Compare monthly and annual plan rates with animated value changes. */\nexport function PricingFlip({\n  plans = preview,\n  currency = 'USD',\n  defaultAnnual = false,\n  annual,\n  onAnnualChange,\n}: PricingFlipProps) {\n  const [localAnnual, setAnnual] = useState(defaultAnnual)\n  const current = annual ?? localAnnual\n  return (\n    <section className=\"xui-pricing-flip\" aria-label=\"Pricing plans\">\n      <div role=\"group\" aria-label=\"Billing interval\" className=\"xui-pricing-controls\">\n        {[false, true].map((option) => (\n          <button\n            className=\"btn btn-sm\"\n            type=\"button\"\n            key={String(option)}\n            aria-pressed={current === option}\n            onClick={() => {\n              setAnnual(option)\n              onAnnualChange?.(option)\n            }}\n          >\n            {option ? 'Annual' : 'Monthly'}\n          </button>\n        ))}\n      </div>\n      <div className=\"price-grid\">\n        {plans.map((plan) => (\n          <article className={`price-card${plan.featured ? ' featured' : ''}`} key={plan.name}>\n            <strong>{plan.name}</strong>\n            <p>\n              <NumberRollup\n                value={current ? plan.annualMonthly : plan.monthly}\n                format={{ style: 'currency', currency, maximumFractionDigits: 0 }}\n              />{' '}\n              / month\n            </p>\n            {plan.description && <p>{plan.description}</p>}\n            {plan.features && (\n              <ul>\n                {plan.features.map((feature) => (\n                  <li key={feature}>{feature}</li>\n                ))}\n              </ul>\n            )}\n            {plan.action}\n          </article>\n        ))}\n      </div>\n    </section>\n  )\n}\n",
+      "integrity": "ce31591756dff6e69197b6a33b165ba047a234fe67d13c323f614f22c9b98f17"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { PricingFlip } from 'webxui/pricing-flip'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <PricingFlip />\n  )\n}",
+      "source": "import { PricingFlip } from '@/components/ui/pricing-flip'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <PricingFlip />\n  )\n}"
+    }
+  ]
+}

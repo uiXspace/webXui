@@ -1,0 +1,143 @@
+{
+  "name": "pill-btn",
+  "title": "Tactile Pill Buttons",
+  "description": "Renders a material-styled pill with an optional loading state.",
+  "exportName": "PillButton",
+  "category": "actions",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "PillButton"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "spinner"
+  ],
+  "tags": [
+    "actions",
+    "pill",
+    "btn"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--dur-snap",
+    "--ease-spring",
+    "--m-card-bg-2",
+    "--m-ink",
+    "--m-neon-halo",
+    "--m-obsidian-bg",
+    "--m-obsidian-rim",
+    "--m-obsidian-shadow",
+    "--m-shadow-btn",
+    "--tier-1",
+    "--tier-1-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "material",
+      "type": "\"obsidian-gloss\" | \"ceramic-emboss\" | \"neon-lime\" | \"frosted-glass\" | \"recessed-ghost\" | undefined",
+      "description": "Chooses the pill's material treatment.",
+      "default": "'obsidian-gloss'",
+      "options": [
+        "obsidian-gloss",
+        "ceramic-emboss",
+        "neon-lime",
+        "frosted-glass",
+        "recessed-ghost"
+      ],
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "ButtonSize | undefined",
+      "description": "Selects a compact or enlarged pill size.",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs"
+      ],
+      "required": false
+    },
+    {
+      "name": "loading",
+      "type": "boolean | undefined",
+      "description": "Displays a spinner and prevents repeated activation.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "\"button\" | \"submit\" | \"reset\" | undefined",
+      "options": [
+        "button",
+        "submit",
+        "reset"
+      ],
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg",
+        "xs"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "All 5 Variants + Loading"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/pill-btn.md",
+  "source": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\nimport type { ButtonSize } from './button.js'\nimport { Spinner } from './spinner.js'\n\nexport interface PillButtonProps extends ComponentPropsWithoutRef<'button'> {\n  /** Chooses the pill's material treatment. */\n  material?: 'obsidian-gloss' | 'ceramic-emboss' | 'neon-lime' | 'frosted-glass' | 'recessed-ghost'\n  /** Selects a compact or enlarged pill size. */\n  size?: ButtonSize\n  /** Displays a spinner and prevents repeated activation. */\n  loading?: boolean\n}\n\n/** Renders a material-styled pill with an optional loading state. */\nexport const PillButton = forwardRef<HTMLButtonElement, PillButtonProps>(function PillButton(\n  { material = 'obsidian-gloss', size = 'md', loading, disabled, className, children, ...props },\n  ref,\n) {\n  return (\n    <button\n      {...props}\n      ref={ref}\n      type={props.type ?? 'button'}\n      disabled={disabled || loading}\n      aria-busy={loading || undefined}\n      className={[\n        'xui-pill-btn',\n        material,\n        size === 'xs' ? 'is-sm' : size !== 'md' && `is-${size}`,\n        loading && 'is-loading',\n        className,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n    >\n      {loading && <Spinner size=\"sm\" />}\n      {children}\n    </button>\n  )\n})\n",
+  "files": [
+    {
+      "path": "pill-btn.tsx",
+      "type": "registry:file",
+      "content": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\nimport type { ButtonSize } from './button.js'\nimport { Spinner } from './spinner.js'\n\nexport interface PillButtonProps extends ComponentPropsWithoutRef<'button'> {\n  /** Chooses the pill's material treatment. */\n  material?: 'obsidian-gloss' | 'ceramic-emboss' | 'neon-lime' | 'frosted-glass' | 'recessed-ghost'\n  /** Selects a compact or enlarged pill size. */\n  size?: ButtonSize\n  /** Displays a spinner and prevents repeated activation. */\n  loading?: boolean\n}\n\n/** Renders a material-styled pill with an optional loading state. */\nexport const PillButton = forwardRef<HTMLButtonElement, PillButtonProps>(function PillButton(\n  { material = 'obsidian-gloss', size = 'md', loading, disabled, className, children, ...props },\n  ref,\n) {\n  return (\n    <button\n      {...props}\n      ref={ref}\n      type={props.type ?? 'button'}\n      disabled={disabled || loading}\n      aria-busy={loading || undefined}\n      className={[\n        'xui-pill-btn',\n        material,\n        size === 'xs' ? 'is-sm' : size !== 'md' && `is-${size}`,\n        loading && 'is-loading',\n        className,\n      ]\n        .filter(Boolean)\n        .join(' ')}\n    >\n      {loading && <Spinner size=\"sm\" />}\n      {children}\n    </button>\n  )\n})\n",
+      "integrity": "ffd65a467afac0686ca7dffe26485f12030c97668d2fab5eb1dfdeaf3f9200b2"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { PillButton } from 'webxui/pill-btn'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <PillButton size={\"md\"} disabled={false}>Tactile Pill Buttons</PillButton>\n  )\n}",
+      "source": "import { PillButton } from '@/components/ui/pill-btn'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <PillButton size={\"md\"} disabled={false}>Tactile Pill Buttons</PillButton>\n  )\n}"
+    }
+  ]
+}

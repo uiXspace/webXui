@@ -1,0 +1,119 @@
+{
+  "name": "scroll-area",
+  "title": "Scroll Area",
+  "description": "Provides a named, keyboard-focusable area for scrolling overflowing content.",
+  "exportName": "ScrollArea",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "4"
+  ],
+  "exports": [
+    "ScrollArea"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "navigation",
+    "scroll",
+    "area"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--fs-body",
+    "--prog-dur",
+    "--s2",
+    "--s5",
+    "--ui-muted",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\" | \"both\" | undefined",
+      "description": "Determines which axes can overflow and be scrolled.",
+      "default": "'vertical'",
+      "options": [
+        "horizontal",
+        "vertical",
+        "both"
+      ],
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+      "description": "Sets a token-backed height for vertically scrollable content.",
+      "default": "'md'",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [
+    {
+      "property": "orientation",
+      "options": [
+        "horizontal",
+        "vertical",
+        "both"
+      ]
+    },
+    {
+      "property": "size",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "With Progress Bar"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/scroll-area.md",
+  "source": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface ScrollAreaProps extends ComponentPropsWithoutRef<'div'> {\n  /** Determines which axes can overflow and be scrolled. */\n  orientation?: 'vertical' | 'horizontal' | 'both'\n  /** Sets a token-backed height for vertically scrollable content. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\n/** Provides a named, keyboard-focusable area for scrolling overflowing content. */\nexport function ScrollArea({\n  orientation = 'vertical',\n  size = 'md',\n  className,\n  ...props\n}: ScrollAreaProps) {\n  return (\n    <div\n      tabIndex={0}\n      role=\"region\"\n      aria-label=\"Scrollable content\"\n      {...props}\n      className={['wx-scroll-area', className].filter(Boolean).join(' ')}\n      data-orientation={orientation}\n      data-size={size}\n    />\n  )\n}\n",
+  "files": [
+    {
+      "path": "scroll-area.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef } from 'react'\n\nexport interface ScrollAreaProps extends ComponentPropsWithoutRef<'div'> {\n  /** Determines which axes can overflow and be scrolled. */\n  orientation?: 'vertical' | 'horizontal' | 'both'\n  /** Sets a token-backed height for vertically scrollable content. */\n  size?: 'sm' | 'md' | 'lg'\n}\n\n/** Provides a named, keyboard-focusable area for scrolling overflowing content. */\nexport function ScrollArea({\n  orientation = 'vertical',\n  size = 'md',\n  className,\n  ...props\n}: ScrollAreaProps) {\n  return (\n    <div\n      tabIndex={0}\n      role=\"region\"\n      aria-label=\"Scrollable content\"\n      {...props}\n      className={['wx-scroll-area', className].filter(Boolean).join(' ')}\n      data-orientation={orientation}\n      data-size={size}\n    />\n  )\n}\n",
+      "integrity": "4ac1933343514fedf8d0eef73a7c4ba07bdf87e5c990a90c620675b441a8ef47"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ScrollArea } from 'webxui/scroll-area'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ScrollArea orientation={\"vertical\"} size={\"md\"}>Scroll Area</ScrollArea>\n  )\n}",
+      "source": "import { ScrollArea } from '@/components/ui/scroll-area'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ScrollArea orientation={\"vertical\"} size={\"md\"}>Scroll Area</ScrollArea>\n  )\n}"
+    }
+  ]
+}

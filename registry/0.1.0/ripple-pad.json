@@ -1,0 +1,91 @@
+{
+  "name": "ripple-pad",
+  "title": "Clamped Ripple & Burst",
+  "description": "Draw a bounded ripple or particle burst from the exact click origin.",
+  "exportName": "RipplePad",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "RipplePad"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "ripple",
+    "pad"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--s2",
+    "--ui-ink",
+    "--ui-pri-soft",
+    "--xui-burst-angle"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "'Tap the pad'",
+      "required": false
+    },
+    {
+      "name": "mode",
+      "type": "\"ripple\" | \"burst\" | undefined",
+      "default": "'ripple'",
+      "options": [
+        "ripple",
+        "burst"
+      ],
+      "required": false
+    },
+    {
+      "name": "onActivate",
+      "type": "(() => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [
+    {
+      "property": "mode",
+      "options": [
+        "ripple",
+        "burst"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "Tap / Click Burst"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/ripple-pad.md",
+  "source": "import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'\n\nexport interface RipplePadProps {\n  children?: ReactNode\n  mode?: 'ripple' | 'burst'\n  onActivate?: () => void\n}\n\n/** Draw a bounded ripple or particle burst from the exact click origin. */\nexport function RipplePad({\n  children = 'Tap the pad',\n  mode = 'ripple',\n  onActivate,\n}: RipplePadProps) {\n  const [ripples, setRipples] = useState<{ key: number; x: number; y: number }[]>([])\n  function trigger(event: MouseEvent<HTMLButtonElement>) {\n    const box = event.currentTarget.getBoundingClientRect()\n    const x = event.detail ? event.clientX - box.left : box.width / 2\n    const y = event.detail ? event.clientY - box.top : box.height / 2\n    const key = performance.now()\n    setRipples((current) => [...current.slice(-4), { key, x, y }])\n    onActivate?.()\n  }\n  return (\n    <button className=\"xui-ripple-pad\" type=\"button\" onClick={trigger}>\n      {children}\n      {ripples.map(({ key, x, y }) => (\n        <span\n          key={key}\n          aria-hidden=\"true\"\n          className={`xui-ripple-${mode}`}\n          style={{ left: x, top: y }}\n          onAnimationEnd={() => setRipples((current) => current.filter((item) => item.key !== key))}\n        >\n          {mode === 'burst' &&\n            Array.from({ length: 8 }, (_, index) => (\n              <i key={index} style={{ '--xui-burst-angle': `${index * 45}deg` } as CSSProperties} />\n            ))}\n        </span>\n      ))}\n    </button>\n  )\n}\n",
+  "files": [
+    {
+      "path": "ripple-pad.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'\n\nexport interface RipplePadProps {\n  children?: ReactNode\n  mode?: 'ripple' | 'burst'\n  onActivate?: () => void\n}\n\n/** Draw a bounded ripple or particle burst from the exact click origin. */\nexport function RipplePad({\n  children = 'Tap the pad',\n  mode = 'ripple',\n  onActivate,\n}: RipplePadProps) {\n  const [ripples, setRipples] = useState<{ key: number; x: number; y: number }[]>([])\n  function trigger(event: MouseEvent<HTMLButtonElement>) {\n    const box = event.currentTarget.getBoundingClientRect()\n    const x = event.detail ? event.clientX - box.left : box.width / 2\n    const y = event.detail ? event.clientY - box.top : box.height / 2\n    const key = performance.now()\n    setRipples((current) => [...current.slice(-4), { key, x, y }])\n    onActivate?.()\n  }\n  return (\n    <button className=\"xui-ripple-pad\" type=\"button\" onClick={trigger}>\n      {children}\n      {ripples.map(({ key, x, y }) => (\n        <span\n          key={key}\n          aria-hidden=\"true\"\n          className={`xui-ripple-${mode}`}\n          style={{ left: x, top: y }}\n          onAnimationEnd={() => setRipples((current) => current.filter((item) => item.key !== key))}\n        >\n          {mode === 'burst' &&\n            Array.from({ length: 8 }, (_, index) => (\n              <i key={index} style={{ '--xui-burst-angle': `${index * 45}deg` } as CSSProperties} />\n            ))}\n        </span>\n      ))}\n    </button>\n  )\n}\n",
+      "integrity": "190501b052a2629e405b8cbaa94dce34dc57dc215920c9ce0cccd0459b54d24f"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { RipplePad } from 'webxui/ripple-pad'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <RipplePad mode={\"ripple\"}>Clamped Ripple & Burst</RipplePad>\n  )\n}",
+      "source": "import { RipplePad } from '@/components/ui/ripple-pad'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <RipplePad mode={\"ripple\"}>Clamped Ripple & Burst</RipplePad>\n  )\n}"
+    }
+  ]
+}

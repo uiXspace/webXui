@@ -1,0 +1,98 @@
+{
+  "name": "menubar",
+  "title": "Menubar",
+  "description": "Organizes related command menus with directional keyboard navigation between triggers.",
+  "exportName": "Menubar",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Menubar"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "dropdown-menu"
+  ],
+  "tags": [
+    "navigation",
+    "menubar"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--ease-glide",
+    "--fs-label",
+    "--s2",
+    "--s4",
+    "--s5",
+    "--ui-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "menus",
+      "type": "readonly { value: string; label: ReactNode; items: readonly MenuItem[]; }[]",
+      "description": "Groups commands under the supplied menu headings.",
+      "required": true
+    },
+    {
+      "name": "onSelect",
+      "type": "((value: string, menu: string) => void) | undefined",
+      "description": "Receives an action and the menu group that contained it.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "File / Edit / View"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/menubar.md",
+  "source": "import { useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'\nimport { DropdownMenu, type MenuItem } from './dropdown-menu.js'\n\nexport interface MenubarProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onSelect'> {\n  /** Groups commands under the supplied menu headings. */\n  menus: readonly { value: string; label: ReactNode; items: readonly MenuItem[] }[]\n  /** Receives an action and the menu group that contained it. */\n  onSelect?: (value: string, menu: string) => void\n}\n\n/** Organizes related command menus with directional keyboard navigation between triggers. */\nexport function Menubar({ menus, onSelect, onKeyDown, className, ...props }: MenubarProps) {\n  const [active, setActive] = useState<number | null>(null)\n  const [focus, setFocus] = useState(0)\n  const bar = useRef<HTMLDivElement>(null)\n\n  return (\n    <div\n      role=\"menubar\"\n      aria-label=\"Main menu\"\n      {...props}\n      ref={bar}\n      className={['menubar', className].filter(Boolean).join(' ')}\n      onKeyDown={(event) => {\n        onKeyDown?.(event)\n        if (event.defaultPrevented || !menus.length) return\n        const origin = event.target as HTMLElement\n        const target =\n          origin.closest<HTMLButtonElement>('[data-menu-trigger]') ??\n          origin\n            .closest('.wx-dropdown-menu')\n            ?.querySelector<HTMLButtonElement>('[data-menu-trigger]')\n        if (!target) return\n        const index = Number(target.dataset.menuTrigger)\n        const direction = getComputedStyle(target).direction === 'rtl' ? -1 : 1\n        const candidates = {\n          ArrowLeft: (index - direction + menus.length) % menus.length,\n          ArrowRight: (index + direction + menus.length) % menus.length,\n          Home: 0,\n          End: menus.length - 1,\n        }\n        if (event.key === 'Home' || event.key === 'End') {\n          if (origin !== target) return\n        }\n        const next = candidates[event.key as keyof typeof candidates]\n        if (next === undefined) return\n        event.preventDefault()\n        setFocus(next)\n        bar.current?.querySelectorAll<HTMLButtonElement>('[data-menu-trigger]')[next]?.focus()\n        if (active !== null) setActive(next)\n      }}\n    >\n      {menus.map((menu, index) => (\n        <DropdownMenu\n          key={menu.value}\n          trigger={\n            <button\n              type=\"button\"\n              role=\"menuitem\"\n              tabIndex={index === focus ? 0 : -1}\n              className=\"menubar-trig\"\n              data-menu-trigger={index}\n              onFocus={() => setFocus(index)}\n            >\n              {menu.label}\n            </button>\n          }\n          label={typeof menu.label === 'string' ? menu.label : undefined}\n          items={menu.items}\n          open={active === index}\n          onOpenChange={(open) => setActive(open ? index : null)}\n          onSelect={(value) => onSelect?.(value, menu.value)}\n        />\n      ))}\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "menubar.tsx",
+      "type": "registry:file",
+      "content": "import { useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'\nimport { DropdownMenu, type MenuItem } from './dropdown-menu.js'\n\nexport interface MenubarProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onSelect'> {\n  /** Groups commands under the supplied menu headings. */\n  menus: readonly { value: string; label: ReactNode; items: readonly MenuItem[] }[]\n  /** Receives an action and the menu group that contained it. */\n  onSelect?: (value: string, menu: string) => void\n}\n\n/** Organizes related command menus with directional keyboard navigation between triggers. */\nexport function Menubar({ menus, onSelect, onKeyDown, className, ...props }: MenubarProps) {\n  const [active, setActive] = useState<number | null>(null)\n  const [focus, setFocus] = useState(0)\n  const bar = useRef<HTMLDivElement>(null)\n\n  return (\n    <div\n      role=\"menubar\"\n      aria-label=\"Main menu\"\n      {...props}\n      ref={bar}\n      className={['menubar', className].filter(Boolean).join(' ')}\n      onKeyDown={(event) => {\n        onKeyDown?.(event)\n        if (event.defaultPrevented || !menus.length) return\n        const origin = event.target as HTMLElement\n        const target =\n          origin.closest<HTMLButtonElement>('[data-menu-trigger]') ??\n          origin\n            .closest('.wx-dropdown-menu')\n            ?.querySelector<HTMLButtonElement>('[data-menu-trigger]')\n        if (!target) return\n        const index = Number(target.dataset.menuTrigger)\n        const direction = getComputedStyle(target).direction === 'rtl' ? -1 : 1\n        const candidates = {\n          ArrowLeft: (index - direction + menus.length) % menus.length,\n          ArrowRight: (index + direction + menus.length) % menus.length,\n          Home: 0,\n          End: menus.length - 1,\n        }\n        if (event.key === 'Home' || event.key === 'End') {\n          if (origin !== target) return\n        }\n        const next = candidates[event.key as keyof typeof candidates]\n        if (next === undefined) return\n        event.preventDefault()\n        setFocus(next)\n        bar.current?.querySelectorAll<HTMLButtonElement>('[data-menu-trigger]')[next]?.focus()\n        if (active !== null) setActive(next)\n      }}\n    >\n      {menus.map((menu, index) => (\n        <DropdownMenu\n          key={menu.value}\n          trigger={\n            <button\n              type=\"button\"\n              role=\"menuitem\"\n              tabIndex={index === focus ? 0 : -1}\n              className=\"menubar-trig\"\n              data-menu-trigger={index}\n              onFocus={() => setFocus(index)}\n            >\n              {menu.label}\n            </button>\n          }\n          label={typeof menu.label === 'string' ? menu.label : undefined}\n          items={menu.items}\n          open={active === index}\n          onOpenChange={(open) => setActive(open ? index : null)}\n          onSelect={(value) => onSelect?.(value, menu.value)}\n        />\n      ))}\n    </div>\n  )\n}\n",
+      "integrity": "f1979d8fa95617994167d1d411f55877680d741d7e377a6f92b5ba46aee0dea0"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Menubar } from 'webxui/menubar'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Menubar menus={[{\"value\":\"file\",\"label\":\"File\",\"items\":[{\"value\":\"edit\",\"label\":\"Edit project\"},{\"value\":\"duplicate\",\"label\":\"Duplicate\",\"shortcut\":\"⌘D\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]},{\"value\":\"edit\",\"label\":\"Edit\",\"items\":[{\"value\":\"duplicate\",\"label\":\"Duplicate\",\"shortcut\":\"⌘D\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]}]} />\n  )\n}",
+      "source": "import { Menubar } from '@/components/ui/menubar'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Menubar menus={[{\"value\":\"file\",\"label\":\"File\",\"items\":[{\"value\":\"edit\",\"label\":\"Edit project\"},{\"value\":\"duplicate\",\"label\":\"Duplicate\",\"shortcut\":\"⌘D\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]},{\"value\":\"edit\",\"label\":\"Edit\",\"items\":[{\"value\":\"duplicate\",\"label\":\"Duplicate\",\"shortcut\":\"⌘D\"},{\"value\":\"archive\",\"label\":\"Archive\",\"disabled\":true}]}]} />\n  )\n}"
+    }
+  ]
+}

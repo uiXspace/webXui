@@ -1,0 +1,86 @@
+{
+  "name": "attachment",
+  "title": "Attachment",
+  "description": "A scroll-snap queue for user files and their live transfer status.",
+  "exportName": "Attachment",
+  "category": "ai",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "4"
+  ],
+  "exports": [
+    "Attachment"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "ai",
+    "attachment"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ctl-r",
+    "--ease-glide",
+    "--fs-caption",
+    "--prog-dur",
+    "--s2",
+    "--s4",
+    "--s5",
+    "--ui-bad",
+    "--ui-bad-ink",
+    "--ui-bad-on",
+    "--ui-bad-soft",
+    "--ui-ink",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "files",
+      "type": "readonly AttachmentItem[] | undefined",
+      "default": "previewFiles",
+      "required": false
+    },
+    {
+      "name": "onRetry",
+      "type": "((file: AttachmentItem) => void) | undefined",
+      "required": false
+    },
+    {
+      "name": "onRemove",
+      "type": "((file: AttachmentItem) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Live Upload Queue"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/attachment.md",
+  "source": "import type { ReactNode } from 'react'\n\nexport interface AttachmentItem {\n  id: string\n  name: string\n  details?: string\n  icon?: ReactNode\n  status?: 'done' | 'uploading' | 'processing' | 'error'\n  progress?: number\n}\n\nexport interface AttachmentProps {\n  files?: readonly AttachmentItem[]\n  onRetry?: (file: AttachmentItem) => void\n  onRemove?: (file: AttachmentItem) => void\n}\n\nconst previewFiles: readonly AttachmentItem[] = [\n  { id: 'summary', name: 'summary.md', details: '24 KB', status: 'done' },\n  { id: 'report', name: 'report.csv', progress: 65, status: 'uploading' },\n  { id: 'design', name: 'design.png', status: 'processing' },\n  { id: 'notes', name: 'notes.txt', status: 'error' },\n]\n\n/** A scroll-snap queue for user files and their live transfer status. */\nexport function Attachment({ files = previewFiles, onRetry, onRemove }: AttachmentProps) {\n  return (\n    <ul className=\"att-group xui-attachment\" aria-label=\"Attachments\" tabIndex={0}>\n      {files.map((file) => (\n        <li key={file.id} className={`att-card${file.status === 'error' ? ' is-error' : ''}`}>\n          <span className=\"att-media\" aria-hidden=\"true\">\n            {file.icon ?? file.name.split('.').at(-1)?.slice(0, 3).toUpperCase() ?? 'FILE'}\n          </span>\n          <div className=\"xui-attachment-body\">\n            <strong title={file.name}>{file.name}</strong>\n            <span>\n              {file.status === 'error' ? 'Upload failed' : (file.details ?? file.status ?? 'done')}\n            </span>\n            {file.status === 'uploading' && (\n              <progress aria-label={`Uploading ${file.name}`} max={100} value={file.progress} />\n            )}\n            {file.status === 'error' && onRetry && (\n              <button type=\"button\" className=\"btn btn-sm\" onClick={() => onRetry(file)}>\n                Retry\n              </button>\n            )}\n          </div>\n          {onRemove && (\n            <button\n              type=\"button\"\n              className=\"btn btn-sm\"\n              aria-label={`Remove ${file.name}`}\n              onClick={() => onRemove(file)}\n            >\n              ×\n            </button>\n          )}\n        </li>\n      ))}\n    </ul>\n  )\n}\n",
+  "files": [
+    {
+      "path": "attachment.tsx",
+      "type": "registry:file",
+      "content": "import type { ReactNode } from 'react'\n\nexport interface AttachmentItem {\n  id: string\n  name: string\n  details?: string\n  icon?: ReactNode\n  status?: 'done' | 'uploading' | 'processing' | 'error'\n  progress?: number\n}\n\nexport interface AttachmentProps {\n  files?: readonly AttachmentItem[]\n  onRetry?: (file: AttachmentItem) => void\n  onRemove?: (file: AttachmentItem) => void\n}\n\nconst previewFiles: readonly AttachmentItem[] = [\n  { id: 'summary', name: 'summary.md', details: '24 KB', status: 'done' },\n  { id: 'report', name: 'report.csv', progress: 65, status: 'uploading' },\n  { id: 'design', name: 'design.png', status: 'processing' },\n  { id: 'notes', name: 'notes.txt', status: 'error' },\n]\n\n/** A scroll-snap queue for user files and their live transfer status. */\nexport function Attachment({ files = previewFiles, onRetry, onRemove }: AttachmentProps) {\n  return (\n    <ul className=\"att-group xui-attachment\" aria-label=\"Attachments\" tabIndex={0}>\n      {files.map((file) => (\n        <li key={file.id} className={`att-card${file.status === 'error' ? ' is-error' : ''}`}>\n          <span className=\"att-media\" aria-hidden=\"true\">\n            {file.icon ?? file.name.split('.').at(-1)?.slice(0, 3).toUpperCase() ?? 'FILE'}\n          </span>\n          <div className=\"xui-attachment-body\">\n            <strong title={file.name}>{file.name}</strong>\n            <span>\n              {file.status === 'error' ? 'Upload failed' : (file.details ?? file.status ?? 'done')}\n            </span>\n            {file.status === 'uploading' && (\n              <progress aria-label={`Uploading ${file.name}`} max={100} value={file.progress} />\n            )}\n            {file.status === 'error' && onRetry && (\n              <button type=\"button\" className=\"btn btn-sm\" onClick={() => onRetry(file)}>\n                Retry\n              </button>\n            )}\n          </div>\n          {onRemove && (\n            <button\n              type=\"button\"\n              className=\"btn btn-sm\"\n              aria-label={`Remove ${file.name}`}\n              onClick={() => onRemove(file)}\n            >\n              ×\n            </button>\n          )}\n        </li>\n      ))}\n    </ul>\n  )\n}\n",
+      "integrity": "5af89ae45b808756795d9b5b457ce60b24bc03641b0503a8a5b7c5e165b1261f"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Attachment } from 'webxui/attachment'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Attachment />\n  )\n}",
+      "source": "import { Attachment } from '@/components/ui/attachment'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Attachment />\n  )\n}"
+    }
+  ]
+}

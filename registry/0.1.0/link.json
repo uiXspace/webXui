@@ -1,0 +1,70 @@
+{
+  "name": "link",
+  "title": "Link",
+  "description": "Provides themed styling for a semantic hyperlink.",
+  "exportName": "Link",
+  "category": "primitives",
+  "type": "registry:ui",
+  "tiers": [],
+  "exports": [
+    "Link"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "typography"
+  ],
+  "tags": [
+    "primitives",
+    "link"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "string | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Give links a descriptive destination name and retain visible keyboard focus."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/link.md",
+  "source": "export { Link } from './typography.js'\n",
+  "files": [
+    {
+      "path": "link.ts",
+      "type": "registry:file",
+      "content": "export { Link } from './typography.js'\n",
+      "integrity": "cadc40516092da31e4f0df693f4fd59b4e07f2df6e4376d52676a4ecd8c14146"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Link } from 'webxui/link'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Link href={\"#components/actions\"}>Browse the component catalogue</Link>\n  )\n}",
+      "source": "import { Link } from '@/components/ui/link'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Link href={\"#components/actions\"}>Browse the component catalogue</Link>\n  )\n}"
+    }
+  ]
+}

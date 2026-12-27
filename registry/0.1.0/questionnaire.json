@@ -1,0 +1,107 @@
+{
+  "name": "questionnaire",
+  "title": "Questionnaire",
+  "description": "Step through single-choice, multiple-choice, or text questions with Back and Skip.",
+  "exportName": "Questionnaire",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "2"
+  ],
+  "exports": [
+    "Questionnaire"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "checkbox",
+    "inline",
+    "radio-group",
+    "stack",
+    "textarea",
+    "typography"
+  ],
+  "tags": [
+    "forms",
+    "questionnaire"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--dur-snap",
+    "--fs-body",
+    "--s2",
+    "--ui-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Project questionnaire'",
+      "required": false
+    },
+    {
+      "name": "questions",
+      "type": "readonly Question[] | undefined",
+      "default": "sample",
+      "required": false
+    },
+    {
+      "name": "variant",
+      "type": "\"compact\" | \"wizard\" | undefined",
+      "default": "'wizard'",
+      "options": [
+        "compact",
+        "wizard"
+      ],
+      "required": false
+    },
+    {
+      "name": "onComplete",
+      "type": "((answers: Readonly<Record<string, Answer>>) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [
+    {
+      "property": "variant",
+      "options": [
+        "compact",
+        "wizard"
+      ]
+    }
+  ],
+  "referenceVariants": [
+    "3-Step Onboarding",
+    "Quick Feedback"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/questionnaire.md",
+  "source": "import { useEffect, useId, useRef, useState } from 'react'\nimport { Button } from './button.js'\nimport { Checkbox } from './checkbox.js'\nimport { Inline } from './inline.js'\nimport { RadioGroup } from './radio-group.js'\nimport { Stack } from './stack.js'\nimport { Textarea } from './textarea.js'\nimport { Heading, Label, Text } from './typography.js'\n\nexport type Answer = string | readonly string[] | null\nexport type Question = {\n  id: string\n  prompt: string\n  required?: boolean\n} & (\n  | { type: 'text'; placeholder?: string }\n  | { type: 'single' | 'multiple'; choices: readonly { value: string; label: string }[] }\n)\nconst sample: Question[] = [\n  {\n    id: 'role',\n    prompt: 'What are you working on?',\n    type: 'single',\n    required: true,\n    choices: [\n      { value: 'application', label: 'An application' },\n      { value: 'library', label: 'A design system' },\n      { value: 'prototype', label: 'A prototype' },\n    ],\n  },\n  {\n    id: 'focus',\n    prompt: 'Which components do you need?',\n    type: 'multiple',\n    choices: [\n      { value: 'forms', label: 'Forms' },\n      { value: 'charts', label: 'Charts' },\n      { value: 'navigation', label: 'Navigation' },\n    ],\n  },\n  { id: 'details', prompt: 'What else should we know?', type: 'text', placeholder: 'Add a note' },\n]\n\n/** Step through single-choice, multiple-choice, or text questions with Back and Skip. */\nexport function Questionnaire({\n  title = 'Project questionnaire',\n  questions = sample,\n  variant = 'wizard',\n  onComplete,\n}: {\n  title?: string\n  questions?: readonly Question[]\n  variant?: 'wizard' | 'compact'\n  onComplete?: (answers: Readonly<Record<string, Answer>>) => void\n}) {\n  const id = useId()\n  const heading = useRef<HTMLHeadingElement>(null)\n  const initiated = useRef(false)\n  const [step, setStep] = useState(0)\n  const [answers, setAnswers] = useState<Record<string, Answer>>({})\n  const question = questions[step]\n  const answer = question && answers[question.id]\n  const empty = typeof answer === 'string' ? !answer.trim() : !answer?.length\n  useEffect(() => {\n    if (initiated.current) heading.current?.focus()\n  }, [step])\n  function advance(skip: boolean) {\n    if (!question) return\n    initiated.current = true\n    const next = skip ? { ...answers, [question.id]: null } : answers\n    if (skip) setAnswers(next)\n    if (step + 1 === questions.length) onComplete?.(next)\n    setStep(step + 1)\n  }\n  function change(value: Answer) {\n    if (question) setAnswers((current) => ({ ...current, [question.id]: value }))\n  }\n  return (\n    <Stack\n      as=\"section\"\n      className={`wx-questionnaire wx-questionnaire-${variant}`}\n      aria-label={title}\n    >\n      <Inline justify=\"between\" className=\"q-head\">\n        <Text variant=\"label\">{title}</Text>\n        {question && (\n          <Text variant=\"caption\" tone=\"muted\">\n            {step + 1} of {questions.length}\n          </Text>\n        )}\n      </Inline>\n      <Stack gap=\"sm\" className=\"wx-questionnaire-body\">\n        <h3 ref={heading} id={id + '-heading'} tabIndex={-1} className=\"wx-heading\">\n          {question?.prompt ?? (questions.length ? 'Questionnaire complete' : 'No questions')}\n        </h3>\n        {question?.type === 'single' && (\n          <RadioGroup\n            options={question.choices}\n            value={typeof answer === 'string' ? answer : ''}\n            onValueChange={change}\n            name={id + '-choice'}\n            aria-labelledby={id + '-heading'}\n          />\n        )}\n        {question?.type === 'multiple' && (\n          <Stack role=\"group\" aria-labelledby={id + '-heading'} gap=\"xs\">\n            {question.choices.map(({ value, label }) => {\n              const selected = Array.isArray(answer) ? answer : []\n              return (\n                <Checkbox\n                  label={label}\n                  key={value}\n                  checked={selected.includes(value)}\n                  onChange={(event) => {\n                    change(\n                      event.currentTarget.checked\n                        ? [...selected, value]\n                        : selected.filter((option) => option !== value),\n                    )\n                  }}\n                />\n              )\n            })}\n          </Stack>\n        )}\n        {question?.type === 'text' && (\n          <Stack gap=\"xs\">\n            <Label htmlFor={id + '-answer'}>Your response</Label>\n            <Textarea\n              id={id + '-answer'}\n              placeholder={question.placeholder}\n              rows={3}\n              value={typeof answer === 'string' ? answer : ''}\n              onChange={(event) => change(event.currentTarget.value)}\n            />\n          </Stack>\n        )}\n        {!question && questions.length > 0 && (\n          <Heading level={4}>Responses saved for this session</Heading>\n        )}\n      </Stack>\n      <Inline className=\"q-foot\" justify=\"between\" wrap>\n        <Button\n          variant=\"ghost\"\n          disabled={step === 0}\n          onClick={() => {\n            initiated.current = true\n            setStep(Math.max(0, Math.min(step - 1, questions.length - 1)))\n          }}\n        >\n          Back\n        </Button>\n        {question && (\n          <Inline>\n            {!question.required && (\n              <Button variant=\"soft\" onClick={() => advance(true)}>\n                Skip\n              </Button>\n            )}\n            <Button disabled={question.required && empty} onClick={() => advance(false)}>\n              {step === questions.length - 1 ? 'Finish' : 'Next'}\n            </Button>\n          </Inline>\n        )}\n      </Inline>\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "questionnaire.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useId, useRef, useState } from 'react'\nimport { Button } from './button.js'\nimport { Checkbox } from './checkbox.js'\nimport { Inline } from './inline.js'\nimport { RadioGroup } from './radio-group.js'\nimport { Stack } from './stack.js'\nimport { Textarea } from './textarea.js'\nimport { Heading, Label, Text } from './typography.js'\n\nexport type Answer = string | readonly string[] | null\nexport type Question = {\n  id: string\n  prompt: string\n  required?: boolean\n} & (\n  | { type: 'text'; placeholder?: string }\n  | { type: 'single' | 'multiple'; choices: readonly { value: string; label: string }[] }\n)\nconst sample: Question[] = [\n  {\n    id: 'role',\n    prompt: 'What are you working on?',\n    type: 'single',\n    required: true,\n    choices: [\n      { value: 'application', label: 'An application' },\n      { value: 'library', label: 'A design system' },\n      { value: 'prototype', label: 'A prototype' },\n    ],\n  },\n  {\n    id: 'focus',\n    prompt: 'Which components do you need?',\n    type: 'multiple',\n    choices: [\n      { value: 'forms', label: 'Forms' },\n      { value: 'charts', label: 'Charts' },\n      { value: 'navigation', label: 'Navigation' },\n    ],\n  },\n  { id: 'details', prompt: 'What else should we know?', type: 'text', placeholder: 'Add a note' },\n]\n\n/** Step through single-choice, multiple-choice, or text questions with Back and Skip. */\nexport function Questionnaire({\n  title = 'Project questionnaire',\n  questions = sample,\n  variant = 'wizard',\n  onComplete,\n}: {\n  title?: string\n  questions?: readonly Question[]\n  variant?: 'wizard' | 'compact'\n  onComplete?: (answers: Readonly<Record<string, Answer>>) => void\n}) {\n  const id = useId()\n  const heading = useRef<HTMLHeadingElement>(null)\n  const initiated = useRef(false)\n  const [step, setStep] = useState(0)\n  const [answers, setAnswers] = useState<Record<string, Answer>>({})\n  const question = questions[step]\n  const answer = question && answers[question.id]\n  const empty = typeof answer === 'string' ? !answer.trim() : !answer?.length\n  useEffect(() => {\n    if (initiated.current) heading.current?.focus()\n  }, [step])\n  function advance(skip: boolean) {\n    if (!question) return\n    initiated.current = true\n    const next = skip ? { ...answers, [question.id]: null } : answers\n    if (skip) setAnswers(next)\n    if (step + 1 === questions.length) onComplete?.(next)\n    setStep(step + 1)\n  }\n  function change(value: Answer) {\n    if (question) setAnswers((current) => ({ ...current, [question.id]: value }))\n  }\n  return (\n    <Stack\n      as=\"section\"\n      className={`wx-questionnaire wx-questionnaire-${variant}`}\n      aria-label={title}\n    >\n      <Inline justify=\"between\" className=\"q-head\">\n        <Text variant=\"label\">{title}</Text>\n        {question && (\n          <Text variant=\"caption\" tone=\"muted\">\n            {step + 1} of {questions.length}\n          </Text>\n        )}\n      </Inline>\n      <Stack gap=\"sm\" className=\"wx-questionnaire-body\">\n        <h3 ref={heading} id={id + '-heading'} tabIndex={-1} className=\"wx-heading\">\n          {question?.prompt ?? (questions.length ? 'Questionnaire complete' : 'No questions')}\n        </h3>\n        {question?.type === 'single' && (\n          <RadioGroup\n            options={question.choices}\n            value={typeof answer === 'string' ? answer : ''}\n            onValueChange={change}\n            name={id + '-choice'}\n            aria-labelledby={id + '-heading'}\n          />\n        )}\n        {question?.type === 'multiple' && (\n          <Stack role=\"group\" aria-labelledby={id + '-heading'} gap=\"xs\">\n            {question.choices.map(({ value, label }) => {\n              const selected = Array.isArray(answer) ? answer : []\n              return (\n                <Checkbox\n                  label={label}\n                  key={value}\n                  checked={selected.includes(value)}\n                  onChange={(event) => {\n                    change(\n                      event.currentTarget.checked\n                        ? [...selected, value]\n                        : selected.filter((option) => option !== value),\n                    )\n                  }}\n                />\n              )\n            })}\n          </Stack>\n        )}\n        {question?.type === 'text' && (\n          <Stack gap=\"xs\">\n            <Label htmlFor={id + '-answer'}>Your response</Label>\n            <Textarea\n              id={id + '-answer'}\n              placeholder={question.placeholder}\n              rows={3}\n              value={typeof answer === 'string' ? answer : ''}\n              onChange={(event) => change(event.currentTarget.value)}\n            />\n          </Stack>\n        )}\n        {!question && questions.length > 0 && (\n          <Heading level={4}>Responses saved for this session</Heading>\n        )}\n      </Stack>\n      <Inline className=\"q-foot\" justify=\"between\" wrap>\n        <Button\n          variant=\"ghost\"\n          disabled={step === 0}\n          onClick={() => {\n            initiated.current = true\n            setStep(Math.max(0, Math.min(step - 1, questions.length - 1)))\n          }}\n        >\n          Back\n        </Button>\n        {question && (\n          <Inline>\n            {!question.required && (\n              <Button variant=\"soft\" onClick={() => advance(true)}>\n                Skip\n              </Button>\n            )}\n            <Button disabled={question.required && empty} onClick={() => advance(false)}>\n              {step === questions.length - 1 ? 'Finish' : 'Next'}\n            </Button>\n          </Inline>\n        )}\n      </Inline>\n    </Stack>\n  )\n}\n",
+      "integrity": "76d54fa78ca48d1eeec631d50d79489c89131e6ffd10a8d8ced4bea999d95fd0"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Questionnaire } from 'webxui/questionnaire'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Questionnaire variant={\"wizard\"} />\n  )\n}",
+      "source": "import { Questionnaire } from '@/components/ui/questionnaire'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Questionnaire variant={\"wizard\"} />\n  )\n}"
+    }
+  ]
+}

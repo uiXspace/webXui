@@ -1,0 +1,71 @@
+{
+  "name": "persona-stress-test",
+  "title": "Persona Accessibility & i18n Stress Test",
+  "description": "Exercise shared checkout controls under text scaling, localization, and high contrast.",
+  "exportName": "PersonaStressTest",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "4"
+  ],
+  "exports": [
+    "PersonaStressTest"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button",
+    "input",
+    "stack",
+    "tabs",
+    "typography"
+  ],
+  "tags": [
+    "forms",
+    "persona",
+    "stress",
+    "test"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ui-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "type": "string | undefined",
+      "default": "'Persona stress test'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Multi-Profile QA Card"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/persona-stress-test.md",
+  "source": "import { useId, useState } from 'react'\nimport { Button } from './button.js'\nimport { Input } from './input.js'\nimport { Stack } from './stack.js'\nimport { Tabs } from './tabs.js'\nimport { Heading, Label, Text } from './typography.js'\n\ntype Persona = 'default' | 'grace' | 'ravi' | 'felipe'\nconst personas: { value: Persona; label: string }[] = [\n  { value: 'default', label: 'Default' },\n  { value: 'grace', label: 'Grace · 200%' },\n  { value: 'ravi', label: 'Ravi · हिंदी' },\n  { value: 'felipe', label: 'Felipe · Contrast' },\n]\nconst english = {\n  title: 'Checkout preview',\n  email: 'Email for the receipt',\n  address: 'Delivery address',\n  submit: 'Confirm order',\n  status: 'The sample order was confirmed.',\n}\nconst hindi = {\n  title: 'खरीदारी पूरी करने का पूर्वावलोकन',\n  email: 'रसीद भेजने के लिए ईमेल पता',\n  address: 'सामान पहुँचाने का पूरा पता',\n  submit: 'अपने ऑर्डर की पुष्टि करें',\n  status: 'नमूने के ऑर्डर की पुष्टि हो गई है।',\n}\n\n/** Exercise shared checkout controls under text scaling, localization, and high contrast. */\nexport function PersonaStressTest({ title = 'Persona stress test' }: { title?: string }) {\n  const id = useId()\n  const [persona, setPersona] = useState<Persona>('default')\n  const [saved, setSaved] = useState(false)\n  const locale = persona === 'ravi' ? 'hi' : 'en'\n  const copy = locale === 'hi' ? hindi : english\n  return (\n    <Stack as=\"section\" gap=\"md\">\n      <Heading level={3}>{title}</Heading>\n      <Tabs\n        items={personas}\n        value={persona}\n        label=\"Persona\"\n        variant=\"pill\"\n        onValueChange={(value) => {\n          setPersona(value as Persona)\n          setSaved(false)\n        }}\n      />\n      <Stack\n        as=\"form\"\n        className=\"card-box wx-persona\"\n        data-persona={persona}\n        lang={locale}\n        gap=\"md\"\n        onSubmit={(event) => {\n          event.preventDefault()\n          setSaved(true)\n        }}\n        onChange={() => setSaved(false)}\n      >\n        <Heading level={4}>{copy.title}</Heading>\n        <Label htmlFor={id + '-email'}>{copy.email}</Label>\n        <Input id={id + '-email'} type=\"email\" name=\"email\" required autoComplete=\"email\" />\n        <Label htmlFor={id + '-address'}>{copy.address}</Label>\n        <Input id={id + '-address'} name=\"address\" required autoComplete=\"street-address\" />\n        <Button type=\"submit\">{copy.submit}</Button>\n        {saved && <Text role=\"status\">{copy.status}</Text>}\n      </Stack>\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "persona-stress-test.tsx",
+      "type": "registry:file",
+      "content": "import { useId, useState } from 'react'\nimport { Button } from './button.js'\nimport { Input } from './input.js'\nimport { Stack } from './stack.js'\nimport { Tabs } from './tabs.js'\nimport { Heading, Label, Text } from './typography.js'\n\ntype Persona = 'default' | 'grace' | 'ravi' | 'felipe'\nconst personas: { value: Persona; label: string }[] = [\n  { value: 'default', label: 'Default' },\n  { value: 'grace', label: 'Grace · 200%' },\n  { value: 'ravi', label: 'Ravi · हिंदी' },\n  { value: 'felipe', label: 'Felipe · Contrast' },\n]\nconst english = {\n  title: 'Checkout preview',\n  email: 'Email for the receipt',\n  address: 'Delivery address',\n  submit: 'Confirm order',\n  status: 'The sample order was confirmed.',\n}\nconst hindi = {\n  title: 'खरीदारी पूरी करने का पूर्वावलोकन',\n  email: 'रसीद भेजने के लिए ईमेल पता',\n  address: 'सामान पहुँचाने का पूरा पता',\n  submit: 'अपने ऑर्डर की पुष्टि करें',\n  status: 'नमूने के ऑर्डर की पुष्टि हो गई है।',\n}\n\n/** Exercise shared checkout controls under text scaling, localization, and high contrast. */\nexport function PersonaStressTest({ title = 'Persona stress test' }: { title?: string }) {\n  const id = useId()\n  const [persona, setPersona] = useState<Persona>('default')\n  const [saved, setSaved] = useState(false)\n  const locale = persona === 'ravi' ? 'hi' : 'en'\n  const copy = locale === 'hi' ? hindi : english\n  return (\n    <Stack as=\"section\" gap=\"md\">\n      <Heading level={3}>{title}</Heading>\n      <Tabs\n        items={personas}\n        value={persona}\n        label=\"Persona\"\n        variant=\"pill\"\n        onValueChange={(value) => {\n          setPersona(value as Persona)\n          setSaved(false)\n        }}\n      />\n      <Stack\n        as=\"form\"\n        className=\"card-box wx-persona\"\n        data-persona={persona}\n        lang={locale}\n        gap=\"md\"\n        onSubmit={(event) => {\n          event.preventDefault()\n          setSaved(true)\n        }}\n        onChange={() => setSaved(false)}\n      >\n        <Heading level={4}>{copy.title}</Heading>\n        <Label htmlFor={id + '-email'}>{copy.email}</Label>\n        <Input id={id + '-email'} type=\"email\" name=\"email\" required autoComplete=\"email\" />\n        <Label htmlFor={id + '-address'}>{copy.address}</Label>\n        <Input id={id + '-address'} name=\"address\" required autoComplete=\"street-address\" />\n        <Button type=\"submit\">{copy.submit}</Button>\n        {saved && <Text role=\"status\">{copy.status}</Text>}\n      </Stack>\n    </Stack>\n  )\n}\n",
+      "integrity": "2b00f37ae7de91c3872387939fa285d17369c864ea3114008b64eab7232365d7"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { PersonaStressTest } from 'webxui/persona-stress-test'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <PersonaStressTest />\n  )\n}",
+      "source": "import { PersonaStressTest } from '@/components/ui/persona-stress-test'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <PersonaStressTest />\n  )\n}"
+    }
+  ]
+}

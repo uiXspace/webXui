@@ -1,0 +1,151 @@
+{
+  "name": "drawer",
+  "title": "Drawer",
+  "description": "Opens a modal panel anchored to an edge of the viewport.",
+  "exportName": "Drawer",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "4"
+  ],
+  "exports": [
+    "Drawer"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "dialog"
+  ],
+  "tags": [
+    "overlays",
+    "drawer"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--dur-glide",
+    "--ease-glide",
+    "--s2",
+    "--s4",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "side",
+      "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | undefined",
+      "description": "Places the drawer against the requested viewport edge.",
+      "default": "'right'",
+      "options": [
+        "left",
+        "right",
+        "top",
+        "bottom"
+      ],
+      "required": false
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "description": "Supplies the accessible dialog title.",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "description": "Supplies optional instructions or context.",
+      "required": false
+    },
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "description": "Supplies the button that opens the dialog.",
+      "required": false
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "description": "Adds a footer of dialog actions.",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean | undefined",
+      "description": "Sets visibility in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean | undefined",
+      "description": "Sets initial visibility in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void) | undefined",
+      "description": "Receives requests to open or close the dialog.",
+      "required": false
+    },
+    {
+      "name": "dismissOutside",
+      "type": "boolean | undefined",
+      "description": "Closes the dialog when a pointer clicks the backdrop.",
+      "required": false
+    },
+    {
+      "name": "showClose",
+      "type": "boolean | undefined",
+      "description": "Shows the standard close button in the header.",
+      "required": false
+    },
+    {
+      "name": "initialFocusRef",
+      "type": "RefObject<HTMLElement | null> | undefined",
+      "description": "Focuses a specific element inside the dialog after opening.",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Give the dialog a descriptive title. Keep focusable actions inside the dialog and support Escape dismissal."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "All 4 Edges"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/drawer.md",
+  "source": "import { Dialog, type DialogProps } from './dialog.js'\n\nexport interface DrawerProps extends DialogProps {\n  /** Places the drawer against the requested viewport edge. */\n  side?: 'left' | 'right' | 'top' | 'bottom'\n}\n\n/** Opens a modal panel anchored to an edge of the viewport. */\nexport function Drawer({ side = 'right', ...props }: DrawerProps) {\n  return <Dialog {...props} data-position={side} />\n}\n",
+  "files": [
+    {
+      "path": "drawer.tsx",
+      "type": "registry:file",
+      "content": "import { Dialog, type DialogProps } from './dialog.js'\n\nexport interface DrawerProps extends DialogProps {\n  /** Places the drawer against the requested viewport edge. */\n  side?: 'left' | 'right' | 'top' | 'bottom'\n}\n\n/** Opens a modal panel anchored to an edge of the viewport. */\nexport function Drawer({ side = 'right', ...props }: DrawerProps) {\n  return <Dialog {...props} data-position={side} />\n}\n",
+      "integrity": "ae934f24ba42f9170cf3dce90b597e18edaed4701291aa8f0909f8553e6ff793"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Drawer } from 'webxui/drawer'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Drawer title={\"Review activity\"} trigger={\"Open drawer\"}>Review the latest changes in this drawer.</Drawer>\n  )\n}",
+      "source": "import { Drawer } from '@/components/ui/drawer'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Drawer title={\"Review activity\"} trigger={\"Open drawer\"}>Review the latest changes in this drawer.</Drawer>\n  )\n}"
+    }
+  ]
+}

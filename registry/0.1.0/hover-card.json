@@ -1,0 +1,99 @@
+{
+  "name": "hover-card",
+  "title": "Hover Card",
+  "description": "Previews related content on hover or focus and keeps the preview reachable by keyboard.",
+  "exportName": "HoverCard",
+  "category": "overlays",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "4"
+  ],
+  "exports": [
+    "HoverCard"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "popover"
+  ],
+  "tags": [
+    "overlays",
+    "hover",
+    "card"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--av-ring",
+    "--card-r-inner",
+    "--ease-glide",
+    "--fs-caption",
+    "--fs-label",
+    "--s2",
+    "--s3",
+    "--s5",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-pri-soft",
+    "--ui-pri-soft-ink",
+    "--ui-shadow-float"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "trigger",
+      "type": "ReactNode",
+      "description": "Supplies the focusable anchor.",
+      "required": true
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "description": "Supplies the supplementary preview.",
+      "required": true
+    },
+    {
+      "name": "label",
+      "type": "string | undefined",
+      "description": "Names the preview panel.",
+      "default": "'Preview'",
+      "required": false
+    },
+    {
+      "name": "delay",
+      "type": "number | undefined",
+      "description": "Sets the time in milliseconds before pointer hover reveals the card.",
+      "default": "250",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Use the label property to identify this component in context."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Package Preview"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/hover-card.md",
+  "source": "import { useEffect, useRef, useState, type ReactNode } from 'react'\nimport { Popover } from './popover.js'\n\nexport interface HoverCardProps {\n  /** Supplies the focusable anchor. */\n  trigger: ReactNode\n  /** Supplies the supplementary preview. */\n  children: ReactNode\n  /** Names the preview panel. */\n  label?: string\n  /** Sets the time in milliseconds before pointer hover reveals the card. */\n  delay?: number\n}\n\n/** Previews related content on hover or focus and keeps the preview reachable by keyboard. */\nexport function HoverCard({ trigger, children, delay = 250, label = 'Preview' }: HoverCardProps) {\n  const [open, setOpen] = useState(false)\n  const timer = useRef<number | undefined>(undefined)\n\n  function cancel() {\n    if (timer.current !== undefined) window.clearTimeout(timer.current)\n  }\n\n  function defer(next: boolean) {\n    cancel()\n    timer.current = window.setTimeout(() => setOpen(next), next ? delay : 150)\n  }\n\n  useEffect(() => cancel, [])\n\n  return (\n    <div\n      className=\"wx-hovercard-wrap\"\n      onPointerEnter={() => defer(true)}\n      onPointerLeave={() => defer(false)}\n      onFocus={() => setOpen(true)}\n      onBlur={(event) => {\n        if (!event.currentTarget.contains(event.relatedTarget)) defer(false)\n      }}\n      onKeyDown={(event) => {\n        if (event.key === 'Escape') {\n          cancel()\n          setOpen(false)\n        }\n      }}\n    >\n      <Popover\n        trigger={trigger}\n        open={open}\n        onOpenChange={setOpen}\n        autoFocus={false}\n        aria-label={label}\n      >\n        {children}\n      </Popover>\n    </div>\n  )\n}\n",
+  "files": [
+    {
+      "path": "hover-card.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useRef, useState, type ReactNode } from 'react'\nimport { Popover } from './popover.js'\n\nexport interface HoverCardProps {\n  /** Supplies the focusable anchor. */\n  trigger: ReactNode\n  /** Supplies the supplementary preview. */\n  children: ReactNode\n  /** Names the preview panel. */\n  label?: string\n  /** Sets the time in milliseconds before pointer hover reveals the card. */\n  delay?: number\n}\n\n/** Previews related content on hover or focus and keeps the preview reachable by keyboard. */\nexport function HoverCard({ trigger, children, delay = 250, label = 'Preview' }: HoverCardProps) {\n  const [open, setOpen] = useState(false)\n  const timer = useRef<number | undefined>(undefined)\n\n  function cancel() {\n    if (timer.current !== undefined) window.clearTimeout(timer.current)\n  }\n\n  function defer(next: boolean) {\n    cancel()\n    timer.current = window.setTimeout(() => setOpen(next), next ? delay : 150)\n  }\n\n  useEffect(() => cancel, [])\n\n  return (\n    <div\n      className=\"wx-hovercard-wrap\"\n      onPointerEnter={() => defer(true)}\n      onPointerLeave={() => defer(false)}\n      onFocus={() => setOpen(true)}\n      onBlur={(event) => {\n        if (!event.currentTarget.contains(event.relatedTarget)) defer(false)\n      }}\n      onKeyDown={(event) => {\n        if (event.key === 'Escape') {\n          cancel()\n          setOpen(false)\n        }\n      }}\n    >\n      <Popover\n        trigger={trigger}\n        open={open}\n        onOpenChange={setOpen}\n        autoFocus={false}\n        aria-label={label}\n      >\n        {children}\n      </Popover>\n    </div>\n  )\n}\n",
+      "integrity": "3ddd5bcd9b67f591b44bf067792ca575a87fbc9786c4f17b1a425e3f97cd5cbb"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { HoverCard } from 'webxui/hover-card'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <HoverCard trigger={<button type=\"button\">Profile preview</button>} label={\"Preview\"}>Sofia Park · Design systems</HoverCard>\n  )\n}",
+      "source": "import { HoverCard } from '@/components/ui/hover-card'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <HoverCard trigger={<button type=\"button\">Profile preview</button>} label={\"Preview\"}>Sofia Park · Design systems</HoverCard>\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "name": "stepper",
+  "title": "Wizard Stepper",
+  "description": "Presents a linear workflow with a completion rail and Back and Next controls.",
+  "exportName": "Stepper",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "Stepper"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "button"
+  ],
+  "tags": [
+    "navigation",
+    "stepper"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--ease-glide",
+    "--ui-pri"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "steps",
+      "type": "readonly { value: string; label: ReactNode; content?: ReactNode; }[]",
+      "description": "Supplies the ordered workflow stages.",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "description": "Sets the active stage when controlled.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "description": "Sets the initial stage when uncontrolled.",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the requested stage after navigation.",
+      "required": false
+    },
+    {
+      "name": "canAdvance",
+      "type": "boolean | undefined",
+      "description": "Prevents proceeding from a stage until its form is valid.",
+      "default": "true",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "4-Step Flow"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/stepper.md",
+  "source": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\n\nexport interface StepperProps extends ComponentPropsWithoutRef<'section'> {\n  /** Supplies the ordered workflow stages. */\n  steps: readonly { value: string; label: ReactNode; content?: ReactNode }[]\n  /** Sets the active stage when controlled. */\n  value?: string\n  /** Sets the initial stage when uncontrolled. */\n  defaultValue?: string\n  /** Receives the requested stage after navigation. */\n  onValueChange?: (value: string) => void\n  /** Prevents proceeding from a stage until its form is valid. */\n  canAdvance?: boolean\n}\n\n/** Presents a linear workflow with a completion rail and Back and Next controls. */\nexport function Stepper({\n  steps,\n  value,\n  defaultValue,\n  onValueChange,\n  canAdvance = true,\n  className,\n  ...props\n}: StepperProps) {\n  const [current, setCurrent] = useControllable(\n    value,\n    defaultValue ?? steps[0]?.value ?? '',\n    onValueChange,\n  )\n  const index = Math.max(\n    0,\n    steps.findIndex((step) => step.value === current),\n  )\n  const step = steps[index]\n\n  if (!step) return null\n\n  return (\n    <section\n      aria-label=\"Steps\"\n      {...props}\n      className={['wx-stepper', className].filter(Boolean).join(' ')}\n    >\n      <ol>\n        {steps.map((item, position) => (\n          <li\n            key={item.value}\n            aria-current={position === index ? 'step' : undefined}\n            data-complete={position < index || undefined}\n          >\n            <span aria-hidden=\"true\" className=\"wx-step-marker\">\n              {position < index ? '✓' : position + 1}\n            </span>\n            {item.label}\n          </li>\n        ))}\n      </ol>\n      {step.content}\n      <div className=\"wx-stepper-controls\">\n        <Button\n          variant=\"secondary\"\n          disabled={index === 0}\n          onClick={() => setCurrent(steps[index - 1].value)}\n        >\n          Back\n        </Button>\n        <Button\n          disabled={!canAdvance || index === steps.length - 1}\n          onClick={() => setCurrent(steps[index + 1].value)}\n        >\n          Next\n        </Button>\n      </div>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "stepper.tsx",
+      "type": "registry:file",
+      "content": "import type { ComponentPropsWithoutRef, ReactNode } from 'react'\nimport { Button } from './button.js'\nimport { useControllable } from './core-state.js'\n\nexport interface StepperProps extends ComponentPropsWithoutRef<'section'> {\n  /** Supplies the ordered workflow stages. */\n  steps: readonly { value: string; label: ReactNode; content?: ReactNode }[]\n  /** Sets the active stage when controlled. */\n  value?: string\n  /** Sets the initial stage when uncontrolled. */\n  defaultValue?: string\n  /** Receives the requested stage after navigation. */\n  onValueChange?: (value: string) => void\n  /** Prevents proceeding from a stage until its form is valid. */\n  canAdvance?: boolean\n}\n\n/** Presents a linear workflow with a completion rail and Back and Next controls. */\nexport function Stepper({\n  steps,\n  value,\n  defaultValue,\n  onValueChange,\n  canAdvance = true,\n  className,\n  ...props\n}: StepperProps) {\n  const [current, setCurrent] = useControllable(\n    value,\n    defaultValue ?? steps[0]?.value ?? '',\n    onValueChange,\n  )\n  const index = Math.max(\n    0,\n    steps.findIndex((step) => step.value === current),\n  )\n  const step = steps[index]\n\n  if (!step) return null\n\n  return (\n    <section\n      aria-label=\"Steps\"\n      {...props}\n      className={['wx-stepper', className].filter(Boolean).join(' ')}\n    >\n      <ol>\n        {steps.map((item, position) => (\n          <li\n            key={item.value}\n            aria-current={position === index ? 'step' : undefined}\n            data-complete={position < index || undefined}\n          >\n            <span aria-hidden=\"true\" className=\"wx-step-marker\">\n              {position < index ? '✓' : position + 1}\n            </span>\n            {item.label}\n          </li>\n        ))}\n      </ol>\n      {step.content}\n      <div className=\"wx-stepper-controls\">\n        <Button\n          variant=\"secondary\"\n          disabled={index === 0}\n          onClick={() => setCurrent(steps[index - 1].value)}\n        >\n          Back\n        </Button>\n        <Button\n          disabled={!canAdvance || index === steps.length - 1}\n          onClick={() => setCurrent(steps[index + 1].value)}\n        >\n          Next\n        </Button>\n      </div>\n    </section>\n  )\n}\n",
+      "integrity": "856c479d98ab77f4fed73ce42879c648e98b52d4a76ac0f19fed2238265ac045"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Stepper } from 'webxui/stepper'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Stepper steps={[{\"value\":\"account\",\"label\":\"Account\",\"content\":\"Set up your account.\"},{\"value\":\"workspace\",\"label\":\"Workspace\",\"content\":\"Configure your workspace.\"}]} />\n  )\n}",
+      "source": "import { Stepper } from '@/components/ui/stepper'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Stepper steps={[{\"value\":\"account\",\"label\":\"Account\",\"content\":\"Set up your account.\"},{\"value\":\"workspace\",\"label\":\"Workspace\",\"content\":\"Configure your workspace.\"}]} />\n  )\n}"
+    }
+  ]
+}

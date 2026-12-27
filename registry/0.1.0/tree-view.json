@@ -1,0 +1,107 @@
+{
+  "name": "tree-view",
+  "title": "Nested Tree Explorer",
+  "description": "Explores a nested tree with aria-expanded branches, roving focus, and keyboard selection.",
+  "exportName": "TreeView",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "TreeView"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "navigation",
+    "tree",
+    "view"
+  ],
+  "utilities": [
+    "core-state.ts"
+  ],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "items",
+      "type": "readonly TreeNode[]",
+      "description": "Supplies a tree of uniquely identified items.",
+      "required": true
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "description": "Sets which tree node is selected in controlled mode.",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "description": "Sets the initial selection in uncontrolled mode.",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "description": "Receives the selected node's value.",
+      "required": false
+    },
+    {
+      "name": "defaultExpanded",
+      "type": "readonly string[] | undefined",
+      "description": "Sets the initially expanded branches.",
+      "default": "[]",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "Nested Folders"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/tree-view.md",
+  "source": "import {\n  useId,\n  useRef,\n  useState,\n  type ComponentPropsWithoutRef,\n  type KeyboardEvent,\n  type ReactNode,\n} from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface TreeNode {\n  value: string\n  label: ReactNode\n  icon?: ReactNode\n  children?: readonly TreeNode[]\n}\n\nexport interface TreeViewProps extends Omit<ComponentPropsWithoutRef<'ul'>, 'onSelect'> {\n  /** Supplies a tree of uniquely identified items. */\n  items: readonly TreeNode[]\n  /** Sets which tree node is selected in controlled mode. */\n  value?: string\n  /** Sets the initial selection in uncontrolled mode. */\n  defaultValue?: string\n  /** Receives the selected node's value. */\n  onValueChange?: (value: string) => void\n  /** Sets the initially expanded branches. */\n  defaultExpanded?: readonly string[]\n}\n\ninterface VisibleNode {\n  item: TreeNode\n  parent?: string\n}\n\nfunction visibleItems(\n  nodes: readonly TreeNode[],\n  expanded: ReadonlySet<string>,\n  parent?: string,\n): VisibleNode[] {\n  return nodes.flatMap((item) => [\n    { item, parent },\n    ...(item.children && expanded.has(item.value)\n      ? visibleItems(item.children, expanded, item.value)\n      : []),\n  ])\n}\n\n/** Explores a nested tree with aria-expanded branches, roving focus, and keyboard selection. */\nexport function TreeView({\n  items,\n  value,\n  defaultValue,\n  onValueChange,\n  defaultExpanded = [],\n  className,\n  onKeyDown,\n  ...props\n}: TreeViewProps) {\n  const tree = useRef<HTMLUListElement>(null)\n  const id = useId()\n  const [expanded, setExpanded] = useState(() => new Set(defaultExpanded))\n  const [focus, setFocus] = useState<string>()\n  const [selected, setSelected] = useControllable(value, defaultValue ?? '', onValueChange)\n  const visible = visibleItems(items, expanded)\n  const currentFocus =\n    visible.find(({ item }) => item.value === (focus ?? selected))?.item.value ??\n    visible[0]?.item.value\n\n  function expand(key: string, next: boolean) {\n    setExpanded((previous) => {\n      const update = new Set(previous)\n      if (next) update.add(key)\n      else update.delete(key)\n      return update\n    })\n  }\n\n  function focusItem(key: string | undefined) {\n    if (key === undefined) return\n    setFocus(key)\n    const row = [...(tree.current?.querySelectorAll<HTMLElement>('[data-tree-key]') ?? [])].find(\n      (element) => element.dataset.treeKey === key,\n    )\n    row?.focus()\n  }\n\n  function navigate(event: KeyboardEvent<HTMLUListElement>) {\n    onKeyDown?.(event)\n    if (event.defaultPrevented) return\n    const index = visible.findIndex(\n      ({ item }) => item.value === (event.target as HTMLElement).dataset.treeKey,\n    )\n    const entry = visible[index]\n    if (!entry) return\n    const { item, parent } = entry\n    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'\n    switch (event.key) {\n      case 'ArrowDown':\n        focusItem(visible[index + 1]?.item.value)\n        break\n      case 'ArrowUp':\n        focusItem(visible[index - 1]?.item.value)\n        break\n      case 'Home':\n        focusItem(visible[0]?.item.value)\n        break\n      case 'End':\n        focusItem(visible.at(-1)?.item.value)\n        break\n      case rtl ? 'ArrowLeft' : 'ArrowRight':\n        if (item.children?.length && !expanded.has(item.value)) expand(item.value, true)\n        else if (item.children?.length) focusItem(item.children[0].value)\n        break\n      case rtl ? 'ArrowRight' : 'ArrowLeft':\n        if (expanded.has(item.value)) expand(item.value, false)\n        else focusItem(parent)\n        break\n      case 'Enter':\n      case ' ':\n        setSelected(item.value)\n        if (item.children?.length) expand(item.value, !expanded.has(item.value))\n        break\n      default:\n        return\n    }\n    event.preventDefault()\n  }\n\n  function rows(items: readonly TreeNode[]): ReactNode {\n    return items.map((item) => {\n      const branch = Boolean(item.children?.length)\n      const opened = expanded.has(item.value)\n      const labelId = `${id}-${encodeURIComponent(item.value)}`\n      return (\n        <li\n          key={item.value}\n          role=\"treeitem\"\n          aria-labelledby={labelId}\n          aria-selected={item.value === selected}\n          aria-expanded={branch ? opened : undefined}\n          tabIndex={item.value === currentFocus ? 0 : -1}\n          data-tree-key={item.value}\n          onFocus={(event) => {\n            if (event.target === event.currentTarget) setFocus(item.value)\n          }}\n        >\n          <div\n            className={['tree-row', item.value === selected && 'active', opened && 'open']\n              .filter(Boolean)\n              .join(' ')}\n            onClick={(event) => {\n              event.currentTarget.parentElement?.focus()\n              setSelected(item.value)\n              if (branch) expand(item.value, !opened)\n            }}\n          >\n            {branch && (\n              <span aria-hidden=\"true\" className=\"tr-chev\">\n                ›\n              </span>\n            )}\n            {item.icon != null && <span aria-hidden=\"true\">{item.icon}</span>}\n            <span id={labelId}>{item.label}</span>\n          </div>\n          {opened && item.children && <ul role=\"group\">{rows(item.children)}</ul>}\n        </li>\n      )\n    })\n  }\n\n  return (\n    <ul\n      role=\"tree\"\n      aria-label=\"Items\"\n      {...props}\n      className={['tree-wrap', 'wx-tree', className].filter(Boolean).join(' ')}\n      ref={tree}\n      onKeyDown={navigate}\n    >\n      {rows(items)}\n    </ul>\n  )\n}\n",
+  "files": [
+    {
+      "path": "core-state.ts",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\n\n/** Keeps an optional controlled value and its uncontrolled equivalent synchronized with callers. */\nexport function useControllable<T>(\n  value: T | undefined,\n  initialValue: T,\n  onChange?: (value: T) => void,\n) {\n  const [localValue, setLocalValue] = useState(initialValue)\n  const current = value === undefined ? localValue : value\n\n  function update(next: T) {\n    if (Object.is(current, next)) return\n    if (value === undefined) setLocalValue(next)\n    onChange?.(next)\n  }\n\n  return [current, update] as const\n}\n",
+      "integrity": "58261ea5d3c003a1dcb616408cef639ee4bb2d275e46ac51bafba0db864b9e40"
+    },
+    {
+      "path": "tree-view.tsx",
+      "type": "registry:file",
+      "content": "import {\n  useId,\n  useRef,\n  useState,\n  type ComponentPropsWithoutRef,\n  type KeyboardEvent,\n  type ReactNode,\n} from 'react'\nimport { useControllable } from './core-state.js'\n\nexport interface TreeNode {\n  value: string\n  label: ReactNode\n  icon?: ReactNode\n  children?: readonly TreeNode[]\n}\n\nexport interface TreeViewProps extends Omit<ComponentPropsWithoutRef<'ul'>, 'onSelect'> {\n  /** Supplies a tree of uniquely identified items. */\n  items: readonly TreeNode[]\n  /** Sets which tree node is selected in controlled mode. */\n  value?: string\n  /** Sets the initial selection in uncontrolled mode. */\n  defaultValue?: string\n  /** Receives the selected node's value. */\n  onValueChange?: (value: string) => void\n  /** Sets the initially expanded branches. */\n  defaultExpanded?: readonly string[]\n}\n\ninterface VisibleNode {\n  item: TreeNode\n  parent?: string\n}\n\nfunction visibleItems(\n  nodes: readonly TreeNode[],\n  expanded: ReadonlySet<string>,\n  parent?: string,\n): VisibleNode[] {\n  return nodes.flatMap((item) => [\n    { item, parent },\n    ...(item.children && expanded.has(item.value)\n      ? visibleItems(item.children, expanded, item.value)\n      : []),\n  ])\n}\n\n/** Explores a nested tree with aria-expanded branches, roving focus, and keyboard selection. */\nexport function TreeView({\n  items,\n  value,\n  defaultValue,\n  onValueChange,\n  defaultExpanded = [],\n  className,\n  onKeyDown,\n  ...props\n}: TreeViewProps) {\n  const tree = useRef<HTMLUListElement>(null)\n  const id = useId()\n  const [expanded, setExpanded] = useState(() => new Set(defaultExpanded))\n  const [focus, setFocus] = useState<string>()\n  const [selected, setSelected] = useControllable(value, defaultValue ?? '', onValueChange)\n  const visible = visibleItems(items, expanded)\n  const currentFocus =\n    visible.find(({ item }) => item.value === (focus ?? selected))?.item.value ??\n    visible[0]?.item.value\n\n  function expand(key: string, next: boolean) {\n    setExpanded((previous) => {\n      const update = new Set(previous)\n      if (next) update.add(key)\n      else update.delete(key)\n      return update\n    })\n  }\n\n  function focusItem(key: string | undefined) {\n    if (key === undefined) return\n    setFocus(key)\n    const row = [...(tree.current?.querySelectorAll<HTMLElement>('[data-tree-key]') ?? [])].find(\n      (element) => element.dataset.treeKey === key,\n    )\n    row?.focus()\n  }\n\n  function navigate(event: KeyboardEvent<HTMLUListElement>) {\n    onKeyDown?.(event)\n    if (event.defaultPrevented) return\n    const index = visible.findIndex(\n      ({ item }) => item.value === (event.target as HTMLElement).dataset.treeKey,\n    )\n    const entry = visible[index]\n    if (!entry) return\n    const { item, parent } = entry\n    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'\n    switch (event.key) {\n      case 'ArrowDown':\n        focusItem(visible[index + 1]?.item.value)\n        break\n      case 'ArrowUp':\n        focusItem(visible[index - 1]?.item.value)\n        break\n      case 'Home':\n        focusItem(visible[0]?.item.value)\n        break\n      case 'End':\n        focusItem(visible.at(-1)?.item.value)\n        break\n      case rtl ? 'ArrowLeft' : 'ArrowRight':\n        if (item.children?.length && !expanded.has(item.value)) expand(item.value, true)\n        else if (item.children?.length) focusItem(item.children[0].value)\n        break\n      case rtl ? 'ArrowRight' : 'ArrowLeft':\n        if (expanded.has(item.value)) expand(item.value, false)\n        else focusItem(parent)\n        break\n      case 'Enter':\n      case ' ':\n        setSelected(item.value)\n        if (item.children?.length) expand(item.value, !expanded.has(item.value))\n        break\n      default:\n        return\n    }\n    event.preventDefault()\n  }\n\n  function rows(items: readonly TreeNode[]): ReactNode {\n    return items.map((item) => {\n      const branch = Boolean(item.children?.length)\n      const opened = expanded.has(item.value)\n      const labelId = `${id}-${encodeURIComponent(item.value)}`\n      return (\n        <li\n          key={item.value}\n          role=\"treeitem\"\n          aria-labelledby={labelId}\n          aria-selected={item.value === selected}\n          aria-expanded={branch ? opened : undefined}\n          tabIndex={item.value === currentFocus ? 0 : -1}\n          data-tree-key={item.value}\n          onFocus={(event) => {\n            if (event.target === event.currentTarget) setFocus(item.value)\n          }}\n        >\n          <div\n            className={['tree-row', item.value === selected && 'active', opened && 'open']\n              .filter(Boolean)\n              .join(' ')}\n            onClick={(event) => {\n              event.currentTarget.parentElement?.focus()\n              setSelected(item.value)\n              if (branch) expand(item.value, !opened)\n            }}\n          >\n            {branch && (\n              <span aria-hidden=\"true\" className=\"tr-chev\">\n                ›\n              </span>\n            )}\n            {item.icon != null && <span aria-hidden=\"true\">{item.icon}</span>}\n            <span id={labelId}>{item.label}</span>\n          </div>\n          {opened && item.children && <ul role=\"group\">{rows(item.children)}</ul>}\n        </li>\n      )\n    })\n  }\n\n  return (\n    <ul\n      role=\"tree\"\n      aria-label=\"Items\"\n      {...props}\n      className={['tree-wrap', 'wx-tree', className].filter(Boolean).join(' ')}\n      ref={tree}\n      onKeyDown={navigate}\n    >\n      {rows(items)}\n    </ul>\n  )\n}\n",
+      "integrity": "ee47c2a5ebe237252225666e597895ab7a09296d63fb3c379028878ce8798e21"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { TreeView } from 'webxui/tree-view'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <TreeView items={[{\"value\":\"design\",\"label\":\"Design resources\",\"children\":[{\"value\":\"tokens\",\"label\":\"Tokens\"},{\"value\":\"components\",\"label\":\"Components\"}]},{\"value\":\"guide\",\"label\":\"Getting started\"}]} />\n  )\n}",
+      "source": "import { TreeView } from '@/components/ui/tree-view'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <TreeView items={[{\"value\":\"design\",\"label\":\"Design resources\",\"children\":[{\"value\":\"tokens\",\"label\":\"Tokens\"},{\"value\":\"components\",\"label\":\"Components\"}]},{\"value\":\"guide\",\"label\":\"Getting started\"}]} />\n  )\n}"
+    }
+  ]
+}

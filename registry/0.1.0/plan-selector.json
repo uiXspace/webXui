@@ -1,0 +1,74 @@
+{
+  "name": "plan-selector",
+  "title": "Plan selector",
+  "description": "Choose a plan from a labeled group of options with supporting details.",
+  "exportName": "PlanSelector",
+  "category": "blocks",
+  "type": "registry:block",
+  "tiers": [],
+  "exports": [
+    "PlanSelector"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "card",
+    "inline",
+    "radio-group",
+    "typography"
+  ],
+  "tags": [
+    "blocks",
+    "plan",
+    "selector"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "plans",
+      "type": "readonly { value: string; name: string; detail?: string; }[] | undefined",
+      "default": "samplePlans",
+      "required": false
+    },
+    {
+      "name": "value",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | undefined",
+      "default": "'studio'",
+      "required": false
+    },
+    {
+      "name": "onValueChange",
+      "type": "((value: string) => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/plan-selector.md",
+  "source": "import { Card } from './card.js'\nimport { Inline } from './inline.js'\nimport { RadioGroup } from './radio-group.js'\nimport { Text } from './typography.js'\n\nconst samplePlans = [\n  { value: 'studio', name: 'Studio', detail: 'For individual projects' },\n  { value: 'team', name: 'Team', detail: 'For collaborative workspaces' },\n  { value: 'enterprise', name: 'Enterprise', detail: 'For shared design operations' },\n]\n\n/** Choose a plan from a labeled group of options with supporting details. */\nexport function PlanSelector({\n  plans = samplePlans,\n  value,\n  defaultValue = 'studio',\n  onValueChange,\n}: {\n  plans?: readonly { value: string; name: string; detail?: string }[]\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n}) {\n  return (\n    <Card title=\"Plan selector\">\n      <RadioGroup\n        aria-label=\"Choose a plan\"\n        value={value}\n        defaultValue={defaultValue}\n        onValueChange={onValueChange}\n        options={plans.map(({ value, name, detail }) => ({\n          value,\n          label: (\n            <Inline as=\"span\" wrap>\n              <Text as=\"strong\">{name}</Text>\n              {detail && (\n                <Text variant=\"caption\" tone=\"muted\">\n                  {detail}\n                </Text>\n              )}\n            </Inline>\n          ),\n        }))}\n      />\n    </Card>\n  )\n}\n",
+  "files": [
+    {
+      "path": "plan-selector.tsx",
+      "type": "registry:file",
+      "content": "import { Card } from './card.js'\nimport { Inline } from './inline.js'\nimport { RadioGroup } from './radio-group.js'\nimport { Text } from './typography.js'\n\nconst samplePlans = [\n  { value: 'studio', name: 'Studio', detail: 'For individual projects' },\n  { value: 'team', name: 'Team', detail: 'For collaborative workspaces' },\n  { value: 'enterprise', name: 'Enterprise', detail: 'For shared design operations' },\n]\n\n/** Choose a plan from a labeled group of options with supporting details. */\nexport function PlanSelector({\n  plans = samplePlans,\n  value,\n  defaultValue = 'studio',\n  onValueChange,\n}: {\n  plans?: readonly { value: string; name: string; detail?: string }[]\n  value?: string\n  defaultValue?: string\n  onValueChange?: (value: string) => void\n}) {\n  return (\n    <Card title=\"Plan selector\">\n      <RadioGroup\n        aria-label=\"Choose a plan\"\n        value={value}\n        defaultValue={defaultValue}\n        onValueChange={onValueChange}\n        options={plans.map(({ value, name, detail }) => ({\n          value,\n          label: (\n            <Inline as=\"span\" wrap>\n              <Text as=\"strong\">{name}</Text>\n              {detail && (\n                <Text variant=\"caption\" tone=\"muted\">\n                  {detail}\n                </Text>\n              )}\n            </Inline>\n          ),\n        }))}\n      />\n    </Card>\n  )\n}\n",
+      "integrity": "1491b3481db846d1441e6b0a5ef785dbde96ac49d83d48ac47815e016f085b95"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { PlanSelector } from 'webxui/plan-selector'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <PlanSelector />\n  )\n}",
+      "source": "import { PlanSelector } from '@/components/ui/plan-selector'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <PlanSelector />\n  )\n}"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "name": "screen-matrix",
+  "title": "3D Screen Matrix Sweep",
+  "description": "Scrub a diagonal polarity wipe across a field of miniature dashboard surfaces.",
+  "exportName": "ScreenMatrix",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "ScreenMatrix"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "screen",
+    "matrix"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--card-r-inner",
+    "--ease-glide",
+    "--s2",
+    "--swp",
+    "--tier-1",
+    "--xui-polarity-wipe"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "count",
+      "type": "number | undefined",
+      "default": "30",
+      "required": false
+    },
+    {
+      "name": "defaultWipe",
+      "type": "number | undefined",
+      "default": "0",
+      "required": false
+    },
+    {
+      "name": "onWipeApp",
+      "type": "(() => void) | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "Associate each editable control with a visible label or an accessible name.",
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "30-Screen Scrubber"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/screen-matrix.md",
+  "source": "import { useState, type CSSProperties } from 'react'\n\nexport interface ScreenMatrixProps {\n  count?: number\n  defaultWipe?: number\n  onWipeApp?: () => void\n}\n\n/** Scrub a diagonal polarity wipe across a field of miniature dashboard surfaces. */\nexport function ScreenMatrix({ count = 30, defaultWipe = 0, onWipeApp }: ScreenMatrixProps) {\n  const [progress, setProgress] = useState(defaultWipe)\n  const cells = Array.from({ length: Math.max(0, count) }, (_, index) => (\n    <i key={index}>\n      <b />\n      <b />\n      <b />\n    </i>\n  ))\n  return (\n    <section className=\"xui-screen-matrix\" aria-label=\"Polarity wipe\">\n      <div className=\"xui-screen-viewport\" aria-hidden=\"true\">\n        <div className=\"xui-screen-plane\">{cells}</div>\n        <div\n          className=\"xui-screen-plane dark\"\n          style={{ '--xui-polarity-wipe': `${progress * 2}%` } as CSSProperties}\n        >\n          {cells}\n        </div>\n      </div>\n      <label>\n        Wipe position{' '}\n        <input\n          type=\"range\"\n          min={0}\n          max={100}\n          value={progress}\n          onChange={(event) => setProgress(event.target.valueAsNumber)}\n        />\n      </label>\n      <button\n        type=\"button\"\n        className=\"btn btn-sm\"\n        onClick={() => {\n          setProgress(progress > 50 ? 0 : 100)\n          onWipeApp?.()\n        }}\n      >\n        Wipe app\n      </button>\n    </section>\n  )\n}\n",
+  "files": [
+    {
+      "path": "screen-matrix.tsx",
+      "type": "registry:file",
+      "content": "import { useState, type CSSProperties } from 'react'\n\nexport interface ScreenMatrixProps {\n  count?: number\n  defaultWipe?: number\n  onWipeApp?: () => void\n}\n\n/** Scrub a diagonal polarity wipe across a field of miniature dashboard surfaces. */\nexport function ScreenMatrix({ count = 30, defaultWipe = 0, onWipeApp }: ScreenMatrixProps) {\n  const [progress, setProgress] = useState(defaultWipe)\n  const cells = Array.from({ length: Math.max(0, count) }, (_, index) => (\n    <i key={index}>\n      <b />\n      <b />\n      <b />\n    </i>\n  ))\n  return (\n    <section className=\"xui-screen-matrix\" aria-label=\"Polarity wipe\">\n      <div className=\"xui-screen-viewport\" aria-hidden=\"true\">\n        <div className=\"xui-screen-plane\">{cells}</div>\n        <div\n          className=\"xui-screen-plane dark\"\n          style={{ '--xui-polarity-wipe': `${progress * 2}%` } as CSSProperties}\n        >\n          {cells}\n        </div>\n      </div>\n      <label>\n        Wipe position{' '}\n        <input\n          type=\"range\"\n          min={0}\n          max={100}\n          value={progress}\n          onChange={(event) => setProgress(event.target.valueAsNumber)}\n        />\n      </label>\n      <button\n        type=\"button\"\n        className=\"btn btn-sm\"\n        onClick={() => {\n          setProgress(progress > 50 ? 0 : 100)\n          onWipeApp?.()\n        }}\n      >\n        Wipe app\n      </button>\n    </section>\n  )\n}\n",
+      "integrity": "4e15cd53dcd7c2a1094b95f459d0f293314bcc1fd0da6eda8799d90f2014751a"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ScreenMatrix } from 'webxui/screen-matrix'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ScreenMatrix />\n  )\n}",
+      "source": "import { ScreenMatrix } from '@/components/ui/screen-matrix'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ScreenMatrix />\n  )\n}"
+    }
+  ]
+}

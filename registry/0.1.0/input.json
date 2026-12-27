@@ -1,0 +1,100 @@
+{
+  "name": "input",
+  "title": "Input",
+  "description": "Provides a native input compatible with labels, forms, and autocomplete.",
+  "exportName": "Input",
+  "category": "forms",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3"
+  ],
+  "exports": [
+    "Input"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "forms",
+    "input"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--fs-label",
+    "--s4",
+    "--s5",
+    "--s6",
+    "--sw-dur",
+    "--sw-knob",
+    "--sw-pad",
+    "--sw-w",
+    "--ui-bad",
+    "--ui-good",
+    "--ui-ink",
+    "--ui-pri",
+    "--ui-pri-ink",
+    "--ui-subtle"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "className",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "id",
+      "type": "string | undefined",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false
+    },
+    {
+      "name": "disabled",
+      "type": "boolean | undefined",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "HTMLInputTypeAttribute | undefined",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Associate each editable control with a visible label or an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Underline & Inline",
+    "Password Meter"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/input.md",
+  "source": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\n\nexport type InputProps = ComponentPropsWithoutRef<'input'>\n\n/** Provides a native input compatible with labels, forms, and autocomplete. */\nexport const Input = forwardRef<HTMLInputElement, InputProps>(function Input(\n  { className, ...props },\n  ref,\n) {\n  return <input ref={ref} {...props} className={['input', className].filter(Boolean).join(' ')} />\n})\n",
+  "files": [
+    {
+      "path": "input.tsx",
+      "type": "registry:file",
+      "content": "import { forwardRef, type ComponentPropsWithoutRef } from 'react'\n\nexport type InputProps = ComponentPropsWithoutRef<'input'>\n\n/** Provides a native input compatible with labels, forms, and autocomplete. */\nexport const Input = forwardRef<HTMLInputElement, InputProps>(function Input(\n  { className, ...props },\n  ref,\n) {\n  return <input ref={ref} {...props} className={['input', className].filter(Boolean).join(' ')} />\n})\n",
+      "integrity": "674d2a3cd67c0b1068376a427e94d028618e879b1c3b9a232c870aad02ff397b"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Input } from 'webxui/input'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Input\n      aria-label={\"Email address\"}\n      placeholder={\"you@example.com\"}\n      disabled={false}\n      required={false}\n    />\n  )\n}",
+      "source": "import { Input } from '@/components/ui/input'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Input\n      aria-label={\"Email address\"}\n      placeholder={\"you@example.com\"}\n      disabled={false}\n      required={false}\n    />\n  )\n}"
+    }
+  ]
+}

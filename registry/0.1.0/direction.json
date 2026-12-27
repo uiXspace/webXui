@@ -1,0 +1,86 @@
+{
+  "name": "direction",
+  "title": "Direction",
+  "description": "Establishes the text and logical layout direction within a region.",
+  "exportName": "Direction",
+  "category": "navigation",
+  "type": "registry:ui",
+  "tiers": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "exports": [
+    "Direction"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "box"
+  ],
+  "tags": [
+    "navigation",
+    "direction"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [
+    "--ctl-r",
+    "--dur-glide",
+    "--dur-snap",
+    "--ease-glide",
+    "--ease-snap",
+    "--fs-label",
+    "--s2",
+    "--s5",
+    "--ui-ink",
+    "--ui-muted",
+    "--ui-pri",
+    "--ui-pri-ink"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "as",
+      "type": "T | undefined",
+      "description": "Replaces the rendered element to match the surrounding document semantics.",
+      "required": false
+    },
+    {
+      "name": "dir",
+      "type": "\"ltr\" | \"rtl\" | \"auto\"",
+      "options": [
+        "ltr",
+        "rtl",
+        "auto"
+      ],
+      "required": true
+    }
+  ],
+  "accessibility": [],
+  "variants": [],
+  "referenceVariants": [
+    "LTR / RTL Switch"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/direction.md",
+  "source": "import type { ElementType } from 'react'\nimport type { BoxProps } from './box.js'\n\nexport type DirectionProps<T extends ElementType = 'div'> = BoxProps<T> & {\n  dir: 'ltr' | 'rtl' | 'auto'\n}\n\n/** Establishes the text and logical layout direction within a region. */\nexport function Direction<T extends ElementType = 'div'>({ as, dir, ...props }: DirectionProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return <Element {...props} dir={dir} />\n}\n",
+  "files": [
+    {
+      "path": "direction.tsx",
+      "type": "registry:file",
+      "content": "import type { ElementType } from 'react'\nimport type { BoxProps } from './box.js'\n\nexport type DirectionProps<T extends ElementType = 'div'> = BoxProps<T> & {\n  dir: 'ltr' | 'rtl' | 'auto'\n}\n\n/** Establishes the text and logical layout direction within a region. */\nexport function Direction<T extends ElementType = 'div'>({ as, dir, ...props }: DirectionProps<T>) {\n  const Element: ElementType = as ?? 'div'\n  return <Element {...props} dir={dir} />\n}\n",
+      "integrity": "44bab5f2413874ee5432170dc7c345e3de19ad5d2b77adf997c392916c36b75c"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { Direction } from 'webxui/direction'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Direction dir={\"rtl\"}>مرحبا بالعالم</Direction>\n  )\n}",
+      "source": "import { Direction } from '@/components/ui/direction'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Direction dir={\"rtl\"}>مرحبا بالعالم</Direction>\n  )\n}"
+    }
+  ]
+}

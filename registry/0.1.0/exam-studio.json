@@ -1,0 +1,79 @@
+{
+  "name": "exam-studio",
+  "title": "Quizvio Exam Studio",
+  "description": "Review questions and monitor an examination workspace.",
+  "exportName": "ExamStudio",
+  "category": "templates",
+  "type": "registry:page",
+  "tiers": [],
+  "exports": [
+    "ExamStudio"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [
+    "agent-approval-card",
+    "button",
+    "inline",
+    "metric-card",
+    "snap-grid",
+    "stack",
+    "tabs",
+    "timeline",
+    "typography"
+  ],
+  "tags": [
+    "templates",
+    "exam",
+    "studio"
+  ],
+  "utilities": [],
+  "providers": [],
+  "tokens": [],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "questions",
+      "type": "readonly Question[] | undefined",
+      "default": "examples",
+      "required": false
+    },
+    {
+      "name": "events",
+      "type": "readonly TimelineEvent[] | undefined",
+      "default": "events",
+      "required": false
+    },
+    {
+      "name": "storageKey",
+      "type": "string | false | undefined",
+      "default": "'webxui.quizvio.layout.v1'",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+  ],
+  "variants": [],
+  "referenceVariants": [],
+  "documentation": "/webXui/registry/0.1.0/docs/exam-studio.md",
+  "source": "import { useState } from 'react'\nimport { AgentApprovalCard, type ApprovalDecision } from './agent-approval-card.js'\nimport { Button } from './button.js'\nimport { Inline } from './inline.js'\nimport { SnapGrid, type SnapLocation } from './snap-grid.js'\nimport { MetricCard } from './metric-card.js'\nimport { Stack } from './stack.js'\nimport { Tabs } from './tabs.js'\nimport { Timeline, type TimelineEvent } from './timeline.js'\nimport { Heading } from './typography.js'\n\ninterface Question {\n  id: string\n  title: string\n  text: string\n}\n\nconst examples: Question[] = [\n  { id: '1', title: 'Interface design', text: 'Describe two ways to support keyboard navigation.' },\n  {\n    id: '2',\n    title: 'Usability review',\n    text: 'Identify one barrier in a multi-step form and explain how you would test it.',\n  },\n]\nconst events: TimelineEvent[] = [\n  { id: '1', title: 'Examination began', time: '09:00', tone: 'good' },\n  { id: '2', title: 'Scheduled check-in', time: '09:15', tone: 'info' },\n]\n\n/** Review a queue of examination questions and monitor known room events. */\nexport function ExamStudio({\n  questions = examples,\n  events: roomEvents = events,\n  storageKey = 'webxui.quizvio.layout.v1',\n}: {\n  questions?: readonly Question[]\n  events?: readonly TimelineEvent[]\n  storageKey?: string | false\n}) {\n  const [editing, setEditing] = useState(false)\n  const [initialLayout] = useState<Readonly<Record<string, SnapLocation>>>(() => {\n    try {\n      return (\n        (storageKey &&\n          typeof window !== 'undefined' &&\n          JSON.parse(window.localStorage.getItem(storageKey) ?? 'null')) ||\n        {}\n      )\n    } catch {\n      return {}\n    }\n  })\n  const [answers, setAnswers] = useState<Record<string, ApprovalDecision>>({})\n  const approved = questions.filter(({ id }) => answers[id] === 'approve').length\n  const pending = questions.filter(({ id }) => !answers[id]).length\n\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Inline justify=\"between\">\n        <Heading level={2}>Quizvio Exam Studio</Heading>\n        <Button\n          variant={editing ? 'primary' : 'soft'}\n          aria-pressed={editing}\n          onClick={() => setEditing(!editing)}\n        >\n          {editing ? 'Done arranging' : 'Arrange widgets'}\n        </Button>\n      </Inline>\n      <Tabs\n        label=\"Exam workspace\"\n        variant=\"pill\"\n        items={[\n          {\n            value: 'overview',\n            label: 'Overview',\n            content: (\n              <SnapGrid\n                editing={editing}\n                defaultLayout={initialLayout}\n                onLayoutChange={(layout) => {\n                  if (!storageKey) return\n                  try {\n                    window.localStorage.setItem(storageKey, JSON.stringify(layout))\n                  } catch {\n                    // The layout remains usable if storage is unavailable.\n                  }\n                }}\n                tiles={[\n                  {\n                    id: 'questions',\n                    title: 'Current examination',\n                    location: { column: 0, row: 0, width: 6, height: 2 },\n                    minWidth: 4,\n                    children: <MetricCard label=\"Questions\" value={questions.length} />,\n                  },\n                  {\n                    id: 'approved',\n                    title: 'Approved',\n                    location: { column: 6, row: 0, width: 3, height: 2 },\n                    children: <MetricCard label=\"Validated questions\" value={approved} />,\n                  },\n                  {\n                    id: 'pending',\n                    title: 'Pending review',\n                    location: { column: 9, row: 0, width: 3, height: 2 },\n                    children: <MetricCard label=\"Incomplete reviews\" value={pending} />,\n                  },\n                  {\n                    id: 'room',\n                    title: 'Room monitor',\n                    location: { column: 0, row: 2, width: 8, height: 3 },\n                    minWidth: 4,\n                    children: <Timeline label=\"Room events\" events={roomEvents} />,\n                  },\n                ]}\n              />\n            ),\n          },\n          {\n            value: 'review',\n            label: 'Review',\n            content: (\n              <Stack gap=\"sm\">\n                {questions.map((question) => (\n                  <AgentApprovalCard\n                    key={question.id}\n                    title={question.title}\n                    call={question.text}\n                    decision={answers[question.id] ?? null}\n                    onDecision={(answer) => {\n                      setAnswers((current) => ({ ...current, [question.id]: answer }))\n                    }}\n                  />\n                ))}\n              </Stack>\n            ),\n          },\n          {\n            value: 'monitor',\n            label: 'Monitor',\n            content: <Timeline label=\"Room events\" events={roomEvents} />,\n          },\n        ]}\n      />\n    </Stack>\n  )\n}\n",
+  "files": [
+    {
+      "path": "exam-studio.tsx",
+      "type": "registry:file",
+      "content": "import { useState } from 'react'\nimport { AgentApprovalCard, type ApprovalDecision } from './agent-approval-card.js'\nimport { Button } from './button.js'\nimport { Inline } from './inline.js'\nimport { SnapGrid, type SnapLocation } from './snap-grid.js'\nimport { MetricCard } from './metric-card.js'\nimport { Stack } from './stack.js'\nimport { Tabs } from './tabs.js'\nimport { Timeline, type TimelineEvent } from './timeline.js'\nimport { Heading } from './typography.js'\n\ninterface Question {\n  id: string\n  title: string\n  text: string\n}\n\nconst examples: Question[] = [\n  { id: '1', title: 'Interface design', text: 'Describe two ways to support keyboard navigation.' },\n  {\n    id: '2',\n    title: 'Usability review',\n    text: 'Identify one barrier in a multi-step form and explain how you would test it.',\n  },\n]\nconst events: TimelineEvent[] = [\n  { id: '1', title: 'Examination began', time: '09:00', tone: 'good' },\n  { id: '2', title: 'Scheduled check-in', time: '09:15', tone: 'info' },\n]\n\n/** Review a queue of examination questions and monitor known room events. */\nexport function ExamStudio({\n  questions = examples,\n  events: roomEvents = events,\n  storageKey = 'webxui.quizvio.layout.v1',\n}: {\n  questions?: readonly Question[]\n  events?: readonly TimelineEvent[]\n  storageKey?: string | false\n}) {\n  const [editing, setEditing] = useState(false)\n  const [initialLayout] = useState<Readonly<Record<string, SnapLocation>>>(() => {\n    try {\n      return (\n        (storageKey &&\n          typeof window !== 'undefined' &&\n          JSON.parse(window.localStorage.getItem(storageKey) ?? 'null')) ||\n        {}\n      )\n    } catch {\n      return {}\n    }\n  })\n  const [answers, setAnswers] = useState<Record<string, ApprovalDecision>>({})\n  const approved = questions.filter(({ id }) => answers[id] === 'approve').length\n  const pending = questions.filter(({ id }) => !answers[id]).length\n\n  return (\n    <Stack as=\"section\" className=\"app-frame-inner\" gap=\"lg\">\n      <Inline justify=\"between\">\n        <Heading level={2}>Quizvio Exam Studio</Heading>\n        <Button\n          variant={editing ? 'primary' : 'soft'}\n          aria-pressed={editing}\n          onClick={() => setEditing(!editing)}\n        >\n          {editing ? 'Done arranging' : 'Arrange widgets'}\n        </Button>\n      </Inline>\n      <Tabs\n        label=\"Exam workspace\"\n        variant=\"pill\"\n        items={[\n          {\n            value: 'overview',\n            label: 'Overview',\n            content: (\n              <SnapGrid\n                editing={editing}\n                defaultLayout={initialLayout}\n                onLayoutChange={(layout) => {\n                  if (!storageKey) return\n                  try {\n                    window.localStorage.setItem(storageKey, JSON.stringify(layout))\n                  } catch {\n                    // The layout remains usable if storage is unavailable.\n                  }\n                }}\n                tiles={[\n                  {\n                    id: 'questions',\n                    title: 'Current examination',\n                    location: { column: 0, row: 0, width: 6, height: 2 },\n                    minWidth: 4,\n                    children: <MetricCard label=\"Questions\" value={questions.length} />,\n                  },\n                  {\n                    id: 'approved',\n                    title: 'Approved',\n                    location: { column: 6, row: 0, width: 3, height: 2 },\n                    children: <MetricCard label=\"Validated questions\" value={approved} />,\n                  },\n                  {\n                    id: 'pending',\n                    title: 'Pending review',\n                    location: { column: 9, row: 0, width: 3, height: 2 },\n                    children: <MetricCard label=\"Incomplete reviews\" value={pending} />,\n                  },\n                  {\n                    id: 'room',\n                    title: 'Room monitor',\n                    location: { column: 0, row: 2, width: 8, height: 3 },\n                    minWidth: 4,\n                    children: <Timeline label=\"Room events\" events={roomEvents} />,\n                  },\n                ]}\n              />\n            ),\n          },\n          {\n            value: 'review',\n            label: 'Review',\n            content: (\n              <Stack gap=\"sm\">\n                {questions.map((question) => (\n                  <AgentApprovalCard\n                    key={question.id}\n                    title={question.title}\n                    call={question.text}\n                    decision={answers[question.id] ?? null}\n                    onDecision={(answer) => {\n                      setAnswers((current) => ({ ...current, [question.id]: answer }))\n                    }}\n                  />\n                ))}\n              </Stack>\n            ),\n          },\n          {\n            value: 'monitor',\n            label: 'Monitor',\n            content: <Timeline label=\"Room events\" events={roomEvents} />,\n          },\n        ]}\n      />\n    </Stack>\n  )\n}\n",
+      "integrity": "6ad592a20335dbbad94ca6555719e82f72283fdf9f698bb73654a7b776eb474d"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { ExamStudio } from 'webxui/exam-studio'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <ExamStudio />\n  )\n}",
+      "source": "import { ExamStudio } from '@/components/ui/exam-studio'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <ExamStudio />\n  )\n}"
+    }
+  ]
+}

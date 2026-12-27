@@ -1,0 +1,93 @@
+{
+  "name": "number-rollup",
+  "title": "Number Roll-Up",
+  "description": "Animate a formatted value from its previously displayed number.",
+  "exportName": "NumberRollup",
+  "category": "motion",
+  "type": "registry:ui",
+  "tiers": [
+    "1"
+  ],
+  "exports": [
+    "NumberRollup"
+  ],
+  "dependencies": [
+    "react@>=18.3 <20"
+  ],
+  "registryDependencies": [],
+  "tags": [
+    "motion",
+    "number",
+    "rollup"
+  ],
+  "utilities": [
+    "utilities/use-reduced-motion.ts"
+  ],
+  "providers": [],
+  "tokens": [
+    "--fs-title"
+  ],
+  "styles": [
+    "styles.css"
+  ],
+  "properties": [
+    {
+      "name": "value",
+      "type": "number | undefined",
+      "default": "1842",
+      "required": false
+    },
+    {
+      "name": "from",
+      "type": "number | undefined",
+      "required": false
+    },
+    {
+      "name": "duration",
+      "type": "number | undefined",
+      "default": "540",
+      "required": false
+    },
+    {
+      "name": "locale",
+      "type": "string | readonly string[] | undefined",
+      "required": false
+    },
+    {
+      "name": "format",
+      "type": "Intl.NumberFormatOptions | undefined",
+      "default": "decimal",
+      "required": false
+    }
+  ],
+  "accessibility": [
+    "Preserve access to the content and controls when reduced motion is enabled."
+  ],
+  "variants": [],
+  "referenceVariants": [
+    "Odometer Roll"
+  ],
+  "documentation": "/webXui/registry/0.1.0/docs/number-rollup.md",
+  "source": "import { useEffect, useRef, useState } from 'react'\nimport { useReducedMotion } from '../utilities/use-reduced-motion.js'\n\nexport interface NumberRollupProps {\n  value?: number\n  from?: number\n  duration?: number\n  locale?: string | readonly string[]\n  format?: Intl.NumberFormatOptions\n}\n\nconst decimal = { maximumFractionDigits: 0 }\n\n/** Animate a formatted value from its previously displayed number. */\nexport function NumberRollup({\n  value = 1842,\n  from,\n  duration = 540,\n  locale,\n  format = decimal,\n}: NumberRollupProps) {\n  const reduced = useReducedMotion()\n  const [visible, setVisible] = useState(from ?? value)\n  const current = useRef(visible)\n  useEffect(() => {\n    let frame: number\n    const startValue = current.current\n    if (duration <= 0 || reduced || startValue === value || !Number.isFinite(value)) {\n      current.current = value\n      setVisible(value)\n      return\n    }\n    let startTime: number | undefined\n    function tick(time: number) {\n      startTime ??= time\n      const progress = Math.min(1, (time - startTime) / duration)\n      current.current = startValue + (value - startValue) * (1 - (1 - progress) ** 3)\n      setVisible(current.current)\n      if (progress < 1) frame = requestAnimationFrame(tick)\n    }\n    frame = requestAnimationFrame(tick)\n    return () => cancelAnimationFrame(frame)\n  }, [value, duration, reduced])\n  const formatter = new Intl.NumberFormat(locale, format)\n  return (\n    <span className=\"xui-number-rollup\">\n      <span aria-hidden=\"true\">{formatter.format(visible)}</span>\n      <span className=\"xui-screen-reader\">{formatter.format(value)}</span>\n    </span>\n  )\n}\n",
+  "files": [
+    {
+      "path": "utilities/use-reduced-motion.ts",
+      "type": "registry:file",
+      "content": "import { useEffect, useState } from 'react'\n\n/** Follow the operating-system and document-level motion settings. */\nexport function useReducedMotion() {\n  const [reduced, setReduced] = useState(false)\n  useEffect(() => {\n    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')\n    const html = document.documentElement\n    function update() {\n      setReduced(\n        Boolean(\n          query?.matches ||\n          html.classList.contains('reduce-motion') ||\n          html.dataset.motion === 'none',\n        ),\n      )\n    }\n    update()\n    const observer =\n      typeof MutationObserver === 'function' ? new MutationObserver(update) : undefined\n    observer?.observe(html, { attributeFilter: ['class', 'data-motion'] })\n    query?.addEventListener('change', update)\n    return () => {\n      observer?.disconnect()\n      query?.removeEventListener('change', update)\n    }\n  }, [])\n  return reduced\n}\n",
+      "integrity": "1d7bafa18a3a72435762db2a9be1ca912e875edb3460f78dbcd250b196e60284"
+    },
+    {
+      "path": "number-rollup.tsx",
+      "type": "registry:file",
+      "content": "import { useEffect, useRef, useState } from 'react'\nimport { useReducedMotion } from './utilities/use-reduced-motion.js'\n\nexport interface NumberRollupProps {\n  value?: number\n  from?: number\n  duration?: number\n  locale?: string | readonly string[]\n  format?: Intl.NumberFormatOptions\n}\n\nconst decimal = { maximumFractionDigits: 0 }\n\n/** Animate a formatted value from its previously displayed number. */\nexport function NumberRollup({\n  value = 1842,\n  from,\n  duration = 540,\n  locale,\n  format = decimal,\n}: NumberRollupProps) {\n  const reduced = useReducedMotion()\n  const [visible, setVisible] = useState(from ?? value)\n  const current = useRef(visible)\n  useEffect(() => {\n    let frame: number\n    const startValue = current.current\n    if (duration <= 0 || reduced || startValue === value || !Number.isFinite(value)) {\n      current.current = value\n      setVisible(value)\n      return\n    }\n    let startTime: number | undefined\n    function tick(time: number) {\n      startTime ??= time\n      const progress = Math.min(1, (time - startTime) / duration)\n      current.current = startValue + (value - startValue) * (1 - (1 - progress) ** 3)\n      setVisible(current.current)\n      if (progress < 1) frame = requestAnimationFrame(tick)\n    }\n    frame = requestAnimationFrame(tick)\n    return () => cancelAnimationFrame(frame)\n  }, [value, duration, reduced])\n  const formatter = new Intl.NumberFormat(locale, format)\n  return (\n    <span className=\"xui-number-rollup\">\n      <span aria-hidden=\"true\">{formatter.format(visible)}</span>\n      <span className=\"xui-screen-reader\">{formatter.format(value)}</span>\n    </span>\n  )\n}\n",
+      "integrity": "926726e80a2ff7375e0568410a54d91ceda004d2123562aa2b10eac2d6c71d9d"
+    }
+  ],
+  "examples": [
+    {
+      "title": "Default example",
+      "npm": "import { NumberRollup } from 'webxui/number-rollup'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <NumberRollup duration={540} />\n  )\n}",
+      "source": "import { NumberRollup } from '@/components/ui/number-rollup'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <NumberRollup duration={540} />\n  )\n}"
+    }
+  ]
+}
