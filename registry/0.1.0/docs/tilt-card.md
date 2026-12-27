@@ -1,6 +1,6 @@
 # 3D Tilt Card
 
-Track the pointer through a perspective surface and restore it on leave.
+Batch the most recent pointer sample into one transform write per frame.
 
 ## Install
 
@@ -31,7 +31,7 @@ export function Example() {
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| tilt | number \| undefined | 12 |  |
+| tilt | number \| undefined | 9 |  |
 | className | string \| undefined |  |  |
 | id | string \| undefined |  |  |
 | children | ReactNode | 'Perspective tilt' |  |

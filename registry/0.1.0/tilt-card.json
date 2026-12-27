@@ -1,7 +1,7 @@
 {
   "name": "tilt-card",
   "title": "3D Tilt Card",
-  "description": "Track the pointer through a perspective surface and restore it on leave.",
+  "description": "Batch the most recent pointer sample into one transform write per frame.",
   "exportName": "TiltCard",
   "category": "motion",
   "type": "registry:ui",
@@ -25,14 +25,8 @@
   ],
   "providers": [],
   "tokens": [
-    "--card-r-inner",
     "--ease-glide",
-    "--ease-spr",
-    "--s2",
-    "--space-card",
-    "--ui-shadow-card",
-    "--xui-tilt-x",
-    "--xui-tilt-y"
+    "--tilt-transform"
   ],
   "styles": [
     "styles.css"
@@ -41,7 +35,7 @@
     {
       "name": "tilt",
       "type": "number | undefined",
-      "default": "12",
+      "default": "9",
       "required": false
     },
     {
@@ -69,7 +63,7 @@
     "Pointer & Touch Tilt"
   ],
   "documentation": "/webXui/registry/0.1.0/docs/tilt-card.md",
-  "source": "import { useState, type CSSProperties, type HTMLAttributes, type PointerEvent } from 'react'\nimport { useReducedMotion } from '../utilities/use-reduced-motion.js'\n\nexport interface TiltCardProps extends HTMLAttributes<HTMLElement> {\n  tilt?: number\n}\n\nconst reset = { x: 0, y: 0 }\n\n/** Track the pointer through a perspective surface and restore it on leave. */\nexport function TiltCard({\n  tilt = 12,\n  children = 'Perspective tilt',\n  className,\n  style,\n  onPointerMove,\n  onPointerLeave,\n  ...props\n}: TiltCardProps) {\n  const reduced = useReducedMotion()\n  const [angle, setAngle] = useState(reset)\n  function track(event: PointerEvent<HTMLElement>) {\n    const box = event.currentTarget.getBoundingClientRect()\n    if (!reduced && box.width && box.height) {\n      const x = ((event.clientX - box.left) / box.width) * 2 - 1\n      const y = ((event.clientY - box.top) / box.height) * 2 - 1\n      setAngle({ x: Math.max(-1, Math.min(1, x)) * tilt, y: Math.max(-1, Math.min(1, y)) * tilt })\n    }\n    onPointerMove?.(event)\n  }\n  return (\n    <article\n      className={['xui-tilt-card', className].filter(Boolean).join(' ')}\n      style={\n        {\n          ...style,\n          '--xui-tilt-x': `${angle.x}deg`,\n          '--xui-tilt-y': `${angle.y}deg`,\n        } as CSSProperties\n      }\n      onPointerMove={track}\n      onPointerLeave={(event) => {\n        setAngle(reset)\n        onPointerLeave?.(event)\n      }}\n      {...props}\n    >\n      {children}\n    </article>\n  )\n}\n",
+  "source": "import { useRef, useEffect, type HTMLAttributes, type PointerEvent } from 'react'\nimport { useReducedMotion } from '../utilities/use-reduced-motion.js'\n\nexport interface TiltCardProps extends HTMLAttributes<HTMLElement> {\n  tilt?: number\n}\n\n/** Batch the most recent pointer sample into one transform write per frame. */\nexport function TiltCard({\n  tilt = 9,\n  children = 'Perspective tilt',\n  className,\n  onPointerDown,\n  onPointerMove,\n  onPointerLeave,\n  onPointerCancel,\n  onPointerUp,\n  ...props\n}: TiltCardProps) {\n  const reduced = useReducedMotion()\n  const frame = useRef<number | null>(null)\n  const point = useRef({ x: 0, y: 0 })\n  const card = useRef<HTMLElement>(null)\n  function reset() {\n    if (frame.current !== null) cancelAnimationFrame(frame.current)\n    frame.current = null\n    card.current?.classList.remove('is-active')\n    card.current?.style.removeProperty('--tilt-transform')\n  }\n  useEffect(() => reset, [reduced])\n  function track(event: PointerEvent<HTMLElement>) {\n    const node = event.currentTarget\n    if (reduced || !node.parentElement) return\n    point.current = { x: event.clientX, y: event.clientY }\n    if (frame.current !== null) return\n    frame.current = requestAnimationFrame(() => {\n      frame.current = null\n      const box = node.parentElement?.getBoundingClientRect()\n      if (!box?.width || !box.height) return\n      const clamp = (n: number) => Math.max(-1, Math.min(1, n))\n      const x = clamp(((point.current.x - box.left - box.width / 2) * 2) / Math.min(box.width, 300))\n      const y = clamp(((point.current.y - box.top) * 2) / box.height - 1)\n      node.classList.add('is-active')\n      node.style.setProperty(\n        '--tilt-transform',\n        `rotateX(${(-y * tilt * 8) / 9}deg) rotateY(${x * tilt}deg) scale(1.02)`,\n      )\n    })\n  }\n  return (\n    <div className=\"tilt-wrap\">\n      <article\n        {...props}\n        ref={card}\n        className={['tilt-card', 'xui-tilt-card', className].filter(Boolean).join(' ')}\n        onPointerDown={(event) => {\n          track(event)\n          onPointerDown?.(event)\n        }}\n        onPointerMove={(event) => {\n          track(event)\n          onPointerMove?.(event)\n        }}\n        onPointerLeave={(event) => {\n          reset()\n          onPointerLeave?.(event)\n        }}\n        onPointerCancel={(event) => {\n          reset()\n          onPointerCancel?.(event)\n        }}\n        onPointerUp={(event) => {\n          reset()\n          onPointerUp?.(event)\n        }}\n      >\n        <div className=\"tilt-layer\">{children}</div>\n      </article>\n    </div>\n  )\n}\n",
   "files": [
     {
       "path": "utilities/use-reduced-motion.ts",
@@ -80,8 +74,8 @@
     {
       "path": "tilt-card.tsx",
       "type": "registry:file",
-      "content": "import { useState, type CSSProperties, type HTMLAttributes, type PointerEvent } from 'react'\nimport { useReducedMotion } from './utilities/use-reduced-motion.js'\n\nexport interface TiltCardProps extends HTMLAttributes<HTMLElement> {\n  tilt?: number\n}\n\nconst reset = { x: 0, y: 0 }\n\n/** Track the pointer through a perspective surface and restore it on leave. */\nexport function TiltCard({\n  tilt = 12,\n  children = 'Perspective tilt',\n  className,\n  style,\n  onPointerMove,\n  onPointerLeave,\n  ...props\n}: TiltCardProps) {\n  const reduced = useReducedMotion()\n  const [angle, setAngle] = useState(reset)\n  function track(event: PointerEvent<HTMLElement>) {\n    const box = event.currentTarget.getBoundingClientRect()\n    if (!reduced && box.width && box.height) {\n      const x = ((event.clientX - box.left) / box.width) * 2 - 1\n      const y = ((event.clientY - box.top) / box.height) * 2 - 1\n      setAngle({ x: Math.max(-1, Math.min(1, x)) * tilt, y: Math.max(-1, Math.min(1, y)) * tilt })\n    }\n    onPointerMove?.(event)\n  }\n  return (\n    <article\n      className={['xui-tilt-card', className].filter(Boolean).join(' ')}\n      style={\n        {\n          ...style,\n          '--xui-tilt-x': `${angle.x}deg`,\n          '--xui-tilt-y': `${angle.y}deg`,\n        } as CSSProperties\n      }\n      onPointerMove={track}\n      onPointerLeave={(event) => {\n        setAngle(reset)\n        onPointerLeave?.(event)\n      }}\n      {...props}\n    >\n      {children}\n    </article>\n  )\n}\n",
-      "integrity": "9d96d75cb67b35c5b1f35f415e21ae6c5e31243e935f7e2d870aaa1527746686"
+      "content": "import { useRef, useEffect, type HTMLAttributes, type PointerEvent } from 'react'\nimport { useReducedMotion } from './utilities/use-reduced-motion.js'\n\nexport interface TiltCardProps extends HTMLAttributes<HTMLElement> {\n  tilt?: number\n}\n\n/** Batch the most recent pointer sample into one transform write per frame. */\nexport function TiltCard({\n  tilt = 9,\n  children = 'Perspective tilt',\n  className,\n  onPointerDown,\n  onPointerMove,\n  onPointerLeave,\n  onPointerCancel,\n  onPointerUp,\n  ...props\n}: TiltCardProps) {\n  const reduced = useReducedMotion()\n  const frame = useRef<number | null>(null)\n  const point = useRef({ x: 0, y: 0 })\n  const card = useRef<HTMLElement>(null)\n  function reset() {\n    if (frame.current !== null) cancelAnimationFrame(frame.current)\n    frame.current = null\n    card.current?.classList.remove('is-active')\n    card.current?.style.removeProperty('--tilt-transform')\n  }\n  useEffect(() => reset, [reduced])\n  function track(event: PointerEvent<HTMLElement>) {\n    const node = event.currentTarget\n    if (reduced || !node.parentElement) return\n    point.current = { x: event.clientX, y: event.clientY }\n    if (frame.current !== null) return\n    frame.current = requestAnimationFrame(() => {\n      frame.current = null\n      const box = node.parentElement?.getBoundingClientRect()\n      if (!box?.width || !box.height) return\n      const clamp = (n: number) => Math.max(-1, Math.min(1, n))\n      const x = clamp(((point.current.x - box.left - box.width / 2) * 2) / Math.min(box.width, 300))\n      const y = clamp(((point.current.y - box.top) * 2) / box.height - 1)\n      node.classList.add('is-active')\n      node.style.setProperty(\n        '--tilt-transform',\n        `rotateX(${(-y * tilt * 8) / 9}deg) rotateY(${x * tilt}deg) scale(1.02)`,\n      )\n    })\n  }\n  return (\n    <div className=\"tilt-wrap\">\n      <article\n        {...props}\n        ref={card}\n        className={['tilt-card', 'xui-tilt-card', className].filter(Boolean).join(' ')}\n        onPointerDown={(event) => {\n          track(event)\n          onPointerDown?.(event)\n        }}\n        onPointerMove={(event) => {\n          track(event)\n          onPointerMove?.(event)\n        }}\n        onPointerLeave={(event) => {\n          reset()\n          onPointerLeave?.(event)\n        }}\n        onPointerCancel={(event) => {\n          reset()\n          onPointerCancel?.(event)\n        }}\n        onPointerUp={(event) => {\n          reset()\n          onPointerUp?.(event)\n        }}\n      >\n        <div className=\"tilt-layer\">{children}</div>\n      </article>\n    </div>\n  )\n}\n",
+      "integrity": "e19ad0377daffff41989c89ab81090dc8128fe93344021f85a7ab16f4379e355"
     }
   ],
   "examples": [

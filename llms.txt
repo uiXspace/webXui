@@ -185,7 +185,7 @@
 - [Text](/webXui/registry/0.1.0/docs/text.md): Styles inline or block text using the shared typography scale.
 - [Textarea](/webXui/registry/0.1.0/docs/textarea.md): Provides a multiline native text input that can be resized vertically.
 - [Theme Provider](/webXui/registry/0.1.0/docs/theme.md): Apply the same palette, shape, motion and material settings as the explorer.
-- [3D Tilt Card](/webXui/registry/0.1.0/docs/tilt-card.md): Track the pointer through a perspective surface and restore it on leave.
+- [3D Tilt Card](/webXui/registry/0.1.0/docs/tilt-card.md): Batch the most recent pointer sample into one transform write per frame.
 - [Time Slot Picker](/webXui/registry/0.1.0/docs/time-slot-picker.md): Select one available appointment from a grid of grouped time slots.
 - [Activity Timeline](/webXui/registry/0.1.0/docs/timeline.md): Render an ordered audit feed with optional expandable event details.
 - [Toast](/webXui/registry/0.1.0/docs/toast.md): Displays a short live notification with a progress bar and manual dismissal.

@@ -22,7 +22,7 @@ import 'webxui/styles.css'
 
 export function Example() {
   return (
-    <VelocitySlider label={"Intensity"} />
+    <VelocitySlider label={"Velocity"} />
   )
 }
 ```
@@ -31,12 +31,12 @@ export function Example() {
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| label | string \| undefined | 'Intensity' |  |
+| label | string \| undefined | 'Velocity' |  |
 | min | number \| undefined | 0 |  |
 | max | number \| undefined | 100 |  |
 | step | number \| undefined | 1 |  |
 | value | number \| undefined |  |  |
-| defaultValue | number \| undefined | 50 |  |
+| defaultValue | number \| undefined | 64 |  |
 | onValueChange | ((value: number) => void) \| undefined |  |  |
 
 - Use the label property to identify this component in context.

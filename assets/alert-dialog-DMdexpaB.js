@@ -1,1 +1,0 @@
-import{j as r}from"./react-Aws0h8An.js";import{D as i}from"./index-DcfiTB92.js";import"./registry-CMWZmR1O.js";function a(o){return r.jsx(i,{...o,role:"alertdialog",dismissOutside:!1})}export{a as AlertDialog};
