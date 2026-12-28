@@ -1,0 +1,1 @@
+import{j as t}from"./react-CIqMRRAL.js";import{MindMap as o}from"./mind-map-O_m41Ht9.js";import"./index-C6rUS2gU.js";import"./registry-CCdodQko.js";function e(r){return t.jsx(o,{controls:!0,...r,orientation:"vertical"})}export{e as VerticalMindmap};
