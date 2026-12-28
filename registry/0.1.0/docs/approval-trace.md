@@ -31,8 +31,9 @@ export function Example() {
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| title | string \| undefined | 'Agentic AI approval trace' |  |
-| operation | string \| undefined | 'Generate a workspace preview' |  |
+| title | string \| undefined | 'Review agent request' |  |
+| operation | string \| undefined | sampleOperation |  |
+| call | string \| undefined |  |  |
 | steps | readonly TraceStep[] \| undefined | preparation |  |
 | onDecision | ((decision: ApprovalDecision) => void) \| undefined |  |  |
 
