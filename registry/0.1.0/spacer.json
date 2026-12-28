@@ -69,8 +69,8 @@
   "examples": [
     {
       "title": "Default example",
-      "npm": "import { Spacer } from 'webxui/spacer'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Spacer size={\"md\"} />\n  )\n}",
-      "source": "import { Spacer } from '@/components/ui/spacer'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Spacer size={\"md\"} />\n  )\n}"
+      "npm": "import { Inline, Surface, Spacer } from 'webxui/layout'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Surface variant=\"raised\">\n      <Inline wrap={false}>\n        Draft\n        <Spacer size=\"fill\" />\n        Saved\n      </Inline>\n    </Surface>\n  )\n}",
+      "source": "import { Inline, Surface, Spacer } from '@/components/ui/layout'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Surface variant=\"raised\">\n      <Inline wrap={false}>\n        Draft\n        <Spacer size=\"fill\" />\n        Saved\n      </Inline>\n    </Surface>\n  )\n}"
     }
   ]
 }

@@ -17,12 +17,18 @@ import { Spacer } from 'webxui/spacer'
 ## Example
 
 ```tsx
-import { Spacer } from 'webxui/spacer'
+import { Inline, Surface, Spacer } from 'webxui/layout'
 import 'webxui/styles.css'
 
 export function Example() {
   return (
-    <Spacer size={"md"} />
+    <Surface variant="raised">
+      <Inline wrap={false}>
+        Draft
+        <Spacer size="fill" />
+        Saved
+      </Inline>
+    </Surface>
   )
 }
 ```

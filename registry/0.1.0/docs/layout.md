@@ -17,12 +17,21 @@ import { Box } from 'webxui/layout'
 ## Example
 
 ```tsx
-import { Box } from 'webxui/layout'
+import { Inline, Stack, Surface, Spacer } from 'webxui/layout'
 import 'webxui/styles.css'
 
 export function Example() {
   return (
-    <Box />
+    <Surface variant="raised">
+      <Stack>
+        <Inline wrap={false}>
+          <strong>Team workspace</strong>
+          <Spacer size="fill" />
+          <span>3 members</span>
+        </Inline>
+        <Surface variant="muted">Project notes</Surface>
+      </Stack>
+    </Surface>
   )
 }
 ```

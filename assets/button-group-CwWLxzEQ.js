@@ -1,0 +1,1 @@
+import{j as e}from"./react-Aws0h8An.js";function n({orientation:o="horizontal",className:r,...t}){return e.jsx("div",{role:"group",...t,className:["btn-group",o==="vertical"&&"vertical",r].filter(Boolean).join(" ")})}export{n as ButtonGroup};

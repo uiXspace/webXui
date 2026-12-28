@@ -1,0 +1,1 @@
+import{j as l}from"./react-Aws0h8An.js";function t({className:s,wrapperClassName:i,children:n,caption:e,...o}){return l.jsx("div",{className:["wx-table-scroll",i].filter(Boolean).join(" "),children:l.jsxs("table",{...o,className:["simple-tbl",s].filter(Boolean).join(" "),children:[e!=null&&l.jsx("caption",{children:e}),n]})})}export{t as Table};

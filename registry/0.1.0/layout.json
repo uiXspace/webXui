@@ -70,8 +70,8 @@
   "examples": [
     {
       "title": "Default example",
-      "npm": "import { Box } from 'webxui/layout'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Box />\n  )\n}",
-      "source": "import { Box } from '@/components/ui/layout'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Box />\n  )\n}"
+      "npm": "import { Inline, Stack, Surface, Spacer } from 'webxui/layout'\nimport 'webxui/styles.css'\n\nexport function Example() {\n  return (\n    <Surface variant=\"raised\">\n      <Stack>\n        <Inline wrap={false}>\n          <strong>Team workspace</strong>\n          <Spacer size=\"fill\" />\n          <span>3 members</span>\n        </Inline>\n        <Surface variant=\"muted\">Project notes</Surface>\n      </Stack>\n    </Surface>\n  )\n}",
+      "source": "import { Inline, Stack, Surface, Spacer } from '@/components/ui/layout'\nimport '@/components/ui/styles.css'\n\nexport function Example() {\n  return (\n    <Surface variant=\"raised\">\n      <Stack>\n        <Inline wrap={false}>\n          <strong>Team workspace</strong>\n          <Spacer size=\"fill\" />\n          <span>3 members</span>\n        </Inline>\n        <Surface variant=\"muted\">Project notes</Surface>\n      </Stack>\n    </Surface>\n  )\n}"
     }
   ]
 }

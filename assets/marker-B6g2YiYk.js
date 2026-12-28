@@ -1,0 +1,1 @@
+import{j as a}from"./react-Aws0h8An.js";function o({children:r,leading:e,variant:s="separator"}){return a.jsxs("p",{className:s==="event"?"marker-row":"marker-sep",children:[e,r]})}export{o as Marker};
