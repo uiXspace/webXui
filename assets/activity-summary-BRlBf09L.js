@@ -1,0 +1,1 @@
+import{j as i}from"./react-CIqMRRAL.js";import{S as t,H as a}from"./index-Cr5qfOu5.js";import{Timeline as m}from"./timeline-DtgRWgUr.js";import"./registry-jQAUTigd.js";function l({title:r="Recent activity",events:e}){return i.jsxs(t,{as:"section",className:"card-box",gap:"md",children:[i.jsx(a,{level:3,children:r}),i.jsx(m,{events:e,label:r})]})}export{l as ActivitySummary};

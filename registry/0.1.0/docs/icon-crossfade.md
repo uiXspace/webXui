@@ -33,6 +33,7 @@ export function Example() {
 | --- | --- | --- | --- |
 | icon | ReactNode | '○' | Supplies the icon for the unpressed state. |
 | activeIcon | ReactNode | '✓' | Supplies the icon for the pressed state. |
+| activeLabel | string \| undefined |  |  |
 | active | boolean \| undefined |  | Sets the active display when controlled. |
 | defaultActive | boolean \| undefined | false | Sets the initial display when uncontrolled. |
 | onActiveChange | ((active: boolean) => void) \| undefined |  | Receives the new pressed state. |
