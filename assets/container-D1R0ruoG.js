@@ -1,1 +1,0 @@
-import{j as a}from"./react-Aws0h8An.js";function s({as:n,size:o="normal",className:t,...e}){const r=n??"div";return a.jsx(r,{...e,className:["wx-container",t].filter(Boolean).join(" "),"data-size":o})}export{s as Container};

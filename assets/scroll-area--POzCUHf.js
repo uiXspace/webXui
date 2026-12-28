@@ -1,1 +1,0 @@
-import{j as t}from"./react-Aws0h8An.js";function i({orientation:a="vertical",size:e="md",className:r,...o}){return t.jsx("div",{tabIndex:0,role:"region","aria-label":"Scrollable content",...o,className:["wx-scroll-area",r].filter(Boolean).join(" "),"data-orientation":a,"data-size":e})}export{i as ScrollArea};

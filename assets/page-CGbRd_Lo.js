@@ -1,0 +1,1 @@
+import{j as r}from"./react-CIqMRRAL.js";function s({as:e,size:n="normal",className:a,...o}){const t=e??"main";return r.jsx(t,{...o,className:["wx-page","wx-container",a].filter(Boolean).join(" "),"data-size":n})}export{s as Page};

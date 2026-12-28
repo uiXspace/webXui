@@ -1,1 +1,0 @@
-import{j as e}from"./react-Aws0h8An.js";function n({leading:i,trailing:s,className:t,children:m,...o}){return e.jsxs("div",{className:["item-row",t].filter(Boolean).join(" "),...o,children:[i&&e.jsx("div",{className:"item-media",children:i}),e.jsx("div",{className:"xui-item-content",children:m}),s]})}export{n as Item};

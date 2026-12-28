@@ -47,6 +47,7 @@
 - [Container](/webXui/registry/0.1.0/docs/container.md): Centers and pads a content area within the viewport.
 - [Context Menu](/webXui/registry/0.1.0/docs/context-menu.md): Opens contextual actions on right-click, Shift+F10, or the context-menu key.
 - [Credit Usage Meter](/webXui/registry/0.1.0/docs/credit-usage-card.md): Show quota consumption in a sidebar-sized card with accurate readable totals.
+- [CRM Dashboard](/webXui/registry/0.1.0/docs/crm-dashboard.md): Manage accounts, contacts, sales opportunities, tasks and pipeline value.
 - [Cross-month date range](/webXui/registry/0.1.0/docs/cross-month-range.md): Select and display a date range that can extend across months.
 - [Cumulative YTD Chart](/webXui/registry/0.1.0/docs/cumulative-chart.md): Compare monthly totals with a year-to-date area or stepped running sum.
 - [Custom Layout Mind Map](/webXui/registry/0.1.0/docs/custom-mindmap.md): Edit a freeform graph with positioned nodes.
@@ -135,7 +136,7 @@
 - [Pricing Card](/webXui/registry/0.1.0/docs/pricing-card.md): Present the details and action for a pricing plan.
 - [Pricing Tier Flip](/webXui/registry/0.1.0/docs/pricing-flip.md): Compare monthly and annual plan rates with animated value changes.
 - [Progress](/webXui/registry/0.1.0/docs/progress.md): Visualizes determinate or indeterminate progress with an accessible value.
-- [Pulse to Confirm](/webXui/registry/0.1.0/docs/pulse-confirm.md): Plays a tonal ring pulse after an action successfully completes.
+- [Pulse to Confirm](/webXui/registry/0.1.0/docs/pulse-confirm.md): Shows a brief check mark after an action successfully completes.
 - [Questionnaire](/webXui/registry/0.1.0/docs/questionnaire.md): Step through single-choice, multiple-choice, or text questions with Back and Skip.
 - [Quota & Usage Meter](/webXui/registry/0.1.0/docs/quota-meter.md): Show separate contributors to a quota and transition to warning tone near capacity.
 - [Radar Analytics](/webXui/registry/0.1.0/docs/radar-chart.md): Compare profiles across a common set of metrics on radial axes.

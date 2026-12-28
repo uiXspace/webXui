@@ -1,1 +1,0 @@
-import{j as o}from"./react-Aws0h8An.js";function n({ratio:t=16/9,className:e,style:i,...s}){return o.jsx("div",{className:["xui-aspect-ratio",e].filter(Boolean).join(" "),style:{...i,aspectRatio:t>0&&Number.isFinite(t)?t:16/9},...s})}export{n as AspectRatio};

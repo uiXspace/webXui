@@ -1,0 +1,1 @@
+import{j as i}from"./react-CIqMRRAL.js";function r({variant:e="line",size:a="md",className:t,...n}){return i.jsx("span",{...n,"aria-hidden":"true",className:["skel","wx-skeleton",t].filter(Boolean).join(" "),"data-variant":e,"data-size":a})}export{r as Skeleton};

@@ -22,7 +22,7 @@ import 'webxui/styles.css'
 
 export function Example() {
   return (
-    <NumberRollup duration={540} />
+    <NumberRollup duration={230} />
   )
 }
 ```
@@ -33,7 +33,7 @@ export function Example() {
 | --- | --- | --- | --- |
 | value | number \| undefined | 1842 |  |
 | from | number \| undefined |  |  |
-| duration | number \| undefined | 540 |  |
+| duration | number \| undefined | 230 |  |
 | locale | string \| readonly string[] \| undefined |  |  |
 | format | Intl.NumberFormatOptions \| undefined | decimal |  |
 

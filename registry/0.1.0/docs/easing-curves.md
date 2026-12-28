@@ -22,7 +22,7 @@ import 'webxui/styles.css'
 
 export function Example() {
   return (
-    <EasingCurves duration={730} />
+    <EasingCurves duration={250} />
   )
 }
 ```
@@ -32,7 +32,7 @@ export function Example() {
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | curves | readonly EasingCurve[] \| undefined | defaultCurves |  |
-| duration | number \| undefined | 730 |  |
+| duration | number \| undefined | 250 |  |
 
 - Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.
 - Preserve access to the content and controls when reduced motion is enabled.

@@ -22,7 +22,7 @@ import 'webxui/styles.css'
 
 export function Example() {
   return (
-    <StrokeSignature label={"Signature stroke"} duration={950} />
+    <StrokeSignature label={"Signature stroke"} duration={260} />
   )
 }
 ```
@@ -34,7 +34,7 @@ export function Example() {
 | path | string \| undefined | sample |  |
 | label | string \| undefined | 'Signature stroke' |  |
 | viewBox | string \| undefined | '0 0 220 90' |  |
-| duration | number \| undefined | 950 |  |
+| duration | number \| undefined | 260 |  |
 
 - Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.
 - Associate each editable control with a visible label or an accessible name.

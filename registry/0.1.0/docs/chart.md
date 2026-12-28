@@ -42,7 +42,7 @@ export function Example() {
 | onTooltipModeChange | ((mode: ChartTooltipMode) => void) \| undefined |  |  |
 | onDataChange | ((data: readonly ChartPoint[]) => void) \| undefined |  | Receives the new points when the user randomizes the sample data. |
 | interactive | boolean \| undefined | true | Shows presentation, color, tooltip, and sample-data controls. |
-| duration | number \| undefined | 520 |  |
+| duration | number \| undefined | 220 |  |
 
 - Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.
 - Associate each editable control with a visible label or an accessible name.

@@ -1,1 +1,0 @@
-import{j as s}from"./react-Aws0h8An.js";function x({title:e,open:l,defaultOpen:o=!1,name:i,children:r,className:a,...n}){return s.jsxs("details",{...n,name:i,open:l??o,className:["wx-disclosure",a].filter(Boolean).join(" "),children:[s.jsx("summary",{children:e}),s.jsx("div",{className:"wx-disclosure-body",children:r})]})}export{x as Collapsible};

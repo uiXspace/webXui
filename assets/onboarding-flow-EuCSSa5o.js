@@ -1,1 +1,0 @@
-import{j as o}from"./react-Aws0h8An.js";import{C as m}from"./index-BBQKfPZR.js";import{Questionnaire as t}from"./questionnaire-B7eZolcg.js";import"./registry-81XWT2X9.js";function f({title:r="Onboarding flow",questions:n,onComplete:i}){return o.jsx(m,{title:r,children:o.jsx(t,{title:r,questions:n,onComplete:i})})}export{f as OnboardingFlow};

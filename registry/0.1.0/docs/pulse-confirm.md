@@ -1,6 +1,6 @@
 # Pulse to Confirm
 
-Plays a tonal ring pulse after an action successfully completes.
+Shows a brief check mark after an action successfully completes.
 
 ## Install
 
