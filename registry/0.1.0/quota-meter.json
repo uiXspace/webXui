@@ -3,7 +3,7 @@
   "title": "Quota & Usage Meter",
   "description": "Show separate contributors to a quota and transition to warning tone near capacity.",
   "exportName": "QuotaMeter",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "1"

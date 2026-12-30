@@ -3,7 +3,7 @@
   "title": "Vertical Node Layout",
   "description": "Explore a mind map organized from top to bottom.",
   "exportName": "VerticalMindmap",
-  "category": "data",
+  "category": "diagrams",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

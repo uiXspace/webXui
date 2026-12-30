@@ -3,7 +3,7 @@
   "title": "Mind Map",
   "description": "Arrange connected nodes and inspect highlighted paths.",
   "exportName": "MindMap",
-  "category": "data",
+  "category": "diagrams",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

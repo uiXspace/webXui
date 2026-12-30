@@ -3,7 +3,7 @@
   "title": "Micro-Animation Loader Matrix",
   "description": "Display a set of compact progress indicators with a shared loading announcement.",
   "exportName": "MicroLoaderMatrix",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "1"

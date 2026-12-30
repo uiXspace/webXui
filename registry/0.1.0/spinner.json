@@ -3,7 +3,7 @@
   "title": "Spinner",
   "description": "Shows an activity indicator with an optional accessible label.",
   "exportName": "Spinner",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "4"

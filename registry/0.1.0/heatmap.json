@@ -3,7 +3,7 @@
   "title": "Activity Heatmap",
   "description": "Display a density matrix with accessible selectable cells and an activity readout.",
   "exportName": "Heatmap",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "4"

@@ -3,7 +3,7 @@
   "title": "Cumulative YTD Chart",
   "description": "Compare monthly totals with a year-to-date area or stepped running sum.",
   "exportName": "CumulativeChart",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "4"

@@ -3,7 +3,7 @@
   "title": "Skeleton",
   "description": "Indicates where loading content will appear without announcing each shape.",
   "exportName": "Skeleton",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "4"

@@ -3,7 +3,7 @@
   "title": "Multi-Series Analytics",
   "description": "Overlay multiple data series, with togglable legends and point readouts.",
   "exportName": "MultiSeriesChart",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "3"

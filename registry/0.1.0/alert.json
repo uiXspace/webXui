@@ -3,7 +3,7 @@
   "title": "Alert",
   "description": "Provides important feedback, with assertive announcements only for errors.",
   "exportName": "Alert",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "2",

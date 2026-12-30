@@ -3,7 +3,7 @@
   "title": "Navigation Item",
   "description": "Renders a navigation link when it has a destination or a pressed button when it changes local state.",
   "exportName": "NavigationItem",
-  "category": "primitives",
+  "category": "navigation",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

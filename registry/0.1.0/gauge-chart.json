@@ -3,7 +3,7 @@
   "title": "Gauge / Radial Meter",
   "description": "Display one metric on a semicircular gauge with configurable semantic zones.",
   "exportName": "GaugeChart",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "1"

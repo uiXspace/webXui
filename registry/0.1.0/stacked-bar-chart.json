@@ -3,7 +3,7 @@
   "title": "Stacked Bar Chart",
   "description": "Plot stacked series in original units or as each column's percentage.",
   "exportName": "StackedBarChart",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "1"

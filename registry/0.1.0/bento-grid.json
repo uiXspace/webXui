@@ -3,7 +3,7 @@
   "title": "Bento Grid",
   "description": "Displays an asymmetric grid of related content that adapts at narrow widths.",
   "exportName": "BentoGrid",
-  "category": "navigation",
+  "category": "primitives",
   "type": "registry:ui",
   "tiers": [
     "1"

@@ -3,7 +3,7 @@
   "title": "Pip Meter & Live Badges",
   "description": "Show progress as a machined row of filled beads and recessed dimples.",
   "exportName": "PipMeter",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "4"

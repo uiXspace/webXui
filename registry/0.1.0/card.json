@@ -3,7 +3,7 @@
   "title": "Card",
   "description": "Groups related content within a themed surface and optional header and footer.",
   "exportName": "Card",
-  "category": "data",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [
     "1",

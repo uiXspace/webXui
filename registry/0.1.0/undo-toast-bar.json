@@ -3,7 +3,7 @@
   "title": "Floating Undo Pill Bar",
   "description": "Offer a timed, focus-pauseable undo action after a reversible change.",
   "exportName": "UndoToastBar",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "2"

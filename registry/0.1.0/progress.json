@@ -3,7 +3,7 @@
   "title": "Progress",
   "description": "Visualizes determinate or indeterminate progress with an accessible value.",
   "exportName": "Progress",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "1"

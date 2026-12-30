@@ -3,7 +3,7 @@
   "title": "Carousel",
   "description": "Shows a scroll-snap slide deck with touch, keyboard, and button navigation.",
   "exportName": "Carousel",
-  "category": "navigation",
+  "category": "primitives",
   "type": "registry:ui",
   "tiers": [
     "4"

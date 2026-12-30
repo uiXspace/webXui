@@ -1,0 +1,1 @@
+import{j as r}from"./react-CIqMRRAL.js";import{D as i}from"./index-tfW6XkGk.js";import"./registry-B1dhzMNs.js";function a(o){return r.jsx(i,{...o,role:"alertdialog",dismissOutside:!1})}export{a as AlertDialog};

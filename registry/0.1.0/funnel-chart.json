@@ -3,7 +3,7 @@
   "title": "Funnel Analytics",
   "description": "Compare stage-by-stage volume, first-stage share, and previous-stage retention.",
   "exportName": "FunnelChart",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "2"

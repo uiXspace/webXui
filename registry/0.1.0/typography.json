@@ -3,7 +3,7 @@
   "title": "Typography",
   "description": "Styles inline or block text using the shared typography scale.",
   "exportName": "Text",
-  "category": "data",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [
     "4"

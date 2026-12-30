@@ -3,7 +3,7 @@
   "title": "Toast",
   "description": "Displays a short live notification with a progress bar and manual dismissal.",
   "exportName": "Toast",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "1",

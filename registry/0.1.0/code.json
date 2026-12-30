@@ -3,7 +3,7 @@
   "title": "Code",
   "description": "Typesets an inline programming term or value.",
   "exportName": "Code",
-  "category": "primitives",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

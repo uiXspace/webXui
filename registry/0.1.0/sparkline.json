@@ -3,7 +3,7 @@
   "title": "Sparkline KPI Strip",
   "description": "Render a compact scale-free SVG trend with a screen-reader-friendly label.",
   "exportName": "Sparkline",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "4"

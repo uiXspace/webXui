@@ -3,7 +3,7 @@
   "title": "Kbd",
   "description": "Displays a key or shortcut using native keyboard semantics.",
   "exportName": "Kbd",
-  "category": "actions",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [
     "4"

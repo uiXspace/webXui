@@ -3,7 +3,7 @@
   "title": "Aspect Ratio",
   "description": "Preserve the width-to-height ratio of responsive media or preview content.",
   "exportName": "AspectRatio",
-  "category": "data",
+  "category": "primitives",
   "type": "registry:ui",
   "tiers": [
     "4"

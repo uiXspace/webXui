@@ -3,7 +3,7 @@
   "title": "Inverted Hero KPI & Roll-Up",
   "description": "Show an inverted lead metric alongside supporting metrics with rolling values.",
   "exportName": "RollingKpiHero",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "4"

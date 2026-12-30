@@ -3,7 +3,7 @@
   "title": "Resizable",
   "description": "Resizes adjacent panels using an accessible separator and a touch-friendly drag target.",
   "exportName": "Resizable",
-  "category": "navigation",
+  "category": "primitives",
   "type": "registry:ui",
   "tiers": [
     "2",

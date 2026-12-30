@@ -3,7 +3,7 @@
   "title": "Direction",
   "description": "Establishes the text and logical layout direction within a region.",
   "exportName": "Direction",
-  "category": "navigation",
+  "category": "primitives",
   "type": "registry:ui",
   "tiers": [
     "1",

@@ -3,7 +3,7 @@
   "title": "Item",
   "description": "Align a media slot, content, and actions across one tonal row.",
   "exportName": "Item",
-  "category": "data",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [
     "4"

@@ -3,7 +3,7 @@
   "title": "Caption",
   "description": "Styles secondary annotation text.",
   "exportName": "Caption",
-  "category": "primitives",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

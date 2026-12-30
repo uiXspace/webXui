@@ -3,7 +3,7 @@
   "title": "Surface & Radius Lab",
   "description": "Inspect tonal surfaces and calculate concentric outer radius from inner radius plus gap.",
   "exportName": "SurfaceLab",
-  "category": "data",
+  "category": "primitives",
   "type": "registry:ui",
   "tiers": [
     "1"

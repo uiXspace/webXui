@@ -3,7 +3,7 @@
   "title": "Magnetic Button",
   "description": "Pull the visible action toward the pointer while keeping the hit target still.",
   "exportName": "MagneticButton",
-  "category": "motion",
+  "category": "actions",
   "type": "registry:ui",
   "tiers": [
     "1"

@@ -1,0 +1,1 @@
+import{j as r}from"./react-CIqMRRAL.js";import{C as s}from"./index-tfW6XkGk.js";import{PersonaStressTest as t}from"./persona-stress-test-HZ_qvvxq.js";import"./registry-B1dhzMNs.js";function m({title:o="Persona accessibility and i18n check"}){return r.jsx(s,{children:r.jsx(t,{title:o})})}export{m as PersonaCheckout};

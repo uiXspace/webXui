@@ -3,7 +3,7 @@
   "title": "Badge",
   "description": "Displays a short status or label using the current theme.",
   "exportName": "Badge",
-  "category": "data",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [
     "1",

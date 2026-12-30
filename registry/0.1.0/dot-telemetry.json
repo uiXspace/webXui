@@ -3,7 +3,7 @@
   "title": "Dot-Matrix Telemetry Card",
   "description": "Inspect timed telemetry with bead, bar, and line presentations and a pauseable readout.",
   "exportName": "DotTelemetry",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "4"

@@ -3,7 +3,7 @@
   "title": "Avatar",
   "description": "Shows an avatar image and replaces unsuccessful loads with labeled initials or custom content.",
   "exportName": "Avatar",
-  "category": "data",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [
     "4"

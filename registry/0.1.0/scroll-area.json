@@ -3,7 +3,7 @@
   "title": "Scroll Area",
   "description": "Provides a named, keyboard-focusable area for scrolling overflowing content.",
   "exportName": "ScrollArea",
-  "category": "navigation",
+  "category": "primitives",
   "type": "registry:ui",
   "tiers": [
     "1",

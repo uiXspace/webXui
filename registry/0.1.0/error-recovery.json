@@ -3,7 +3,7 @@
   "title": "Error Recovery Card",
   "description": "Present diagnostic details and report the result of a synchronous or asynchronous retry.",
   "exportName": "ErrorRecovery",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "4"

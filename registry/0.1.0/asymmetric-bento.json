@@ -3,7 +3,7 @@
   "title": "Asymmetric Bento Telemetry",
   "description": "Gives a primary tile more room while stacking two companion tiles on wider screens.",
   "exportName": "AsymmetricBento",
-  "category": "navigation",
+  "category": "primitives",
   "type": "registry:ui",
   "tiers": [
     "4"

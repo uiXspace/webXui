@@ -3,7 +3,7 @@
   "title": "Icon Button",
   "description": "Renders a square button for an icon-only action.",
   "exportName": "IconButton",
-  "category": "primitives",
+  "category": "actions",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

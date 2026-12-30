@@ -3,7 +3,7 @@
   "title": "Empty",
   "description": "Helps users understand an empty region and provides an optional way forward.",
   "exportName": "Empty",
-  "category": "data",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [
     "1",

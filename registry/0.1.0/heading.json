@@ -3,7 +3,7 @@
   "title": "Heading",
   "description": "Renders a document heading with configurable visual hierarchy.",
   "exportName": "Heading",
-  "category": "primitives",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

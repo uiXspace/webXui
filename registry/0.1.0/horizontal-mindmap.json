@@ -3,7 +3,7 @@
   "title": "Horizontal Node Layout",
   "description": "Explore a mind map organized from left to right.",
   "exportName": "HorizontalMindmap",
-  "category": "data",
+  "category": "diagrams",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

@@ -3,7 +3,7 @@
   "title": "Sonner",
   "description": "Collects notifications into a single viewport shared by its descendant components.",
   "exportName": "Sonner",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "1",

@@ -3,7 +3,7 @@
   "title": "Menu List",
   "description": "Renders keyboard-navigable actions inside a menu container.",
   "exportName": "MenuList",
-  "category": "primitives",
+  "category": "navigation",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

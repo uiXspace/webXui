@@ -3,7 +3,7 @@
   "title": "Day Capacity & Free Room",
   "description": "Summarize one day's booking capacity and sort team members by available hours.",
   "exportName": "DayCapacityWidget",
-  "category": "data",
+  "category": "dates",
   "type": "registry:ui",
   "tiers": [
     "4"

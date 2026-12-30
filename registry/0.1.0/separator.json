@@ -3,7 +3,7 @@
   "title": "Separator",
   "description": "Separates adjacent regions visually and, when requested, semantically.",
   "exportName": "Separator",
-  "category": "data",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [
     "4"

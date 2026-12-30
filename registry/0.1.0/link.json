@@ -3,7 +3,7 @@
   "title": "Link",
   "description": "Provides themed styling for a semantic hyperlink.",
   "exportName": "Link",
-  "category": "primitives",
+  "category": "basics",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

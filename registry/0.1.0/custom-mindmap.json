@@ -3,7 +3,7 @@
   "title": "Custom Layout Mind Map",
   "description": "Edit a freeform graph with positioned nodes.",
   "exportName": "CustomMindmap",
-  "category": "data",
+  "category": "diagrams",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

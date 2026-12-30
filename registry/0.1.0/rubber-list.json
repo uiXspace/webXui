@@ -3,7 +3,7 @@
   "title": "Rubber-Band List",
   "description": "Scrolls a list with native keyboard and wheel input plus elastic pointer overscroll at its boundaries.",
   "exportName": "RubberList",
-  "category": "navigation",
+  "category": "primitives",
   "type": "registry:ui",
   "tiers": [
     "2"

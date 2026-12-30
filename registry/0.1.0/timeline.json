@@ -3,7 +3,7 @@
   "title": "Activity Timeline",
   "description": "Render an ordered audit feed with optional expandable event details.",
   "exportName": "Timeline",
-  "category": "data",
+  "category": "dates",
   "type": "registry:ui",
   "tiers": [
     "2"

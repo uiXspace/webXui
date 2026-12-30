@@ -3,7 +3,7 @@
   "title": "Approval Triage Queue",
   "description": "Review pending approvals and undo the latest decision during its grace period.",
   "exportName": "TriageStack",
-  "category": "overlays",
+  "category": "ai",
   "type": "registry:ui",
   "tiers": [
     "1",

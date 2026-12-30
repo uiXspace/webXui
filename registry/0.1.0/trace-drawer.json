@@ -3,7 +3,7 @@
   "title": "Latency Trace Drawer",
   "description": "Inspect a latency waterfall and copy the raw data for an individual execution span.",
   "exportName": "TraceDrawer",
-  "category": "overlays",
+  "category": "ai",
   "type": "registry:ui",
   "tiers": [
     "2",

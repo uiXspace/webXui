@@ -3,7 +3,7 @@
   "title": "Auto-layout Mind Map",
   "description": "Explore a radial mind-map layout.",
   "exportName": "AutoMindmap",
-  "category": "data",
+  "category": "diagrams",
   "type": "registry:ui",
   "tiers": [],
   "exports": [

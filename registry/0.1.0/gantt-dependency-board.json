@@ -3,7 +3,7 @@
   "title": "Resource Gantt & Dependencies",
   "description": "Schedule sessions with keyboard or drag, cascading dependent shifts and offering undo.",
   "exportName": "GanttDependencyBoard",
-  "category": "navigation",
+  "category": "dates",
   "type": "registry:ui",
   "tiers": [
     "4"

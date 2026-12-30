@@ -4,202 +4,202 @@
 
 ## Components
 
-- [Accordion](/webXui/registry/0.1.0/docs/accordion.md): Arranges related disclosures into an accordion.
-- [Activity Summary](/webXui/registry/0.1.0/docs/activity-summary.md): Summarize current workload and recent activity.
-- [Agentic AI Approval Card](/webXui/registry/0.1.0/docs/agent-approval-card.md): Display a pending tool request and record one explicit human decision.
-- [Alert](/webXui/registry/0.1.0/docs/alert.md): Provides important feedback, with assertive announcements only for errors.
-- [Alert Dialog](/webXui/registry/0.1.0/docs/alert-dialog.md): Runs a deliberate confirmation without closing on a backdrop click.
-- [Agentic AI approval trace](/webXui/registry/0.1.0/docs/approval-trace.md): Pair an execution trace with a human approval step and update the trace on review.
-- [Aspect Ratio](/webXui/registry/0.1.0/docs/aspect-ratio.md): Preserve the width-to-height ratio of responsive media or preview content.
-- [Asymmetric Bento Telemetry](/webXui/registry/0.1.0/docs/asymmetric-bento.md): Gives a primary tile more room while stacking two companion tiles on wider screens.
-- [Atelier Workspace](/webXui/registry/0.1.0/docs/atelier-workspace.md): Editorial workspace with projects, metrics and a usage summary.
-- [Attachment](/webXui/registry/0.1.0/docs/attachment.md): A scroll-snap queue for user files and their live transfer status.
-- [Auto-layout Mind Map](/webXui/registry/0.1.0/docs/auto-mindmap.md): Explore a radial mind-map layout.
-- [Avatar](/webXui/registry/0.1.0/docs/avatar.md): Shows an avatar image and replaces unsuccessful loads with labeled initials or custom content.
-- [Avatar presence states](/webXui/registry/0.1.0/docs/avatar-presence.md): Present profile avatars and readable availability states.
-- [Badge](/webXui/registry/0.1.0/docs/badge.md): Displays a short status or label using the current theme.
-- [Bento Grid](/webXui/registry/0.1.0/docs/bento-grid.md): Displays an asymmetric grid of related content that adapts at narrow widths.
-- [Asymmetric bento telemetry](/webXui/registry/0.1.0/docs/bento-telemetry.md): Pair an interactive telemetry view with two supporting metrics.
-- [Mobile Bottom Nav](/webXui/registry/0.1.0/docs/bottom-nav.md): Displays compact pill navigation with a sliding active indicator.
-- [Box](/webXui/registry/0.1.0/docs/box.md): Applies layout composition to a semantic HTML element or a compatible component.
-- [Breadcrumb](/webXui/registry/0.1.0/docs/breadcrumb.md): Shows the current location within a hierarchy of links.
-- [Bubble](/webXui/registry/0.1.0/docs/bubble.md): Render a chat speech bubble in one of four semantic tones.
-- [Budget & Envelopes](/webXui/registry/0.1.0/docs/budget-tracker.md): Track envelope limits and add expenses to the transaction ledger.
 - [Button](/webXui/registry/0.1.0/docs/button.md): Triggers an action. Set type to submit explicitly to submit a form.
+- [Icon Button](/webXui/registry/0.1.0/docs/icon-button.md): Renders a square button for an icon-only action.
 - [Button Group](/webXui/registry/0.1.0/docs/button-group.md): Groups related actions while preserving each button's native behavior.
 - [Button Sizing & 6-State Matrix](/webXui/registry/0.1.0/docs/button-state-matrix.md): Displays the six interaction states of a primary or secondary button.
-- [Calendar](/webXui/registry/0.1.0/docs/calendar.md): Selects a single date or range in an accessible, keyboard-navigable calendar grid.
-- [Caption](/webXui/registry/0.1.0/docs/caption.md): Styles secondary annotation text.
-- [Card](/webXui/registry/0.1.0/docs/card.md): Groups related content within a themed surface and optional header and footer.
-- [Carousel](/webXui/registry/0.1.0/docs/carousel.md): Shows a scroll-snap slide deck with touch, keyboard, and button navigation.
-- [Chart](/webXui/registry/0.1.0/docs/chart.md): A keyboard-readable SVG chart whose 32-vertex shapes morph between six presentations.
-- [Team Home & Messages](/webXui/registry/0.1.0/docs/chat-panel.md): Compose messages and switch between team channels.
-- [Checkbox](/webXui/registry/0.1.0/docs/checkbox.md): Provides a native checkbox with an optional mixed state.
-- [Frosted ⌘K Palette](/webXui/registry/0.1.0/docs/cmd-palette.md): Add a configurable modifier shortcut to the existing command palette.
-- [Code](/webXui/registry/0.1.0/docs/code.md): Typesets an inline programming term or value.
-- [Code Block](/webXui/registry/0.1.0/docs/code-block.md): Display selectable source with optional line numbers, diff highlights, and clipboard action.
-- [Code Container](/webXui/registry/0.1.0/docs/code-container.md): Search, collapse, and compare plain source files inside a tonal code viewer.
-- [Collapsible](/webXui/registry/0.1.0/docs/collapsible.md): Reveals supporting content through a native keyboard-accessible disclosure.
-- [Color Swatch Picker](/webXui/registry/0.1.0/docs/color-swatch-picker.md): Choose a swatch, use the native color chooser, or commit a six-digit hex color.
-- [Combobox](/webXui/registry/0.1.0/docs/combobox.md): Filters one or more choices and supports selection with a pointer or the arrow and Enter keys.
-- [Command](/webXui/registry/0.1.0/docs/command.md): Searches and runs commands from a modal, keyboard-accessible palette.
-- [Timeframe Command Bar](/webXui/registry/0.1.0/docs/command-bar.md): Collects breadcrumb, title, timeframes, search, and actions into a responsive command bar.
-- [Container](/webXui/registry/0.1.0/docs/container.md): Centers and pads a content area within the viewport.
-- [Context Menu](/webXui/registry/0.1.0/docs/context-menu.md): Opens contextual actions on right-click, Shift+F10, or the context-menu key.
-- [Credit Usage Meter](/webXui/registry/0.1.0/docs/credit-usage-card.md): Show quota consumption in a sidebar-sized card with accurate readable totals.
-- [CRM Dashboard](/webXui/registry/0.1.0/docs/crm-dashboard.md): Manage accounts, contacts, sales opportunities, tasks and pipeline value.
-- [Cross-month date range](/webXui/registry/0.1.0/docs/cross-month-range.md): Select and display a date range that can extend across months.
-- [Cumulative YTD Chart](/webXui/registry/0.1.0/docs/cumulative-chart.md): Compare monthly totals with a year-to-date area or stepped running sum.
-- [Custom Layout Mind Map](/webXui/registry/0.1.0/docs/custom-mindmap.md): Edit a freeform graph with positioned nodes.
-- [Data Table](/webXui/registry/0.1.0/docs/data-table.md): Browse and update one dataset through a synced table, board, card, list, or insights view.
-- [Date Picker](/webXui/registry/0.1.0/docs/date-picker.md): Opens a calendar popover for a date or range and optionally submits the local dates with a form.
-- [Day Capacity & Free Room](/webXui/registry/0.1.0/docs/day-capacity-widget.md): Summarize one day's booking capacity and sort team members by available hours.
-- [CRM & Deal Pipeline](/webXui/registry/0.1.0/docs/deal-pipeline.md): Move deals between stages and add new opportunities.
-- [Dialog](/webXui/registry/0.1.0/docs/dialog.md): Opens a modal dialog with native focus containment, Escape, and focus return.
-- [Direction](/webXui/registry/0.1.0/docs/direction.md): Establishes the text and logical layout direction within a region.
-- [Dot-Matrix Telemetry Card](/webXui/registry/0.1.0/docs/dot-telemetry.md): Inspect timed telemetry with bead, bar, and line presentations and a pauseable readout.
-- [Drawer](/webXui/registry/0.1.0/docs/drawer.md): Opens a modal panel anchored to an edge of the viewport.
-- [Dropdown Menu](/webXui/registry/0.1.0/docs/dropdown-menu.md): Opens a popover of related actions with menu semantics and keyboard navigation.
-- [Easing Curve Race](/webXui/registry/0.1.0/docs/easing-curves.md): Compare timing functions across equal-length animation tracks.
-- [Empty](/webXui/registry/0.1.0/docs/empty.md): Helps users understand an empty region and provides an optional way forward.
-- [Error Recovery Card](/webXui/registry/0.1.0/docs/error-recovery.md): Present diagnostic details and report the result of a synchronous or asynchronous retry.
-- [Quizvio Exam Studio](/webXui/registry/0.1.0/docs/exam-studio.md): Review questions and monitor an examination workspace.
-- [Fee Burn by Project](/webXui/registry/0.1.0/docs/fee-burn-tracker.md): Compare fee consumption against earned progress and identify overrun projects.
-- [Field](/webXui/registry/0.1.0/docs/field.md): Associates a form control with a label, supporting text, and validation feedback.
-- [File Dropzone](/webXui/registry/0.1.0/docs/file-dropzone.md): Accept local files and optionally report progress from a caller-provided upload operation.
-- [Fitts's Law Target Tester](/webXui/registry/0.1.0/docs/fitts-target.md): Compare movement time for a compact button and a large corner-aligned target.
-- [Expand Same Element (FLIP)](/webXui/registry/0.1.0/docs/flip-expand.md): Expand tonal content with a FLIP layout transition and semantic disclosure.
-- [FLIP Layout Morph Grid](/webXui/registry/0.1.0/docs/flip-grid.md): Reorder, filter, or resize a responsive grid with position-preserving FLIP animation.
-- [Funnel Analytics](/webXui/registry/0.1.0/docs/funnel-chart.md): Compare stage-by-stage volume, first-stage share, and previous-stage retention.
-- [Resource Gantt & Dependencies](/webXui/registry/0.1.0/docs/gantt-dependency-board.md): Schedule sessions with keyboard or drag, cascading dependent shifts and offering undo.
-- [Gauge / Radial Meter](/webXui/registry/0.1.0/docs/gauge-chart.md): Display one metric on a semicircular gauge with configurable semantic zones.
-- [Grid](/webXui/registry/0.1.0/docs/grid.md): Arranges children in a responsive grid.
-- [Heading](/webXui/registry/0.1.0/docs/heading.md): Renders a document heading with configurable visual hierarchy.
-- [Activity Heatmap](/webXui/registry/0.1.0/docs/heatmap.md): Display a density matrix with accessible selectable cells and an activity readout.
-- [Hold to Confirm](/webXui/registry/0.1.0/docs/hold-to-confirm.md): Confirms a deliberate action only after a sustained pointer or keyboard press.
-- [Horizontal Node Layout](/webXui/registry/0.1.0/docs/horizontal-mindmap.md): Explore a mind map organized from left to right.
-- [Hourly Floor Timeline](/webXui/registry/0.1.0/docs/hourly-floor-timeline.md): Show a same-day resource schedule with filters and a postponable upcoming booking.
-- [Hover Card](/webXui/registry/0.1.0/docs/hover-card.md): Previews related content on hover or focus and keeps the preview reachable by keyboard.
-- [Icon Button](/webXui/registry/0.1.0/docs/icon-button.md): Renders a square button for an icon-only action.
-- [Icon Blur Crossfade](/webXui/registry/0.1.0/docs/icon-crossfade.md): Switches between two icons with scale and blur transitions.
-- [Inline](/webXui/registry/0.1.0/docs/inline.md): Arranges children in an inline flex row.
-- [Click-to-Edit Field](/webXui/registry/0.1.0/docs/inline-edit.md): Edit a title in place. Enter commits the draft and Escape cancels it.
-- [Input](/webXui/registry/0.1.0/docs/input.md): Provides a native input compatible with labels, forms, and autocomplete.
-- [Input Group](/webXui/registry/0.1.0/docs/input-group.md): Connects an input to related text, icons, or actions.
-- [Input OTP](/webXui/registry/0.1.0/docs/input-otp.md): Reads an emailed or texted verification code with one focusable, paste-friendly input.
-- [Item](/webXui/registry/0.1.0/docs/item.md): Align a media slot, content, and actions across one tonal row.
-- [Kbd](/webXui/registry/0.1.0/docs/kbd.md): Displays a key or shortcut using native keyboard semantics.
-- [Key-Value Spec List](/webXui/registry/0.1.0/docs/kv-list.md): Lay out key/value facts with aligned values and optional copy actions.
-- [Label](/webXui/registry/0.1.0/docs/label.md): Associates a visible label with its form control.
-- [Layout](/webXui/registry/0.1.0/docs/layout.md): Applies layout composition to a semantic HTML element or a compatible component.
-- [Lightbox Gallery](/webXui/registry/0.1.0/docs/lightbox-gallery.md): Open media or swatches in a keyboard-navigable, focus-contained gallery.
-- [Optimistic Like Burst](/webXui/registry/0.1.0/docs/like-burst.md): Toggles a like, updates the count, and plays a small particle burst when activated.
-- [Link](/webXui/registry/0.1.0/docs/link.md): Provides themed styling for a semantic hyperlink.
-- [Liquid Fill Heart](/webXui/registry/0.1.0/docs/liquid-heart.md): Toggle a filled heart with a liquid rise through its recognizable outline.
-- [Magnetic Button](/webXui/registry/0.1.0/docs/magnetic-button.md): Pull the visible action toward the pointer while keeping the hit target still.
-- [Marker](/webXui/registry/0.1.0/docs/marker.md): Mark a time boundary or an event between message or timeline rows.
-- [Highlighter-Sweep Reveal](/webXui/registry/0.1.0/docs/marker-reveal.md): Reveal words in sequence and sweep a highlight across selected positions.
-- [Infinite Marquee](/webXui/registry/0.1.0/docs/marquee.md): Loop repeated, noninteractive display content with pause and direction controls.
-- [Mask Reveal Headline](/webXui/registry/0.1.0/docs/mask-reveal.md): Replay a directional headline wipe without changing its layout.
-- [Menu List](/webXui/registry/0.1.0/docs/menu-list.md): Renders keyboard-navigable actions inside a menu container.
-- [Menubar](/webXui/registry/0.1.0/docs/menubar.md): Organizes related command menus with directional keyboard navigation between triggers.
-- [Message](/webXui/registry/0.1.0/docs/message.md): Compose an authored chat message with semantic content and optional copy or retry actions.
-- [Message Scroller](/webXui/registry/0.1.0/docs/message-scroller.md): A contained chat log that follows new messages while its reader is at the bottom.
-- [Metric Card](/webXui/registry/0.1.0/docs/metric-card.md): Present a dashboard metric with optional trend context.
-- [Micro-Animation Loader Matrix](/webXui/registry/0.1.0/docs/micro-loader-matrix.md): Display a set of compact progress indicators with a shared loading announcement.
-- [Mind Map](/webXui/registry/0.1.0/docs/mind-map.md): Arrange connected nodes and inspect highlighted paths.
-- [Button to Progress Morph](/webXui/registry/0.1.0/docs/morph-upload-btn.md): Opens a file picker and transforms into a progress indicator while the upload runs.
-- [Material Token Specimen](/webXui/registry/0.1.0/docs/morphism-specimen.md): Preview the current theme's material finishes and inspect the applicable CSS variables.
-- [Multi-Series Analytics](/webXui/registry/0.1.0/docs/multi-series-chart.md): Overlay multiple data series, with togglable legends and point readouts.
-- [Native Select](/webXui/registry/0.1.0/docs/native-select.md): Selects one or more values with the platform's native picker and form support.
-- [Navigation Item](/webXui/registry/0.1.0/docs/navigation-item.md): Renders a navigation link when it has a destination or a pressed button when it changes local state.
-- [Navigation Menu](/webXui/registry/0.1.0/docs/navigation-menu.md): Shows link groups in themed flyouts that preserve native link navigation.
-- [Neon Access Card](/webXui/registry/0.1.0/docs/neon-access-card.md): Generate and reveal a copyable token inside an accent-lit surface.
-- [Notification Inbox](/webXui/registry/0.1.0/docs/notification-inbox.md): Filter, acknowledge, or dismiss notifications while preserving the input item set.
-- [Number Roll-Up](/webXui/registry/0.1.0/docs/number-rollup.md): Animate a formatted value from its previously displayed number.
-- [Number Stepper](/webXui/registry/0.1.0/docs/number-stepper.md): Increment and decrement a number, with optional bounds and press-to-repeat.
-- [Floating Icon Rail](/webXui/registry/0.1.0/docs/obsidian-rail.md): Renders the reference's machined navigation rail, sliding ceramic marker, and accessible tooltips.
-- [Onboarding Checklist](/webXui/registry/0.1.0/docs/onboarding-checklist.md): Track setup tasks and reflect completion in a live progress indicator.
-- [Onboarding flow](/webXui/registry/0.1.0/docs/onboarding-flow.md): Collect onboarding preferences in a navigable questionnaire.
-- [Operations Dashboard](/webXui/registry/0.1.0/docs/operations-dashboard.md): Operations overview with selectable monitoring periods and an activity summary.
-- [Sectioned Workspace Sidebar](/webXui/registry/0.1.0/docs/ops-sidebar.md): Groups workspace navigation into a persistent panel with a scrollable outline.
-- [Origin-Aware Click Menu](/webXui/registry/0.1.0/docs/origin-menu.md): Open a positioned menu animated from the pointer or keyboard trigger location.
-- [Page](/webXui/registry/0.1.0/docs/page.md): Establishes a page's main landmark and fluid content boundaries.
-- [Pagination](/webXui/registry/0.1.0/docs/pagination.md): Navigates pages with previous and next actions and a bounded set of numbered controls.
-- [Passcode Shake Pad](/webXui/registry/0.1.0/docs/passcode-shake.md): A four-digit entry pad that shows validation feedback from the caller.
-- [Persona accessibility and i18n check](/webXui/registry/0.1.0/docs/persona-checkout.md): Preview a labeled checkout section under text scaling, localization, and high contrast.
-- [Persona Accessibility & i18n Stress Test](/webXui/registry/0.1.0/docs/persona-stress-test.md): Exercise shared checkout controls under text scaling, localization, and high contrast.
 - [Tactile Pill Buttons](/webXui/registry/0.1.0/docs/pill-btn.md): Renders a material-styled pill with an optional loading state.
-- [Pip Meter & Live Badges](/webXui/registry/0.1.0/docs/pip-meter.md): Show progress as a machined row of filled beads and recessed dimples.
-- [Plan selector](/webXui/registry/0.1.0/docs/plan-selector.md): Choose a plan from a labeled group of options with supporting details.
-- [Popover](/webXui/registry/0.1.0/docs/popover.md): Shows focusable content in a top-layer panel with Escape and outside dismissal.
-- [Pricing Card](/webXui/registry/0.1.0/docs/pricing-card.md): Present the details and action for a pricing plan.
-- [Pricing Tier Flip](/webXui/registry/0.1.0/docs/pricing-flip.md): Compare monthly and annual plan rates with animated value changes.
-- [Progress](/webXui/registry/0.1.0/docs/progress.md): Visualizes determinate or indeterminate progress with an accessible value.
-- [Pulse to Confirm](/webXui/registry/0.1.0/docs/pulse-confirm.md): Shows a brief check mark after an action successfully completes.
-- [Questionnaire](/webXui/registry/0.1.0/docs/questionnaire.md): Step through single-choice, multiple-choice, or text questions with Back and Skip.
-- [Quota & Usage Meter](/webXui/registry/0.1.0/docs/quota-meter.md): Show separate contributors to a quota and transition to warning tone near capacity.
-- [Radar Analytics](/webXui/registry/0.1.0/docs/radar-chart.md): Compare profiles across a common set of metrics on radial axes.
-- [Curved Radial Arc FAB](/webXui/registry/0.1.0/docs/radial-arc-fab.md): Fans shortcuts outward along curved paths from a compact floating action button.
-- [Radio Group](/webXui/registry/0.1.0/docs/radio-group.md): Groups native radio buttons and supports the browser's arrow-key navigation.
-- [Atmospheric Refraction Stage](/webXui/registry/0.1.0/docs/refraction-stage.md): Float translucent content over a dotted atmosphere with drifting accent motes.
-- [Resizable](/webXui/registry/0.1.0/docs/resizable.md): Resizes adjacent panels using an accessible separator and a touch-friendly drag target.
-- [Revenue & Bar Analytics](/webXui/registry/0.1.0/docs/revenue-analytics.md): Explore revenue by period and download the underlying data.
-- [Clamped Ripple & Burst](/webXui/registry/0.1.0/docs/ripple-pad.md): Draw a bounded ripple or particle burst from the exact click origin.
-- [Inverted Hero KPI & Roll-Up](/webXui/registry/0.1.0/docs/rolling-kpi-hero.md): Show an inverted lead metric alongside supporting metrics with rolling values.
-- [Rubber-Band List](/webXui/registry/0.1.0/docs/rubber-list.md): Scrolls a list with native keyboard and wheel input plus elastic pointer overscroll at its boundaries.
-- [3D Screen Matrix Sweep](/webXui/registry/0.1.0/docs/screen-matrix.md): Scrub a diagonal polarity wipe across a field of miniature dashboard surfaces.
-- [Scroll Area](/webXui/registry/0.1.0/docs/scroll-area.md): Provides a named, keyboard-focusable area for scrolling overflowing content.
-- [Expanding Pill Search](/webXui/registry/0.1.0/docs/search-expand.md): Expand a compact search into a labeled input with live results and Escape-to-close.
-- [Select](/webXui/registry/0.1.0/docs/select.md): Selects one or more values with the platform's native picker and form support.
-- [Separator](/webXui/registry/0.1.0/docs/separator.md): Separates adjacent regions visually and, when requested, semantically.
-- [Focused Share Sheet](/webXui/registry/0.1.0/docs/share-sheet.md): Present contacts, link scope, and a copyable URL in a bottom-anchored share sheet.
-- [Sheet](/webXui/registry/0.1.0/docs/sheet.md): Opens a modal panel anchored to an edge of the viewport.
-- [Sidebars (6 Styles)](/webXui/registry/0.1.0/docs/sidebar.md): Hosts supporting navigation in the persistent reference sidebar.
-- [Skeleton](/webXui/registry/0.1.0/docs/skeleton.md): Indicates where loading content will appear without announcing each shape.
-- [Slider](/webXui/registry/0.1.0/docs/slider.md): Selects a bounded numeric value using native keyboard and pointer input.
-- [Snap Grid](/webXui/registry/0.1.0/docs/snap-grid.md): Arrange dashboard tiles in a responsive twelve-column grid with move and resize handles.
-- [Sonner](/webXui/registry/0.1.0/docs/sonner.md): Collects notifications into a single viewport shared by its descendant components.
-- [Spacer](/webXui/registry/0.1.0/docs/spacer.md): Adds deliberate spacing inside a flex layout or fills its remaining space.
-- [Sparkline KPI Strip](/webXui/registry/0.1.0/docs/sparkline.md): Render a compact scale-free SVG trend with a screen-reader-friendly label.
-- [Floating Speed Dial](/webXui/registry/0.1.0/docs/speed-dial.md): Reveals a vertical group of shortcuts from a floating action button.
-- [Spinner](/webXui/registry/0.1.0/docs/spinner.md): Shows an activity indicator with an optional accessible label.
-- [Dual-Line Spline & Capsule Bars](/webXui/registry/0.1.0/docs/spline-bar-pair.md): Show a paired trend and weekly volume series, optionally limited to the latest six weeks.
-- [Spring Oscillator](/webXui/registry/0.1.0/docs/spring-oscillator.md): Adjust spring parameters and pluck a live marker along its response curve.
-- [Hold-Stretch Squash Toggle](/webXui/registry/0.1.0/docs/squash-toggle.md): A switch with the reference's held and released squish interaction.
-- [Stack](/webXui/registry/0.1.0/docs/stack.md): Arranges children in a vertical flex layout.
-- [Stacked Bar Chart](/webXui/registry/0.1.0/docs/stacked-bar-chart.md): Plot stacked series in original units or as each column's percentage.
-- [Staggered Blur Stack](/webXui/registry/0.1.0/docs/stagger-stack.md): Reveal a list of rows in order using blur and vertical settle.
-- [Star Rating](/webXui/registry/0.1.0/docs/star-rating.md): A keyboard-operable star rating with a hover preview and textual sentiment.
-- [Wizard Stepper](/webXui/registry/0.1.0/docs/stepper.md): Presents a linear workflow with a completion rail and Back and Next controls.
-- [Stroke Signature Draw](/webXui/registry/0.1.0/docs/stroke-signature.md): Animate a full SVG stroke and replay it at an adjustable speed.
-- [Studio Command Header](/webXui/registry/0.1.0/docs/studio-navbar.md): Arranges the studio brand, destinations, and frequent workspace actions in a compact header.
-- [Studio Planner & Reports](/webXui/registry/0.1.0/docs/studio-planner.md): Schedule studio sessions and review utilization.
-- [Surface](/webXui/registry/0.1.0/docs/surface.md): Provides a themed visual grouping for its children.
-- [Surface & Radius Lab](/webXui/registry/0.1.0/docs/surface-lab.md): Inspect tonal surfaces and calculate concentric outer radius from inner radius plus gap.
-- [Swipe Action Row](/webXui/registry/0.1.0/docs/swipe-row.md): Reveal action buttons with a horizontal gesture or the accessible Actions control.
-- [Switch](/webXui/registry/0.1.0/docs/switch.md): Controls a binary setting using native form behavior and switch semantics.
-- [Table](/webXui/registry/0.1.0/docs/table.md): Wraps a semantic table so columns can scroll on narrow viewports.
-- [Tabs](/webXui/registry/0.1.0/docs/tabs.md): Displays one active panel and supports arrow, Home, and End navigation.
-- [Tactile Operations Shell](/webXui/registry/0.1.0/docs/tactile-operations.md): An operational workspace with telemetry, trace inspection and approvals.
-- [Tag / Chip Input](/webXui/registry/0.1.0/docs/tag-input.md): Add labels with Enter, comma or the add action and remove them using the pills.
-- [Text](/webXui/registry/0.1.0/docs/text.md): Styles inline or block text using the shared typography scale.
-- [Textarea](/webXui/registry/0.1.0/docs/textarea.md): Provides a multiline native text input that can be resized vertically.
-- [Theme Provider](/webXui/registry/0.1.0/docs/theme.md): Apply the same palette, shape, motion and material settings as the explorer.
-- [3D Tilt Card](/webXui/registry/0.1.0/docs/tilt-card.md): Batch the most recent pointer sample into one transform write per frame.
-- [Time Slot Picker](/webXui/registry/0.1.0/docs/time-slot-picker.md): Select one available appointment from a grid of grouped time slots.
-- [Activity Timeline](/webXui/registry/0.1.0/docs/timeline.md): Render an ordered audit feed with optional expandable event details.
-- [Toast](/webXui/registry/0.1.0/docs/toast.md): Displays a short live notification with a progress bar and manual dismissal.
 - [Toggle](/webXui/registry/0.1.0/docs/toggle.md): Toggles a binary action using accessible pressed-button semantics.
 - [Toggle Group](/webXui/registry/0.1.0/docs/toggle-group.md): Provides a labeled group of related pressed buttons.
+- [Hold to Confirm](/webXui/registry/0.1.0/docs/hold-to-confirm.md): Confirms a deliberate action only after a sustained pointer or keyboard press.
+- [Pulse to Confirm](/webXui/registry/0.1.0/docs/pulse-confirm.md): Shows a brief check mark after an action successfully completes.
+- [Button to Progress Morph](/webXui/registry/0.1.0/docs/morph-upload-btn.md): Opens a file picker and transforms into a progress indicator while the upload runs.
+- [Icon Blur Crossfade](/webXui/registry/0.1.0/docs/icon-crossfade.md): Switches between two icons with scale and blur transitions.
+- [Optimistic Like Burst](/webXui/registry/0.1.0/docs/like-burst.md): Toggles a like, updates the count, and plays a small particle burst when activated.
+- [Magnetic Button](/webXui/registry/0.1.0/docs/magnetic-button.md): Pull the visible action toward the pointer while keeping the hit target still.
+- [Curved Radial Arc FAB](/webXui/registry/0.1.0/docs/radial-arc-fab.md): Fans shortcuts outward along curved paths from a compact floating action button.
+- [Floating Speed Dial](/webXui/registry/0.1.0/docs/speed-dial.md): Reveals a vertical group of shortcuts from a floating action button.
+- [Tabs](/webXui/registry/0.1.0/docs/tabs.md): Displays one active panel and supports arrow, Home, and End navigation.
+- [Accordion](/webXui/registry/0.1.0/docs/accordion.md): Arranges related disclosures into an accordion.
+- [Collapsible](/webXui/registry/0.1.0/docs/collapsible.md): Reveals supporting content through a native keyboard-accessible disclosure.
+- [Wizard Stepper](/webXui/registry/0.1.0/docs/stepper.md): Presents a linear workflow with a completion rail and Back and Next controls.
+- [Breadcrumb](/webXui/registry/0.1.0/docs/breadcrumb.md): Shows the current location within a hierarchy of links.
+- [Pagination](/webXui/registry/0.1.0/docs/pagination.md): Navigates pages with previous and next actions and a bounded set of numbered controls.
+- [Mobile Bottom Nav](/webXui/registry/0.1.0/docs/bottom-nav.md): Displays compact pill navigation with a sliding active indicator.
+- [Navigation Menu](/webXui/registry/0.1.0/docs/navigation-menu.md): Shows link groups in themed flyouts that preserve native link navigation.
+- [Menubar](/webXui/registry/0.1.0/docs/menubar.md): Organizes related command menus with directional keyboard navigation between triggers.
+- [Sidebars (6 Styles)](/webXui/registry/0.1.0/docs/sidebar.md): Hosts supporting navigation in the persistent reference sidebar.
+- [Studio Command Header](/webXui/registry/0.1.0/docs/studio-navbar.md): Arranges the studio brand, destinations, and frequent workspace actions in a compact header.
+- [Sectioned Workspace Sidebar](/webXui/registry/0.1.0/docs/ops-sidebar.md): Groups workspace navigation into a persistent panel with a scrollable outline.
+- [Floating Icon Rail](/webXui/registry/0.1.0/docs/obsidian-rail.md): Renders the reference's machined navigation rail, sliding ceramic marker, and accessible tooltips.
+- [Timeframe Command Bar](/webXui/registry/0.1.0/docs/command-bar.md): Collects breadcrumb, title, timeframes, search, and actions into a responsive command bar.
+- [Navigation Item](/webXui/registry/0.1.0/docs/navigation-item.md): Renders a navigation link when it has a destination or a pressed button when it changes local state.
+- [Menu List](/webXui/registry/0.1.0/docs/menu-list.md): Renders keyboard-navigable actions inside a menu container.
+- [Nested Tree Explorer](/webXui/registry/0.1.0/docs/tree-view.md): Explores a nested tree with aria-expanded branches, roving focus, and keyboard selection.
+- [Typography](/webXui/registry/0.1.0/docs/typography.md): Styles inline or block text using the shared typography scale.
+- [Heading](/webXui/registry/0.1.0/docs/heading.md): Renders a document heading with configurable visual hierarchy.
+- [Text](/webXui/registry/0.1.0/docs/text.md): Styles inline or block text using the shared typography scale.
+- [Caption](/webXui/registry/0.1.0/docs/caption.md): Styles secondary annotation text.
+- [Link](/webXui/registry/0.1.0/docs/link.md): Provides themed styling for a semantic hyperlink.
+- [Kbd](/webXui/registry/0.1.0/docs/kbd.md): Displays a key or shortcut using native keyboard semantics.
+- [Code](/webXui/registry/0.1.0/docs/code.md): Typesets an inline programming term or value.
+- [Badge](/webXui/registry/0.1.0/docs/badge.md): Displays a short status or label using the current theme.
+- [Avatar](/webXui/registry/0.1.0/docs/avatar.md): Shows an avatar image and replaces unsuccessful loads with labeled initials or custom content.
+- [Card](/webXui/registry/0.1.0/docs/card.md): Groups related content within a themed surface and optional header and footer.
+- [Item](/webXui/registry/0.1.0/docs/item.md): Align a media slot, content, and actions across one tonal row.
+- [Separator](/webXui/registry/0.1.0/docs/separator.md): Separates adjacent regions visually and, when requested, semantically.
+- [Empty](/webXui/registry/0.1.0/docs/empty.md): Helps users understand an empty region and provides an optional way forward.
+- [Theme Provider](/webXui/registry/0.1.0/docs/theme.md): Apply the same palette, shape, motion and material settings as the explorer.
+- [Field](/webXui/registry/0.1.0/docs/field.md): Associates a form control with a label, supporting text, and validation feedback.
+- [Label](/webXui/registry/0.1.0/docs/label.md): Associates a visible label with its form control.
+- [Input](/webXui/registry/0.1.0/docs/input.md): Provides a native input compatible with labels, forms, and autocomplete.
+- [Input Group](/webXui/registry/0.1.0/docs/input-group.md): Connects an input to related text, icons, or actions.
+- [Textarea](/webXui/registry/0.1.0/docs/textarea.md): Provides a multiline native text input that can be resized vertically.
+- [Click-to-Edit Field](/webXui/registry/0.1.0/docs/inline-edit.md): Edit a title in place. Enter commits the draft and Escape cancels it.
+- [Expanding Pill Search](/webXui/registry/0.1.0/docs/search-expand.md): Expand a compact search into a labeled input with live results and Escape-to-close.
+- [Input OTP](/webXui/registry/0.1.0/docs/input-otp.md): Reads an emailed or texted verification code with one focusable, paste-friendly input.
+- [Passcode Shake Pad](/webXui/registry/0.1.0/docs/passcode-shake.md): A four-digit entry pad that shows validation feedback from the caller.
+- [Number Stepper](/webXui/registry/0.1.0/docs/number-stepper.md): Increment and decrement a number, with optional bounds and press-to-repeat.
+- [Tag / Chip Input](/webXui/registry/0.1.0/docs/tag-input.md): Add labels with Enter, comma or the add action and remove them using the pills.
+- [Checkbox](/webXui/registry/0.1.0/docs/checkbox.md): Provides a native checkbox with an optional mixed state.
+- [Radio Group](/webXui/registry/0.1.0/docs/radio-group.md): Groups native radio buttons and supports the browser's arrow-key navigation.
+- [Switch](/webXui/registry/0.1.0/docs/switch.md): Controls a binary setting using native form behavior and switch semantics.
+- [Hold-Stretch Squash Toggle](/webXui/registry/0.1.0/docs/squash-toggle.md): A switch with the reference's held and released squish interaction.
+- [Select](/webXui/registry/0.1.0/docs/select.md): Selects one or more values with the platform's native picker and form support.
+- [Native Select](/webXui/registry/0.1.0/docs/native-select.md): Selects one or more values with the platform's native picker and form support.
+- [Combobox](/webXui/registry/0.1.0/docs/combobox.md): Filters one or more choices and supports selection with a pointer or the arrow and Enter keys.
+- [Slider](/webXui/registry/0.1.0/docs/slider.md): Selects a bounded numeric value using native keyboard and pointer input.
+- [Velocity Tilt Slider](/webXui/registry/0.1.0/docs/velocity-slider.md): A native range input with a readout that leans in the drag direction.
+- [Color Swatch Picker](/webXui/registry/0.1.0/docs/color-swatch-picker.md): Choose a swatch, use the native color chooser, or commit a six-digit hex color.
+- [Star Rating](/webXui/registry/0.1.0/docs/star-rating.md): A keyboard-operable star rating with a hover preview and textual sentiment.
+- [File Dropzone](/webXui/registry/0.1.0/docs/file-dropzone.md): Accept local files and optionally report progress from a caller-provided upload operation.
+- [Questionnaire](/webXui/registry/0.1.0/docs/questionnaire.md): Step through single-choice, multiple-choice, or text questions with Back and Skip.
+- [Persona Accessibility & i18n Stress Test](/webXui/registry/0.1.0/docs/persona-stress-test.md): Exercise shared checkout controls under text scaling, localization, and high contrast.
+- [Calendar](/webXui/registry/0.1.0/docs/calendar.md): Selects a single date or range in an accessible, keyboard-navigable calendar grid.
+- [Date Picker](/webXui/registry/0.1.0/docs/date-picker.md): Opens a calendar popover for a date or range and optionally submits the local dates with a form.
+- [Time Slot Picker](/webXui/registry/0.1.0/docs/time-slot-picker.md): Select one available appointment from a grid of grouped time slots.
+- [Hourly Floor Timeline](/webXui/registry/0.1.0/docs/hourly-floor-timeline.md): Show a same-day resource schedule with filters and a postponable upcoming booking.
+- [Resource Gantt & Dependencies](/webXui/registry/0.1.0/docs/gantt-dependency-board.md): Schedule sessions with keyboard or drag, cascading dependent shifts and offering undo.
+- [Day Capacity & Free Room](/webXui/registry/0.1.0/docs/day-capacity-widget.md): Summarize one day's booking capacity and sort team members by available hours.
+- [Activity Timeline](/webXui/registry/0.1.0/docs/timeline.md): Render an ordered audit feed with optional expandable event details.
+- [Layout](/webXui/registry/0.1.0/docs/layout.md): Applies layout composition to a semantic HTML element or a compatible component.
+- [Box](/webXui/registry/0.1.0/docs/box.md): Applies layout composition to a semantic HTML element or a compatible component.
+- [Container](/webXui/registry/0.1.0/docs/container.md): Centers and pads a content area within the viewport.
+- [Page](/webXui/registry/0.1.0/docs/page.md): Establishes a page's main landmark and fluid content boundaries.
+- [Surface](/webXui/registry/0.1.0/docs/surface.md): Provides a themed visual grouping for its children.
+- [Stack](/webXui/registry/0.1.0/docs/stack.md): Arranges children in a vertical flex layout.
+- [Inline](/webXui/registry/0.1.0/docs/inline.md): Arranges children in an inline flex row.
+- [Spacer](/webXui/registry/0.1.0/docs/spacer.md): Adds deliberate spacing inside a flex layout or fills its remaining space.
+- [Grid](/webXui/registry/0.1.0/docs/grid.md): Arranges children in a responsive grid.
+- [Snap Grid](/webXui/registry/0.1.0/docs/snap-grid.md): Arrange dashboard tiles in a responsive twelve-column grid with move and resize handles.
+- [Bento Grid](/webXui/registry/0.1.0/docs/bento-grid.md): Displays an asymmetric grid of related content that adapts at narrow widths.
+- [Asymmetric Bento Telemetry](/webXui/registry/0.1.0/docs/asymmetric-bento.md): Gives a primary tile more room while stacking two companion tiles on wider screens.
+- [Aspect Ratio](/webXui/registry/0.1.0/docs/aspect-ratio.md): Preserve the width-to-height ratio of responsive media or preview content.
+- [Direction](/webXui/registry/0.1.0/docs/direction.md): Establishes the text and logical layout direction within a region.
+- [Resizable](/webXui/registry/0.1.0/docs/resizable.md): Resizes adjacent panels using an accessible separator and a touch-friendly drag target.
+- [Scroll Area](/webXui/registry/0.1.0/docs/scroll-area.md): Provides a named, keyboard-focusable area for scrolling overflowing content.
+- [Carousel](/webXui/registry/0.1.0/docs/carousel.md): Shows a scroll-snap slide deck with touch, keyboard, and button navigation.
+- [Rubber-Band List](/webXui/registry/0.1.0/docs/rubber-list.md): Scrolls a list with native keyboard and wheel input plus elastic pointer overscroll at its boundaries.
+- [Material Token Specimen](/webXui/registry/0.1.0/docs/morphism-specimen.md): Preview the current theme's material finishes and inspect the applicable CSS variables.
+- [Surface & Radius Lab](/webXui/registry/0.1.0/docs/surface-lab.md): Inspect tonal surfaces and calculate concentric outer radius from inner radius plus gap.
+- [Table](/webXui/registry/0.1.0/docs/table.md): Wraps a semantic table so columns can scroll on narrow viewports.
+- [Data Table](/webXui/registry/0.1.0/docs/data-table.md): Browse and update one dataset through a synced table, board, card, list, or insights view.
+- [Key-Value Spec List](/webXui/registry/0.1.0/docs/kv-list.md): Lay out key/value facts with aligned values and optional copy actions.
+- [Workflow Health List](/webXui/registry/0.1.0/docs/workflow-list.md): Filter workflow states, show pip progress, and inspect an individual result.
+- [Code Block](/webXui/registry/0.1.0/docs/code-block.md): Display selectable source with optional line numbers, diff highlights, and clipboard action.
+- [Code Container](/webXui/registry/0.1.0/docs/code-container.md): Search, collapse, and compare plain source files inside a tonal code viewer.
+- [Lightbox Gallery](/webXui/registry/0.1.0/docs/lightbox-gallery.md): Open media or swatches in a keyboard-navigable, focus-contained gallery.
+- [Credit Usage Meter](/webXui/registry/0.1.0/docs/credit-usage-card.md): Show quota consumption in a sidebar-sized card with accurate readable totals.
+- [Fee Burn by Project](/webXui/registry/0.1.0/docs/fee-burn-tracker.md): Compare fee consumption against earned progress and identify overrun projects.
+- [Neon Access Card](/webXui/registry/0.1.0/docs/neon-access-card.md): Generate and reveal a copyable token inside an accent-lit surface.
+- [Pricing Tier Flip](/webXui/registry/0.1.0/docs/pricing-flip.md): Compare monthly and annual plan rates with animated value changes.
+- [Marker](/webXui/registry/0.1.0/docs/marker.md): Mark a time boundary or an event between message or timeline rows.
+- [Chart](/webXui/registry/0.1.0/docs/chart.md): A keyboard-readable SVG chart whose 32-vertex shapes morph between six presentations.
+- [Multi-Series Analytics](/webXui/registry/0.1.0/docs/multi-series-chart.md): Overlay multiple data series, with togglable legends and point readouts.
+- [Cumulative YTD Chart](/webXui/registry/0.1.0/docs/cumulative-chart.md): Compare monthly totals with a year-to-date area or stepped running sum.
+- [Stacked Bar Chart](/webXui/registry/0.1.0/docs/stacked-bar-chart.md): Plot stacked series in original units or as each column's percentage.
+- [Dual-Line Spline & Capsule Bars](/webXui/registry/0.1.0/docs/spline-bar-pair.md): Show a paired trend and weekly volume series, optionally limited to the latest six weeks.
+- [Sparkline KPI Strip](/webXui/registry/0.1.0/docs/sparkline.md): Render a compact scale-free SVG trend with a screen-reader-friendly label.
+- [Activity Heatmap](/webXui/registry/0.1.0/docs/heatmap.md): Display a density matrix with accessible selectable cells and an activity readout.
+- [Funnel Analytics](/webXui/registry/0.1.0/docs/funnel-chart.md): Compare stage-by-stage volume, first-stage share, and previous-stage retention.
+- [Radar Analytics](/webXui/registry/0.1.0/docs/radar-chart.md): Compare profiles across a common set of metrics on radial axes.
+- [Gauge / Radial Meter](/webXui/registry/0.1.0/docs/gauge-chart.md): Display one metric on a semicircular gauge with configurable semantic zones.
+- [Inverted Hero KPI & Roll-Up](/webXui/registry/0.1.0/docs/rolling-kpi-hero.md): Show an inverted lead metric alongside supporting metrics with rolling values.
+- [Pip Meter & Live Badges](/webXui/registry/0.1.0/docs/pip-meter.md): Show progress as a machined row of filled beads and recessed dimples.
+- [Dot-Matrix Telemetry Card](/webXui/registry/0.1.0/docs/dot-telemetry.md): Inspect timed telemetry with bead, bar, and line presentations and a pauseable readout.
+- [Mind Map](/webXui/registry/0.1.0/docs/mind-map.md): Arrange connected nodes and inspect highlighted paths.
+- [Auto-layout Mind Map](/webXui/registry/0.1.0/docs/auto-mindmap.md): Explore a radial mind-map layout.
+- [Custom Layout Mind Map](/webXui/registry/0.1.0/docs/custom-mindmap.md): Edit a freeform graph with positioned nodes.
+- [Horizontal Node Layout](/webXui/registry/0.1.0/docs/horizontal-mindmap.md): Explore a mind map organized from left to right.
+- [Vertical Node Layout](/webXui/registry/0.1.0/docs/vertical-mindmap.md): Explore a mind map organized from top to bottom.
+- [Dialog](/webXui/registry/0.1.0/docs/dialog.md): Opens a modal dialog with native focus containment, Escape, and focus return.
+- [Alert Dialog](/webXui/registry/0.1.0/docs/alert-dialog.md): Runs a deliberate confirmation without closing on a backdrop click.
+- [Drawer](/webXui/registry/0.1.0/docs/drawer.md): Opens a modal panel anchored to an edge of the viewport.
+- [Sheet](/webXui/registry/0.1.0/docs/sheet.md): Opens a modal panel anchored to an edge of the viewport.
+- [Focused Share Sheet](/webXui/registry/0.1.0/docs/share-sheet.md): Present contacts, link scope, and a copyable URL in a bottom-anchored share sheet.
+- [Popover](/webXui/registry/0.1.0/docs/popover.md): Shows focusable content in a top-layer panel with Escape and outside dismissal.
 - [Tooltip](/webXui/registry/0.1.0/docs/tooltip.md): Shows a description on pointer hover or keyboard focus and dismisses it on Escape.
+- [Hover Card](/webXui/registry/0.1.0/docs/hover-card.md): Previews related content on hover or focus and keeps the preview reachable by keyboard.
+- [Dropdown Menu](/webXui/registry/0.1.0/docs/dropdown-menu.md): Opens a popover of related actions with menu semantics and keyboard navigation.
+- [Context Menu](/webXui/registry/0.1.0/docs/context-menu.md): Opens contextual actions on right-click, Shift+F10, or the context-menu key.
+- [Origin-Aware Click Menu](/webXui/registry/0.1.0/docs/origin-menu.md): Open a positioned menu animated from the pointer or keyboard trigger location.
+- [Command](/webXui/registry/0.1.0/docs/command.md): Searches and runs commands from a modal, keyboard-accessible palette.
+- [Frosted ⌘K Palette](/webXui/registry/0.1.0/docs/cmd-palette.md): Add a configurable modifier shortcut to the existing command palette.
+- [Alert](/webXui/registry/0.1.0/docs/alert.md): Provides important feedback, with assertive announcements only for errors.
+- [Toast](/webXui/registry/0.1.0/docs/toast.md): Displays a short live notification with a progress bar and manual dismissal.
+- [Sonner](/webXui/registry/0.1.0/docs/sonner.md): Collects notifications into a single viewport shared by its descendant components.
+- [Floating Undo Pill Bar](/webXui/registry/0.1.0/docs/undo-toast-bar.md): Offer a timed, focus-pauseable undo action after a reversible change.
+- [Notification Inbox](/webXui/registry/0.1.0/docs/notification-inbox.md): Filter, acknowledge, or dismiss notifications while preserving the input item set.
+- [Error Recovery Card](/webXui/registry/0.1.0/docs/error-recovery.md): Present diagnostic details and report the result of a synchronous or asynchronous retry.
+- [Onboarding Checklist](/webXui/registry/0.1.0/docs/onboarding-checklist.md): Track setup tasks and reflect completion in a live progress indicator.
+- [Progress](/webXui/registry/0.1.0/docs/progress.md): Visualizes determinate or indeterminate progress with an accessible value.
+- [Quota & Usage Meter](/webXui/registry/0.1.0/docs/quota-meter.md): Show separate contributors to a quota and transition to warning tone near capacity.
+- [Spinner](/webXui/registry/0.1.0/docs/spinner.md): Shows an activity indicator with an optional accessible label.
+- [Skeleton](/webXui/registry/0.1.0/docs/skeleton.md): Indicates where loading content will appear without announcing each shape.
+- [Micro-Animation Loader Matrix](/webXui/registry/0.1.0/docs/micro-loader-matrix.md): Display a set of compact progress indicators with a shared loading announcement.
+- [Message Scroller](/webXui/registry/0.1.0/docs/message-scroller.md): A contained chat log that follows new messages while its reader is at the bottom.
+- [Message](/webXui/registry/0.1.0/docs/message.md): Compose an authored chat message with semantic content and optional copy or retry actions.
+- [Bubble](/webXui/registry/0.1.0/docs/bubble.md): Render a chat speech bubble in one of four semantic tones.
+- [Attachment](/webXui/registry/0.1.0/docs/attachment.md): A scroll-snap queue for user files and their live transfer status.
+- [Agentic AI Approval Card](/webXui/registry/0.1.0/docs/agent-approval-card.md): Display a pending tool request and record one explicit human decision.
+- [Approval Triage Queue](/webXui/registry/0.1.0/docs/triage-stack.md): Review pending approvals and undo the latest decision during its grace period.
 - [Trace](/webXui/registry/0.1.0/docs/trace.md): Inspect tool-call status and independently expand each execution payload.
 - [Latency Trace Drawer](/webXui/registry/0.1.0/docs/trace-drawer.md): Inspect a latency waterfall and copy the raw data for an individual execution span.
-- [Nested Tree Explorer](/webXui/registry/0.1.0/docs/tree-view.md): Explores a nested tree with aria-expanded branches, roving focus, and keyboard selection.
-- [Approval Triage Queue](/webXui/registry/0.1.0/docs/triage-stack.md): Review pending approvals and undo the latest decision during its grace period.
-- [Typography](/webXui/registry/0.1.0/docs/typography.md): Styles inline or block text using the shared typography scale.
-- [Floating Undo Pill Bar](/webXui/registry/0.1.0/docs/undo-toast-bar.md): Offer a timed, focus-pauseable undo action after a reversible change.
-- [Velocity Tilt Slider](/webXui/registry/0.1.0/docs/velocity-slider.md): A native range input with a readout that leans in the drag direction.
+- [Highlighter-Sweep Reveal](/webXui/registry/0.1.0/docs/marker-reveal.md): Reveal words in sequence and sweep a highlight across selected positions.
+- [Mask Reveal Headline](/webXui/registry/0.1.0/docs/mask-reveal.md): Replay a directional headline wipe without changing its layout.
+- [Stroke Signature Draw](/webXui/registry/0.1.0/docs/stroke-signature.md): Animate a full SVG stroke and replay it at an adjustable speed.
+- [Number Roll-Up](/webXui/registry/0.1.0/docs/number-rollup.md): Animate a formatted value from its previously displayed number.
+- [Infinite Marquee](/webXui/registry/0.1.0/docs/marquee.md): Loop repeated, noninteractive display content with pause and direction controls.
+- [Staggered Blur Stack](/webXui/registry/0.1.0/docs/stagger-stack.md): Reveal a list of rows in order using blur and vertical settle.
+- [Expand Same Element (FLIP)](/webXui/registry/0.1.0/docs/flip-expand.md): Expand tonal content with a FLIP layout transition and semantic disclosure.
+- [FLIP Layout Morph Grid](/webXui/registry/0.1.0/docs/flip-grid.md): Reorder, filter, or resize a responsive grid with position-preserving FLIP animation.
+- [3D Screen Matrix Sweep](/webXui/registry/0.1.0/docs/screen-matrix.md): Scrub a diagonal polarity wipe across a field of miniature dashboard surfaces.
+- [Atmospheric Refraction Stage](/webXui/registry/0.1.0/docs/refraction-stage.md): Float translucent content over a dotted atmosphere with drifting accent motes.
+- [Liquid Fill Heart](/webXui/registry/0.1.0/docs/liquid-heart.md): Toggle a filled heart with a liquid rise through its recognizable outline.
+- [3D Tilt Card](/webXui/registry/0.1.0/docs/tilt-card.md): Batch the most recent pointer sample into one transform write per frame.
+- [Clamped Ripple & Burst](/webXui/registry/0.1.0/docs/ripple-pad.md): Draw a bounded ripple or particle burst from the exact click origin.
+- [Swipe Action Row](/webXui/registry/0.1.0/docs/swipe-row.md): Reveal action buttons with a horizontal gesture or the accessible Actions control.
+- [Easing Curve Race](/webXui/registry/0.1.0/docs/easing-curves.md): Compare timing functions across equal-length animation tracks.
+- [Spring Oscillator](/webXui/registry/0.1.0/docs/spring-oscillator.md): Adjust spring parameters and pluck a live marker along its response curve.
+- [Fitts's Law Target Tester](/webXui/registry/0.1.0/docs/fitts-target.md): Compare movement time for a compact button and a large corner-aligned target.
+- [Activity Summary](/webXui/registry/0.1.0/docs/activity-summary.md): Summarize current workload and recent activity.
+- [Agentic AI approval trace](/webXui/registry/0.1.0/docs/approval-trace.md): Pair an execution trace with a human approval step and update the trace on review.
+- [Atelier Workspace](/webXui/registry/0.1.0/docs/atelier-workspace.md): Editorial workspace with projects, metrics and a usage summary.
+- [Avatar presence states](/webXui/registry/0.1.0/docs/avatar-presence.md): Present profile avatars and readable availability states.
+- [Asymmetric bento telemetry](/webXui/registry/0.1.0/docs/bento-telemetry.md): Pair an interactive telemetry view with two supporting metrics.
+- [Budget & Envelopes](/webXui/registry/0.1.0/docs/budget-tracker.md): Track envelope limits and add expenses to the transaction ledger.
+- [Team Home & Messages](/webXui/registry/0.1.0/docs/chat-panel.md): Compose messages and switch between team channels.
+- [CRM Dashboard](/webXui/registry/0.1.0/docs/crm-dashboard.md): Manage accounts, contacts, sales opportunities, tasks and pipeline value.
+- [Cross-month date range](/webXui/registry/0.1.0/docs/cross-month-range.md): Select and display a date range that can extend across months.
+- [CRM & Deal Pipeline](/webXui/registry/0.1.0/docs/deal-pipeline.md): Move deals between stages and add new opportunities.
+- [Quizvio Exam Studio](/webXui/registry/0.1.0/docs/exam-studio.md): Review questions and monitor an examination workspace.
+- [Metric Card](/webXui/registry/0.1.0/docs/metric-card.md): Present a dashboard metric with optional trend context.
+- [Onboarding flow](/webXui/registry/0.1.0/docs/onboarding-flow.md): Collect onboarding preferences in a navigable questionnaire.
+- [Operations Dashboard](/webXui/registry/0.1.0/docs/operations-dashboard.md): Operations overview with selectable monitoring periods and an activity summary.
+- [Persona accessibility and i18n check](/webXui/registry/0.1.0/docs/persona-checkout.md): Preview a labeled checkout section under text scaling, localization, and high contrast.
+- [Plan selector](/webXui/registry/0.1.0/docs/plan-selector.md): Choose a plan from a labeled group of options with supporting details.
+- [Pricing Card](/webXui/registry/0.1.0/docs/pricing-card.md): Present the details and action for a pricing plan.
+- [Revenue & Bar Analytics](/webXui/registry/0.1.0/docs/revenue-analytics.md): Explore revenue by period and download the underlying data.
+- [Studio Planner & Reports](/webXui/registry/0.1.0/docs/studio-planner.md): Schedule studio sessions and review utilization.
+- [Tactile Operations Shell](/webXui/registry/0.1.0/docs/tactile-operations.md): An operational workspace with telemetry, trace inspection and approvals.
 - [Two-factor verification code](/webXui/registry/0.1.0/docs/verification-code.md): Enter a one-time verification code and hand the completed digits to the consumer.
-- [Vertical Node Layout](/webXui/registry/0.1.0/docs/vertical-mindmap.md): Explore a mind map organized from top to bottom.
-- [Workflow Health List](/webXui/registry/0.1.0/docs/workflow-list.md): Filter workflow states, show pip progress, and inspect an individual result.

@@ -3,7 +3,7 @@
   "title": "Onboarding Checklist",
   "description": "Track setup tasks and reflect completion in a live progress indicator.",
   "exportName": "OnboardingChecklist",
-  "category": "overlays",
+  "category": "feedback",
   "type": "registry:ui",
   "tiers": [
     "2"

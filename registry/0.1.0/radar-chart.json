@@ -3,7 +3,7 @@
   "title": "Radar Analytics",
   "description": "Compare profiles across a common set of metrics on radial axes.",
   "exportName": "RadarChart",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "1"

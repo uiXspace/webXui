@@ -3,7 +3,7 @@
   "title": "Material Token Specimen",
   "description": "Preview the current theme's material finishes and inspect the applicable CSS variables.",
   "exportName": "MorphismSpecimen",
-  "category": "data",
+  "category": "primitives",
   "type": "registry:ui",
   "tiers": [
     "3"

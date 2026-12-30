@@ -3,7 +3,7 @@
   "title": "Dual-Line Spline & Capsule Bars",
   "description": "Show a paired trend and weekly volume series, optionally limited to the latest six weeks.",
   "exportName": "SplineBarPair",
-  "category": "data",
+  "category": "charts",
   "type": "registry:ui",
   "tiers": [
     "4"
