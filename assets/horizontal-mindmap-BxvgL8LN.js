@@ -1,0 +1,1 @@
+import{j as r}from"./react-CIqMRRAL.js";import{MindMap as t}from"./mind-map-J8PKePN4.js";import"./index-CopKMKH6.js";import"./registry-B1dhzMNs.js";function a(o){return r.jsx(t,{controls:!0,...o,orientation:"horizontal"})}export{a as HorizontalMindmap};

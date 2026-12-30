@@ -1,0 +1,1 @@
+import{j as r}from"./react-CIqMRRAL.js";import{p as i}from"./index-CopKMKH6.js";import"./registry-B1dhzMNs.js";function n({className:o,label:s="Squash switch",...t}){return r.jsx(i,{...t,label:s,className:["wx-squash-toggle",o].filter(Boolean).join(" ")})}export{n as SquashToggle};
