@@ -1,6 +1,6 @@
-# Floating Undo Pill Bar
+# Undo toast
 
-Offer a timed, focus-pauseable undo action after a reversible change.
+Confirm a change and offer a quick way to reverse it.
 
 ## Install
 
@@ -44,3 +44,4 @@ export function Example() {
 | onDismiss | () => void |  |  |
 
 - Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.
+- For graphics that communicate data, include a readable label or text summary.

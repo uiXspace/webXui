@@ -102,7 +102,7 @@
 - [Rubber-Band List](/webXui/registry/0.1.0/docs/rubber-list.md): Scrolls a list with native keyboard and wheel input plus elastic pointer overscroll at its boundaries.
 - [Material Token Specimen](/webXui/registry/0.1.0/docs/morphism-specimen.md): Preview the current theme's material finishes and inspect the applicable CSS variables.
 - [Surface & Radius Lab](/webXui/registry/0.1.0/docs/surface-lab.md): Inspect tonal surfaces and calculate concentric outer radius from inner radius plus gap.
-- [Table](/webXui/registry/0.1.0/docs/table.md): Wraps a semantic table so columns can scroll on narrow viewports.
+- [Table](/webXui/registry/0.1.0/docs/table.md): Render a semantic table or supply rows and columns for sorting and on-demand filters.
 - [Data Table](/webXui/registry/0.1.0/docs/data-table.md): Browse and update one dataset through a synced table, board, card, list, or insights view.
 - [Key-Value Spec List](/webXui/registry/0.1.0/docs/kv-list.md): Lay out key/value facts with aligned values and optional copy actions.
 - [Workflow Health List](/webXui/registry/0.1.0/docs/workflow-list.md): Filter workflow states, show pip progress, and inspect an individual result.
@@ -148,7 +148,7 @@
 - [Alert](/webXui/registry/0.1.0/docs/alert.md): Provides important feedback, with assertive announcements only for errors.
 - [Toast](/webXui/registry/0.1.0/docs/toast.md): Displays a short live notification with a progress bar and manual dismissal.
 - [Sonner](/webXui/registry/0.1.0/docs/sonner.md): Collects notifications into a single viewport shared by its descendant components.
-- [Floating Undo Pill Bar](/webXui/registry/0.1.0/docs/undo-toast-bar.md): Offer a timed, focus-pauseable undo action after a reversible change.
+- [Undo toast](/webXui/registry/0.1.0/docs/undo-toast-bar.md): Confirm a change and offer a quick way to reverse it.
 - [Notification Inbox](/webXui/registry/0.1.0/docs/notification-inbox.md): Filter, acknowledge, or dismiss notifications while preserving the input item set.
 - [Error Recovery Card](/webXui/registry/0.1.0/docs/error-recovery.md): Present diagnostic details and report the result of a synchronous or asynchronous retry.
 - [Onboarding Checklist](/webXui/registry/0.1.0/docs/onboarding-checklist.md): Track setup tasks and reflect completion in a live progress indicator.

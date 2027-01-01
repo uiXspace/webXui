@@ -1,7 +1,7 @@
 {
   "name": "undo-toast-bar",
-  "title": "Floating Undo Pill Bar",
-  "description": "Offer a timed, focus-pauseable undo action after a reversible change.",
+  "title": "Undo toast",
+  "description": "Confirm a change and offer a quick way to reverse it.",
   "exportName": "UndoToastBar",
   "category": "feedback",
   "type": "registry:ui",
@@ -26,6 +26,13 @@
   "utilities": [],
   "providers": [],
   "tokens": [
+    "--ctl-r",
+    "--fs-label",
+    "--s2",
+    "--s4",
+    "--s5",
+    "--ui-ink",
+    "--ui-muted",
     "--ui-pri",
     "--ui-pri-ink",
     "--ui-shadow-float"
@@ -58,20 +65,21 @@
     }
   ],
   "accessibility": [
-    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name."
+    "Actions use buttons. Enter and Space activate a focused action. Give icon-only actions an accessible name.",
+    "For graphics that communicate data, include a readable label or text summary."
   ],
   "variants": [],
   "referenceVariants": [
     "Centered Undo Capsule"
   ],
   "documentation": "/webXui/registry/0.1.0/docs/undo-toast-bar.md",
-  "source": "import { Toast } from './toast.js'\nimport type { ReactNode } from 'react'\n\nexport interface UndoToastBarProps {\n  message?: ReactNode\n  duration?: number\n  onUndo: () => void\n  onDismiss: () => void\n}\n\n/** Offer a timed, focus-pauseable undo action after a reversible change. */\nexport function UndoToastBar({\n  message = 'Change saved',\n  duration = 4600,\n  onUndo,\n  onDismiss,\n}: UndoToastBarProps) {\n  return (\n    <div className=\"xui-undo-toast\">\n      <Toast\n        tone=\"good\"\n        duration={duration}\n        onDismiss={onDismiss}\n        message={\n          <span className=\"xui-undo-content\">\n            {message}\n            <button\n              className=\"btn btn-sm\"\n              type=\"button\"\n              onClick={() => {\n                onUndo()\n                onDismiss()\n              }}\n            >\n              Undo\n            </button>\n          </span>\n        }\n      />\n    </div>\n  )\n}\n",
+  "source": "import { Toast } from './toast.js'\nimport type { ReactNode } from 'react'\n\nexport interface UndoToastBarProps {\n  message?: ReactNode\n  duration?: number\n  onUndo: () => void\n  onDismiss: () => void\n}\n\n/** Offer a timed, focus-pauseable undo action after a reversible change. */\nexport function UndoToastBar({\n  message = 'Change saved',\n  duration = 4600,\n  onUndo,\n  onDismiss,\n}: UndoToastBarProps) {\n  return (\n    <div className=\"xui-undo-toast\">\n      <Toast\n        tone=\"good\"\n        duration={duration}\n        onDismiss={onDismiss}\n        message={\n          <span className=\"xui-undo-content\">\n            <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\" width=\"20\" height=\"20\">\n              <circle cx=\"10\" cy=\"10\" r=\"9\" fill=\"currentColor\" />\n              <path\n                d=\"m6 10 2.6 2.6L14 7.4\"\n                stroke=\"var(--ui-pri-ink)\"\n                strokeWidth=\"1.8\"\n                fill=\"none\"\n                strokeLinecap=\"round\"\n                strokeLinejoin=\"round\"\n              />\n            </svg>\n            <span>{message}</span>\n            <button\n              className=\"wx-undo-action\"\n              type=\"button\"\n              onClick={() => {\n                onUndo()\n                onDismiss()\n              }}\n            >\n              Undo\n            </button>\n          </span>\n        }\n      />\n    </div>\n  )\n}\n",
   "files": [
     {
       "path": "undo-toast-bar.tsx",
       "type": "registry:file",
-      "content": "import { Toast } from './toast.js'\nimport type { ReactNode } from 'react'\n\nexport interface UndoToastBarProps {\n  message?: ReactNode\n  duration?: number\n  onUndo: () => void\n  onDismiss: () => void\n}\n\n/** Offer a timed, focus-pauseable undo action after a reversible change. */\nexport function UndoToastBar({\n  message = 'Change saved',\n  duration = 4600,\n  onUndo,\n  onDismiss,\n}: UndoToastBarProps) {\n  return (\n    <div className=\"xui-undo-toast\">\n      <Toast\n        tone=\"good\"\n        duration={duration}\n        onDismiss={onDismiss}\n        message={\n          <span className=\"xui-undo-content\">\n            {message}\n            <button\n              className=\"btn btn-sm\"\n              type=\"button\"\n              onClick={() => {\n                onUndo()\n                onDismiss()\n              }}\n            >\n              Undo\n            </button>\n          </span>\n        }\n      />\n    </div>\n  )\n}\n",
-      "integrity": "2b4d3f9c5da185c99560439b4c3cf595d76d7d5185263c31828ca7ba27d71b14"
+      "content": "import { Toast } from './toast.js'\nimport type { ReactNode } from 'react'\n\nexport interface UndoToastBarProps {\n  message?: ReactNode\n  duration?: number\n  onUndo: () => void\n  onDismiss: () => void\n}\n\n/** Offer a timed, focus-pauseable undo action after a reversible change. */\nexport function UndoToastBar({\n  message = 'Change saved',\n  duration = 4600,\n  onUndo,\n  onDismiss,\n}: UndoToastBarProps) {\n  return (\n    <div className=\"xui-undo-toast\">\n      <Toast\n        tone=\"good\"\n        duration={duration}\n        onDismiss={onDismiss}\n        message={\n          <span className=\"xui-undo-content\">\n            <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\" width=\"20\" height=\"20\">\n              <circle cx=\"10\" cy=\"10\" r=\"9\" fill=\"currentColor\" />\n              <path\n                d=\"m6 10 2.6 2.6L14 7.4\"\n                stroke=\"var(--ui-pri-ink)\"\n                strokeWidth=\"1.8\"\n                fill=\"none\"\n                strokeLinecap=\"round\"\n                strokeLinejoin=\"round\"\n              />\n            </svg>\n            <span>{message}</span>\n            <button\n              className=\"wx-undo-action\"\n              type=\"button\"\n              onClick={() => {\n                onUndo()\n                onDismiss()\n              }}\n            >\n              Undo\n            </button>\n          </span>\n        }\n      />\n    </div>\n  )\n}\n",
+      "integrity": "5c49a4204a6d14f4796174dd3ca46ad07434ca7387159dd63a2f7382a276f142"
     }
   ],
   "examples": [
